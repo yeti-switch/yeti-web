@@ -7,6 +7,8 @@ RSpec.describe 'Index interval cdr interval items', js: true do
 
   include_context :login_as_admin
 
+  let(:index_page) { ActiveAdminPages::IntervalCdrItemsIndexPage.new }
+
   let!(:report) do
     FactoryBot.create(:interval_cdr, group_by: group_by)
   end
@@ -82,28 +84,27 @@ RSpec.describe 'Index interval cdr interval items', js: true do
 
   it 'should render index page properly' do
     subject
-    expect(page).to have_table
-    within_table_row(id: interval_data.id) do
-      expect(page).to have_table_cell(text: customer.display_name, column: 'Customer')
-      expect(page).to have_table_cell(text: vendor.display_name, column: 'Vendor')
-      expect(page).to have_table_cell(text: rateplan.display_name, column: 'Rateplan')
-      expect(page).to have_table_cell(text: routing_group.display_name, column: 'Routing Group')
-      expect(page).to have_table_cell(text: orig_gw.display_name, column: 'Orig Gw')
-      expect(page).to have_table_cell(text: term_gw.display_name, column: 'Term Gw')
-      expect(page).to have_table_cell(text: destination.display_name, column: 'Destination')
-      expect(page).to have_table_cell(text: dialpeer.display_name, column: 'Dialpeer')
-      expect(page).to have_table_cell(text: customer_auth.display_name, column: 'Customer Auth')
-      expect(page).to have_table_cell(text: vendor_acc.display_name, column: 'Vendor Acc')
-      expect(page).to have_table_cell(text: customer_acc.display_name, column: 'Customer Acc')
-      expect(page).to have_table_cell(text: vendor_invoice.display_name, column: 'Vendor Invoice')
-      expect(page).to have_table_cell(text: customer_invoice.display_name, column: 'Customer Invoice')
-      expect(page).to have_table_cell(text: node.display_name, column: 'Node')
-      expect(page).to have_table_cell(text: pop.display_name, column: 'Pop')
-      expect(page).to have_table_cell(text: dst_country.display_name, column: 'Dst Country')
-      expect(page).to have_table_cell(text: dst_network.display_name, column: 'Dst Network')
-      expect(page).to have_table_cell(text: 'Fixed', column: 'Destination Rate Policy')
-      expect(page).to have_table_cell(text: 'Switch', column: 'Disconnect Initiator')
-    end
+    expect(index_page).to have_table
+    row = index_page.table.row(interval_data.id)
+    expect(row).to have_cell(:customer, text: customer.display_name)
+    expect(row).to have_cell(:vendor, text: vendor.display_name)
+    expect(row).to have_cell(:rateplan, text: rateplan.display_name)
+    expect(row).to have_cell(:routing_group, text: routing_group.display_name)
+    expect(row).to have_cell(:orig_gw, text: orig_gw.display_name)
+    expect(row).to have_cell(:term_gw, text: term_gw.display_name)
+    expect(row).to have_cell(:destination, text: destination.display_name)
+    expect(row).to have_cell(:dialpeer, text: dialpeer.display_name)
+    expect(row).to have_cell(:customer_auth, text: customer_auth.display_name)
+    expect(row).to have_cell(:vendor_acc, text: vendor_acc.display_name)
+    expect(row).to have_cell(:customer_acc, text: customer_acc.display_name)
+    expect(row).to have_cell(:vendor_invoice, text: vendor_invoice.display_name)
+    expect(row).to have_cell(:customer_invoice, text: customer_invoice.display_name)
+    expect(row).to have_cell(:node, text: node.display_name)
+    expect(row).to have_cell(:pop, text: pop.display_name)
+    expect(row).to have_cell(:dst_country, text: dst_country.display_name)
+    expect(row).to have_cell(:dst_network, text: dst_network.display_name)
+    expect(row).to have_cell(:destination_rate_policy, text: 'Fixed')
+    expect(row).to have_cell(:disconnect_initiator, text: 'Switch')
   end
 
   describe 'csv', js: false do

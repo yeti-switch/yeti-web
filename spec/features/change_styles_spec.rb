@@ -16,15 +16,14 @@ RSpec.xdescribe 'Change styles', js: true do
 
   let(:username) { 'admin1' }
   let(:password) { 'password' }
+  let(:dashboard_page) { ActiveAdminPages::DashboardPage.new }
 
   def sign_in_as_admin_user!
     visit '/login'
-    expect(page).to have_css('div#login')
-    within 'div#login' do
-      page.find(:css, "input[type='text']").set(username)
-      page.find(:css, "input[type='password']").set(password)
-      page.find('[type="submit"]').click
-    end
+    expect(page).to have_button('Login')
+    fill_in 'Username', with: username
+    fill_in 'Password', with: password
+    click_button 'Login'
   end
 
   describe 'change_color' do
@@ -63,7 +62,7 @@ RSpec.xdescribe 'Change styles', js: true do
 
     it 'The page text should be blue' do
       subject
-      expect(page).to have_css('.footer p')
+      expect(page).to have_css('.footer p') # no page object for the footer
       expect(page.evaluate_script("$('.footer p').css('color')")).to eq 'rgb(0, 0, 255)'
     end
   end
@@ -115,7 +114,8 @@ RSpec.xdescribe 'Change styles', js: true do
     # Then The title image src should be "/images/logo.png"
     it 'The title image src should be /images/logo.png' do
       subject
-      expect(page).to have_css('img#site_title_image')
+      expect(dashboard_page).to have_site_title
+      expect(dashboard_page.site_title).to have_css('img#site_title_image') # no page object for the site title image
       expect(page.evaluate_script("$('img#site_title_image').attr('src')")).to eq '/images/logo.png'
     end
   end

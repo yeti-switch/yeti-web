@@ -9,13 +9,15 @@ RSpec.describe 'Create new Vendor Traffic', type: :feature, js: true do
 
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::VendorTrafficsFormPage.new }
+
   before do
     FactoryBot.create(:customer)
     FactoryBot.create(:vendor)
   end
 
   let!(:vendor) { FactoryBot.create(:vendor, name: 'John Doe') }
-  let(:submit_form!) { click_submit('Create Vendor traffic report') }
+  let(:submit_form!) { form_page.form.submit }
   let(:fill_form!) do
     fill_in_tom_select 'Vendor', with: vendor.name, search: true
     fill_in_date_time 'Date start', with: '2019-01-01 00:00:00'
@@ -25,7 +27,7 @@ RSpec.describe 'Create new Vendor Traffic', type: :feature, js: true do
   it 'creates record' do
     expect {
       subject
-      expect(page).to have_flash_message('Vendor traffic report was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Vendor traffic report was successfully created.')
     }.to change { Report::VendorTraffic.count }.by(1)
     record = Report::VendorTraffic.last!
     expect(record).to have_attributes(
@@ -41,11 +43,11 @@ RSpec.describe 'Create new Vendor Traffic', type: :feature, js: true do
 
     it 'does not create report' do
       subject
-      expect(page).to have_semantic_error_texts(
-                        "Date start can't be blank",
-                        "Date end can't be blank",
-                        "Vendor can't be blank"
-                      )
+      expect(form_page.form).to have_exact_semantic_errors(
+        "Date start can't be blank",
+        "Date end can't be blank",
+        "Vendor can't be blank"
+      )
     end
   end
 end

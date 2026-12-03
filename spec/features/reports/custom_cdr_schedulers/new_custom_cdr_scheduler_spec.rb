@@ -2,18 +2,19 @@
 
 RSpec.describe 'Create new Custom Cdr Scheduler', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Report::CustomCdrScheduler, 'new'
   include_context :login_as_admin
+
+  let(:form_page) { ActiveAdminPages::CustomCdrSchedulersFormPage.new }
 
   before do
     visit new_custom_cdr_scheduler_path
 
-    aa_form.fill_in_tom_select 'Period', with: 'Hourly'
-    aa_form.fill_in_tom_select 'Group by', with: 'customer_id'
-    aa_form.fill_in_tom_select 'Group by', with: 'rateplan_id'
+    form_page.form.field(:period).fill('Hourly')
+    form_page.form.field(:group_by).fill('customer_id')
+    form_page.form.field(:group_by).fill('rateplan_id')
   end
 
   it 'creates record' do

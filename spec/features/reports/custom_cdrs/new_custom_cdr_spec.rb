@@ -12,19 +12,22 @@ RSpec.describe 'Create new Custom Cdr', type: :feature, js: true do
       expect(CreateReport::CustomCdr).to receive(:call).with(expected_service_params).and_call_original
       expect {
         subject
-        expect(page).to have_flash_message('Custom cdr report was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Custom cdr report was successfully created.')
       }.to change { Report::CustomCdr.count }.by(1)
       record = Report::CustomCdr.last!
       expect(page).to have_current_path custom_cdrs_path
-      expect(page).to have_table_cell(column: 'ID', text: record.id.to_s, exact: true)
+      expect(index_page.table.row(record.id)).to have_cell(:id, exact_text: record.id.to_s)
     end
   end
 
   include_context :login_as_admin
+
+  let(:form_page) { ActiveAdminPages::CustomCdrsFormPage.new }
+  let(:index_page) { ActiveAdminPages::CustomCdrsIndexPage.new }
   let!(:customer) { FactoryBot.create(:customer) }
   let!(:contact) { FactoryBot.create(:contact, contractor: customer) }
 
-  let(:submit_form!) { click_submit('Create Custom cdr report') }
+  let(:submit_form!) { form_page.form.submit }
   let(:fill_form!) do
     fill_in_tom_select 'Group by', with: 'customer_id', no_search: true
     find_tom_select('Group by').click # closes tom select
@@ -48,8 +51,8 @@ RSpec.describe 'Create new Custom Cdr', type: :feature, js: true do
   context 'with set range date_start date_end' do
     let(:fill_form!) do
       fill_in_tom_select 'Group by', with: 'customer_id', no_search: true
-      within_form_for { click_link 'Set range' }
-      within('.block_timerange') { click_on_text 'This Month' }
+      within(form_page.form.root_element) { click_link 'Set range' }
+      within('.block_timerange') { click_on_text 'This Month' } # no page object for the datetime preset range block
     end
     let(:expected_service_params) do
       {
@@ -106,11 +109,11 @@ RSpec.describe 'Create new Custom Cdr', type: :feature, js: true do
 
     it 'does not create report' do
       subject
-      expect(page).to have_semantic_error_texts(
-                        "Date start can't be blank",
-                        "Date end can't be blank",
-                        "Group by can't be blank"
-                      )
+      expect(form_page.form).to have_exact_semantic_errors(
+        "Date start can't be blank",
+        "Date end can't be blank",
+        "Group by can't be blank"
+      )
     end
   end
 end

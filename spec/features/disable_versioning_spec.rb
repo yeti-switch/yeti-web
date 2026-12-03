@@ -20,23 +20,24 @@ RSpec.describe 'Disable versioning', type: :feature do
     let(:account) { FactoryBot.create(:account, contractor: vendor) }
     let(:numberlist_item) { FactoryBot.create(:numberlist_item) }
     let(:node) { FactoryBot.create(:node) }
+    let(:show_page) { PageObjects::GenericPage.new }
 
     it 'should display history sidebar and action item for Account' do
       visit account_path(account)
-      expect(page).to have_sidebar('History')
-      expect(page).to have_action_item('History')
+      expect(page).to have_selector(:active_admin_sidebar, 'History')
+      expect(show_page).to have_action_item('History')
     end
 
     it 'should not display history sidebar and action item for Routing::NumberlistItem' do
       visit routing_numberlist_item_path(numberlist_item)
-      expect(page).not_to have_sidebar('History')
-      expect(page).not_to have_action_item('History')
+      expect(page).to have_no_selector(:active_admin_sidebar, 'History')
+      expect(show_page).to have_no_action_item('History')
     end
 
     it 'should not display history sidebar and action item for Node' do
       visit node_path(node)
-      expect(page).not_to have_sidebar('History')
-      expect(page).not_to have_action_item('History')
+      expect(page).to have_no_selector(:active_admin_sidebar, 'History')
+      expect(show_page).to have_no_action_item('History')
     end
   end
 end

@@ -11,7 +11,7 @@ RSpec.describe 'OIDC sessions page', type: :feature, oidc_mode: true do
     # Devise's password field + submit button must both be absent so that
     # an admin accidentally landing on /login cannot attempt DB auth.
     expect(page).not_to have_field('admin_user[password]')
-    expect(page).not_to have_css('form#session_new')
+    expect(page).not_to have_css('form#session_new') # no page object for the devise login form
   end
 
   # Regression: in OIDC mode, hitting `/` while unauthenticated used to

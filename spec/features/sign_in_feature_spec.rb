@@ -8,13 +8,15 @@ RSpec.describe 'the sign in process', js: true do
   end
 
   let!(:admin_user) { FactoryBot.create(:admin_user, admin_user_attrs) }
+  let(:generic_page) { PageObjects::GenericPage.new }
+  let(:dashboard_page) { ActiveAdminPages::DashboardPage.new }
   let(:admin_user_attrs) { { password: 'passwd' } }
 
   shared_examples :signs_in_successfully do
     it 'signs in successfully' do
       subject
       expect(page).to have_current_path root_path
-      expect(page).to have_flash_message 'Signed in successfully.', type: :notice
+      expect(generic_page.flashes).to have_flash(:notice, 'Signed in successfully.')
     end
   end
 
@@ -22,7 +24,7 @@ RSpec.describe 'the sign in process', js: true do
     it 'does not sign in' do
       subject
       expect(page).to have_current_path new_admin_user_session_path
-      expect(page).to have_flash_message message, type: :alert
+      expect(generic_page.flashes).to have_flash(:alert, message)
     end
   end
 
@@ -89,7 +91,7 @@ RSpec.describe 'the sign in process', js: true do
     it 'should render dashboard page without any content', :js do
       fill_form!
       click_button 'Login'
-      expect(page).to have_selector('small', text: 'You have limited access to dashboard content.')
+      expect(dashboard_page).to have_blank_slate(text: 'You have limited access to dashboard content.')
       expect(page).to have_current_path root_path
     end
   end

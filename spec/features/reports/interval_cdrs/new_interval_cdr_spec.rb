@@ -9,7 +9,9 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
 
   include_context :login_as_admin
 
-  let(:submit_form!) { click_submit('Create Interval cdr report') }
+  let(:form_page) { ActiveAdminPages::IntervalCdrsFormPage.new }
+
+  let(:submit_form!) { form_page.form.submit }
   let(:fill_form!) do
     fill_in_tom_select 'Interval length', with: '10 Min'
     fill_in_tom_select 'Aggregation function', with: 'Count'
@@ -21,7 +23,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
   it 'creates record' do
     expect {
       subject
-      expect(page).to have_flash_message('Interval cdr report was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Interval cdr report was successfully created.')
     }.to change { Report::IntervalCdr.count }.by(1)
     record = Report::IntervalCdr.last!
     expect(record).to have_attributes(
@@ -45,7 +47,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Interval cdr report was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Interval cdr report was successfully created.')
       }.to change { Report::IntervalCdr.count }.by(1)
       record = Report::IntervalCdr.last!
       expect(record).to have_attributes(
@@ -71,7 +73,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Interval cdr report was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Interval cdr report was successfully created.')
       }.to change { Report::IntervalCdr.count }.by(1)
       record = Report::IntervalCdr.last!
       expect(record).to have_attributes(
@@ -96,7 +98,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Interval cdr report was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Interval cdr report was successfully created.')
       }.to change { Report::IntervalCdr.count }.by(1)
       record = Report::IntervalCdr.last!
       expect(record).to have_attributes(
@@ -122,7 +124,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Interval cdr report was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Interval cdr report was successfully created.')
       }.to change { Report::IntervalCdr.count }.by(1)
       record = Report::IntervalCdr.last!
       expect(record).to have_attributes(
@@ -149,7 +151,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Interval cdr report was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Interval cdr report was successfully created.')
       }.to change { Report::IntervalCdr.count }.by(1)
       record = Report::IntervalCdr.last!
       expect(record).to have_attributes(
@@ -170,13 +172,13 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
 
     it 'does not create report' do
       subject
-      expect(page).to have_semantic_error_texts(
-                        "Date start can't be blank",
-                        "Date end can't be blank",
-                        "Interval length can't be blank",
-                        "Aggregation function can't be blank",
-                        "Aggregate by can't be blank"
-                      )
+      expect(form_page.form).to have_exact_semantic_errors(
+        "Date start can't be blank",
+        "Date end can't be blank",
+        "Interval length can't be blank",
+        "Aggregation function can't be blank",
+        "Aggregate by can't be blank"
+      )
     end
   end
 end
