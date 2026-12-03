@@ -2,6 +2,7 @@
 
 RSpec.describe 'Equipment STIR/SHAKEN trusted certificates' do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::StirShakenTrustedCertificatesIndexPage.new }
 
   let!(:trusted_certificate) { create(:stir_shaken_trusted_certificate, :with_certificate) }
   let!(:trusted_certificate_with_tn) { create(:stir_shaken_trusted_certificate, :with_tn_auth_list) }
@@ -15,21 +16,21 @@ RSpec.describe 'Equipment STIR/SHAKEN trusted certificates' do
     it 'displays certificate details' do
       subject
 
-      expect(page).to have_table_cell(column: 'Certificate Details', text: 'Subject: CN=Test SHAKEN')
+      expect(index_page.table).to have_row_with(:certificate_details, /Subject: CN=Test SHAKEN/)
     end
 
     it 'displays certificate with TNAuthList' do
       subject
 
-      expect(page).to have_table_cell(column: 'Certificate Details', text: 'TNAuthList:')
-      expect(page).to have_table_cell(column: 'Certificate Details', text: 'SPC: 1234')
+      expect(index_page.table).to have_row_with(:certificate_details, /TNAuthList:/)
+      expect(index_page.table).to have_row_with(:certificate_details, /SPC: 1234/)
     end
 
     it 'displays certificate chain details' do
       subject
 
-      expect(page).to have_table_cell(column: 'Certificate Details', text: 'Certificate #1')
-      expect(page).to have_table_cell(column: 'Certificate Details', text: 'Certificate #2')
+      expect(index_page.table).to have_row_with(:certificate_details, /Certificate #1/)
+      expect(index_page.table).to have_row_with(:certificate_details, /Certificate #2/)
     end
   end
 

@@ -2,18 +2,18 @@
 
 RSpec.describe 'Create new Dns Zone', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Equipment::Dns::Zone, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::DnsZonesFormPage.new }
 
   before do
     visit new_equipment_dns_zone_path
 
-    aa_form.set_text 'Name', 'test'
-    aa_form.set_text 'Soa rname', 'test'
-    aa_form.set_text 'Soa mname', 'test'
+    form_page.form.field(:name).fill('test')
+    form_page.form.field(:soa_rname).fill('test')
+    form_page.form.field(:soa_mname).fill('test')
   end
 
   it 'creates record' do

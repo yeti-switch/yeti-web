@@ -6,6 +6,7 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::GatewaysShowPage.new }
 
   let!(:node) { FactoryBot.create(:node) }
   let!(:vendor) { FactoryBot.create(:vendor) }
@@ -16,7 +17,7 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
 
   it 'shows gateway details page' do
     subject
-    expect(page).to have_attribute_row('ID', exact_text: gateway.id)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: gateway.id.to_s)
   end
 
   describe 'incoming registrations tab' do
@@ -26,11 +27,12 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
       before do
         stub_jrpc_request(node.rpc_endpoint, 'registrar.show.aors', [gateway.id]).and_return([registration_data])
         subject
-        switch_tab('Incoming Registrations')
+        show_page.tabs.switch('Incoming Registrations')
       end
 
       it 'shows json payload' do
-        expect(page).to have_css('pre code.json')
+        # no page object for the JSON viewer
+        within(show_page.tabs.body('Incoming Registrations')) { expect(page).to have_css('pre code.json') }
         expect(page).to have_content(registration_data['contact'])
       end
     end
@@ -39,11 +41,12 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
       before do
         stub_jrpc_connect_error(node.rpc_endpoint)
         subject
-        switch_tab('Incoming Registrations')
+        show_page.tabs.switch('Incoming Registrations')
       end
 
       it 'shows error in json' do
-        expect(page).to have_css('pre code.json')
+        # no page object for the JSON viewer
+        within(show_page.tabs.body('Incoming Registrations')) { expect(page).to have_css('pre code.json') }
         expect(page).to have_content("can't connect to #{node.rpc_endpoint}")
       end
     end
@@ -56,10 +59,10 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
     it 'shows gateway details page' do
       subject
 
-      expect(page).to have_attribute_row('ID', exact_text: gateway.id)
-      switch_tab('Signaling')
-      expect(page).to have_attribute_row('Incoming Auth Username', exact_text: gateway.incoming_auth_username)
-      expect(page).to have_attribute_row('Incoming Auth Password', exact_text: gateway.incoming_auth_password)
+      expect(show_page.attributes_table).to have_row(:id, exact_text: gateway.id.to_s)
+      show_page.tabs.switch('Signaling')
+      expect(show_page.origination_attributes_table).to have_row(:incoming_auth_username, exact_text: gateway.incoming_auth_username)
+      expect(show_page.origination_attributes_table).to have_row(:incoming_auth_password, exact_text: gateway.incoming_auth_password)
     end
   end
 
@@ -70,10 +73,10 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
     it 'shows gateway details page' do
       subject
 
-      expect(page).to have_attribute_row('ID', exact_text: gateway.id)
-      switch_tab('Signaling')
-      expect(page).not_to have_attribute_row('Incoming Auth Username')
-      expect(page).not_to have_attribute_row('Incoming Auth Password')
+      expect(show_page.attributes_table).to have_row(:id, exact_text: gateway.id.to_s)
+      show_page.tabs.switch('Signaling')
+      expect(show_page.origination_attributes_table).to have_no_row(:incoming_auth_username)
+      expect(show_page.origination_attributes_table).to have_no_row(:incoming_auth_password)
     end
 
     context 'when user have policy to allow_incoming_auth_credentials' do
@@ -87,10 +90,10 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
       it 'should display credential fields' do
         subject
 
-        expect(page).to have_attribute_row('ID', exact_text: gateway.id)
-        switch_tab('Signaling')
-        expect(page).to have_attribute_row('Incoming Auth Username', exact_text: gateway.incoming_auth_username)
-        expect(page).to have_attribute_row('Incoming Auth Password', exact_text: gateway.incoming_auth_password)
+        expect(show_page.attributes_table).to have_row(:id, exact_text: gateway.id.to_s)
+        show_page.tabs.switch('Signaling')
+        expect(show_page.origination_attributes_table).to have_row(:incoming_auth_username, exact_text: gateway.incoming_auth_username)
+        expect(show_page.origination_attributes_table).to have_row(:incoming_auth_password, exact_text: gateway.incoming_auth_password)
       end
     end
   end

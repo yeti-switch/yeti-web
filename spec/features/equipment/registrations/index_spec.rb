@@ -7,6 +7,7 @@ RSpec.describe 'Equipment Registrations index' do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RegistrationsIndexPage.new }
   let(:filter_records!) { nil }
   let!(:registrations) do
     create_list(:registration, 2, :filled)
@@ -15,10 +16,10 @@ RSpec.describe 'Equipment Registrations index' do
   it 'shows table' do
     subject
 
-    expect(page).to have_table_row(count: registrations.size)
+    expect(index_page.table).to have_rows(count: registrations.size)
     registrations.each do |registration|
-      expect(page).to have_table_cell column: 'ID', text: registration.id
-      expect(page).to have_table_cell column: 'SIP Interface Name', text: registration.sip_interface_name
+      expect(index_page.table).to have_row_with(:id, registration.id.to_s)
+      expect(index_page.table).to have_row_with(:sip_interface_name, /#{Regexp.escape(registration.sip_interface_name)}/)
     end
   end
 
@@ -26,21 +27,17 @@ RSpec.describe 'Equipment Registrations index' do
     let(:target_registration) { registrations.first }
 
     let(:filter_records!) do
-      within_filters do
-        fill_in 'SIP Interface Name', with: target_registration.sip_interface_name
-      end
-      click_submit('Filter')
+      index_page.filters.filter(:sip_interface_name).fill_in(with: target_registration.sip_interface_name)
+      index_page.filters.submit
     end
 
     it 'shows table' do
       subject
 
-      within_filters do
-        expect(page).to have_field 'SIP Interface Name', with: target_registration.sip_interface_name
-      end
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell column: 'ID', text: target_registration.id
-      expect(page).to have_table_cell column: 'SIP Interface Name', text: target_registration.sip_interface_name
+      expect(index_page.filters.filter(:sip_interface_name)).to have_value(target_registration.sip_interface_name)
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table).to have_row_with(:id, target_registration.id.to_s)
+      expect(index_page.table).to have_row_with(:sip_interface_name, /#{Regexp.escape(target_registration.sip_interface_name)}/)
     end
   end
 end

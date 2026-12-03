@@ -2,6 +2,7 @@
 
 RSpec.describe 'Update Gateway', type: :feature, js: true do
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::GatewaysFormPage.new }
 
   subject do
     visit edit_gateway_path(gateway.id)
@@ -22,7 +23,7 @@ RSpec.describe 'Update Gateway', type: :feature, js: true do
     it 'should display assigned numberlists' do
       subject
 
-      switch_tab('Translations')
+      form_page.tabs.switch('Translations')
       expect(page).to have_field_tom_select('Termination SRC Numberlist', with: termination_src_numberlist.display_name)
       expect(page).to have_field_tom_select('Termination DST Numberlist', with: termination_dst_numberlist.display_name)
     end
@@ -31,7 +32,7 @@ RSpec.describe 'Update Gateway', type: :feature, js: true do
   context 'validate credentials generator' do
     subject do
       super()
-      click_on 'Signaling'
+      form_page.tabs.switch('Signaling')
     end
 
     context 'when credentials is empty' do
@@ -135,7 +136,7 @@ RSpec.describe 'Update Gateway', type: :feature, js: true do
     it 'should display credential fields' do
       subject
 
-      switch_tab('Signaling')
+      form_page.tabs.switch('Signaling')
       expect(page).to have_field('Incoming auth username', with: old_incoming_username)
       expect(page).to have_field('Incoming auth password', with: old_incoming_password)
     end
@@ -157,12 +158,12 @@ RSpec.describe 'Update Gateway', type: :feature, js: true do
     it 'should not display credential fields but not change value while update' do
       subject
 
-      switch_tab('Signaling')
+      form_page.tabs.switch('Signaling')
       expect(page).not_to have_field('Incoming auth username', with: old_incoming_username)
       expect(page).not_to have_field('Incoming auth password', with: old_incoming_password)
 
       click_on 'Update Gateway'
-      expect(page).to have_flash_message('Gateway was successfully updated.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Gateway was successfully updated.')
 
       expect(gateway.reload).to have_attributes(
                                   incoming_auth_username: old_incoming_username,
@@ -181,7 +182,7 @@ RSpec.describe 'Update Gateway', type: :feature, js: true do
       it 'should display credential fields' do
         subject
 
-        switch_tab('Signaling')
+        form_page.tabs.switch('Signaling')
         expect(page).to have_field('Incoming auth username', with: old_incoming_username)
         expect(page).to have_field('Incoming auth password', with: old_incoming_password)
       end

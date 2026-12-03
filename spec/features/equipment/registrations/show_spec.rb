@@ -6,12 +6,13 @@ RSpec.describe 'Equipment Registrations show', js: true do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::RegistrationsShowPage.new }
   let!(:registration) { create(:registration, :filled) }
 
   it 'shows details' do
     subject
 
-    expect(page).to have_attribute_row('ID', exact_text: registration.id)
-    expect(page).to have_attribute_row('SIP INTERFACE NAME', exact_text: registration.sip_interface_name)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: registration.id.to_s)
+    expect(show_page.attributes_table).to have_row(:sip_interface_name, exact_text: registration.sip_interface_name)
   end
 end
