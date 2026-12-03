@@ -12,6 +12,8 @@ require 'rspec/rails'
 require 'webmock/rspec'
 require 'pundit/rspec'
 require 'capybara/active_admin/rspec'
+require 'active_admin_page_objects'
+require 'active_admin_page_objects/rspec'
 WebMock.disable_net_connect!(
   allow_localhost: true,
   allow: 'chromedriver.storage.googleapis.com'
@@ -34,6 +36,12 @@ Warden.test_mode!
 RSpec::Matchers.define_negated_matcher :not_eq, :eq
 
 RSpec.configure do |config|
+  # Include it after capybara_active_admin's matchers, so its matchers take precedence.
+  config.include ActiveAdminPageObjects::RSpec::Matchers
+  # Rails 8 loads routes lazily. A first request to a literal URL then loads them inside the
+  # Capybara server thread, which breaks the Devise session lookup.
+  config.before(:suite) { Rails.application.reload_routes_unless_loaded }
+
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [Rails.root.join('spec/fixtures')]
 

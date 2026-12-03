@@ -130,6 +130,7 @@ group :development, :test do
 end
 
 group :test do
+  gem 'active_admin_page_objects', github: 'activeadmin-plugins/active_admin_page_objects', tag: 'v1.2.1', require: false
   gem 'bunny-mock'
   gem 'capybara'
   gem 'capybara_active_admin', github: 'activeadmin-plugins/capybara_active_admin', require: false
