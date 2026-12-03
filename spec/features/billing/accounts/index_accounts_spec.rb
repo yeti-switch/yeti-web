@@ -6,8 +6,9 @@ RSpec.describe 'Index Accounts', type: :feature do
   it 'n+1 checks' do
     accounts = create_list(:account, 2, :filled)
     visit accounts_path
+    index = ActiveAdminPages::AccountsIndexPage.new
     accounts.each do |account|
-      expect(page).to have_css('.resource_id_link', text: account.id)
+      expect(index.table.row(account.id)).to have_cell(:id, exact_text: account.id.to_s)
     end
   end
 end

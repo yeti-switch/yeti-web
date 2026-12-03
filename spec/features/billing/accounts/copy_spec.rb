@@ -3,13 +3,15 @@
 RSpec.describe 'Copy Account', type: :feature, js: true do
   subject do
     visit account_path(old_account)
-    click_action_item('Copy')
+    show_page.action_items.click('Copy')
     change_form!
-    click_submit('Create Account')
+    form_page.form.submit
   end
 
   include_context :login_as_admin
   include_context :timezone_helpers
+  let(:show_page) { ActiveAdminPages::AccountsShowPage.new }
+  let(:form_page) { ActiveAdminPages::AccountsFormPage.new }
   let!(:customer) { create(:customer) }
   let!(:old_account) { create(:account, :filled, contractor: customer) }
   let(:change_form!) do
@@ -19,7 +21,7 @@ RSpec.describe 'Copy Account', type: :feature, js: true do
   it 'creates account copy successfully' do
     expect do
       subject
-      expect(page).to have_flash_message('Account was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Account was successfully created.')
     end.to change { Account.count }.by(1)
     account = Account.last!
     expect(page).to have_current_path account_path(account.id)

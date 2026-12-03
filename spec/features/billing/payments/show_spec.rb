@@ -6,6 +6,7 @@ RSpec.describe 'Payments show page', js: true do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::PaymentsShowPage.new }
   let!(:payment) { create(:payment, payment_attrs) }
   let(:payment_attrs) { {} }
 
@@ -62,13 +63,13 @@ RSpec.describe 'Payments show page', js: true do
     it 'displays payment details' do
       subject
       expect(page).to have_title("Payment ##{payment.id} | Yeti Admin", exact: true)
-      expect(page).to have_page_title("Payment ##{payment.id}", exact: true)
-      expect(page).to have_attribute_row 'ID', exact_text: payment.id.to_s
-      expect(page).to have_attribute_row 'AMOUNT', exact_text: payment.amount.to_s
-      expect(page).to have_attribute_row 'TYPE', exact_text: 'MANUAL'
-      expect(page).to have_attribute_row 'STATUS', exact_text: 'COMPLETED'
-      expect(page).to have_attribute_row 'UUID', exact_text: payment.uuid
-      expect(page).not_to have_selector(tab_header_link_selector, text: 'Cryptomus Info')
+      expect(show_page).to have_page_title(exact_text: "Payment ##{payment.id}")
+      expect(show_page.attributes_table).to have_row(:id, exact_text: payment.id.to_s)
+      expect(show_page.attributes_table).to have_row(:amount, exact_text: payment.amount.to_s)
+      expect(show_page.attributes_table).to have_row(:type, exact_text: 'MANUAL')
+      expect(show_page.attributes_table).to have_row(:status, exact_text: 'COMPLETED')
+      expect(show_page.attributes_table).to have_row(:uuid, exact_text: payment.uuid)
+      expect(show_page.tabs).to have_no_tab('Cryptomus Info')
       expect(stub_cryptomus_payment).not_to have_been_requested
     end
   end
@@ -81,14 +82,14 @@ RSpec.describe 'Payments show page', js: true do
 
       it 'displays payment details' do
         subject
-        expect(page).to have_attribute_row 'ID', exact_text: payment.id.to_s
-        expect(page).to have_attribute_row 'AMOUNT', exact_text: payment.amount.to_s
-        expect(page).to have_attribute_row 'TYPE', exact_text: 'CRYPTOMUS'
-        expect(page).to have_attribute_row 'STATUS', exact_text: 'PENDING'
-        expect(page).to have_attribute_row 'UUID', exact_text: payment.uuid
+        expect(show_page.attributes_table).to have_row(:id, exact_text: payment.id.to_s)
+        expect(show_page.attributes_table).to have_row(:amount, exact_text: payment.amount.to_s)
+        expect(show_page.attributes_table).to have_row(:type, exact_text: 'CRYPTOMUS')
+        expect(show_page.attributes_table).to have_row(:status, exact_text: 'PENDING')
+        expect(show_page.attributes_table).to have_row(:uuid, exact_text: payment.uuid)
 
-        switch_tab 'Cryptomus Info'
-        expect(page).to have_text(
+        show_page.tabs.switch('Cryptomus Info')
+        expect(show_page.tabs.body('Cryptomus Info')).to have_text(
                           JSON.pretty_generate(cryptomus_response_body)
                         )
         expect(stub_cryptomus_payment).to have_been_requested.once
@@ -102,9 +103,9 @@ RSpec.describe 'Payments show page', js: true do
 
         it 'displays cryptomus payment' do
           subject
-          expect(page).to have_attribute_row 'ID', exact_text: payment.id.to_s
-          switch_tab 'Cryptomus Info'
-          expect(page).to have_text(
+          expect(show_page.attributes_table).to have_row(:id, exact_text: payment.id.to_s)
+          show_page.tabs.switch('Cryptomus Info')
+          expect(show_page.tabs.body('Cryptomus Info')).to have_text(
                             "Response status 404\n" + JSON.pretty_generate(cryptomus_response_body)
                           )
           expect(stub_cryptomus_payment).to have_been_requested.once
@@ -117,14 +118,14 @@ RSpec.describe 'Payments show page', js: true do
 
       it 'displays payment details' do
         subject
-        expect(page).to have_attribute_row 'ID', exact_text: payment.id.to_s
-        expect(page).to have_attribute_row 'AMOUNT', exact_text: payment.amount.to_s
-        expect(page).to have_attribute_row 'TYPE', exact_text: 'CRYPTOMUS'
-        expect(page).to have_attribute_row 'STATUS', exact_text: 'COMPLETED'
-        expect(page).to have_attribute_row 'UUID', exact_text: payment.uuid
+        expect(show_page.attributes_table).to have_row(:id, exact_text: payment.id.to_s)
+        expect(show_page.attributes_table).to have_row(:amount, exact_text: payment.amount.to_s)
+        expect(show_page.attributes_table).to have_row(:type, exact_text: 'CRYPTOMUS')
+        expect(show_page.attributes_table).to have_row(:status, exact_text: 'COMPLETED')
+        expect(show_page.attributes_table).to have_row(:uuid, exact_text: payment.uuid)
 
-        switch_tab 'Cryptomus Info'
-        expect(page).to have_text(
+        show_page.tabs.switch('Cryptomus Info')
+        expect(show_page.tabs.body('Cryptomus Info')).to have_text(
                           JSON.pretty_generate(cryptomus_response_body)
                         )
         expect(stub_cryptomus_payment).to have_been_requested.once
@@ -138,9 +139,9 @@ RSpec.describe 'Payments show page', js: true do
 
         it 'displays cryptomus payment' do
           subject
-          expect(page).to have_attribute_row 'ID', exact_text: payment.id.to_s
-          switch_tab 'Cryptomus Info'
-          expect(page).to have_text(
+          expect(show_page.attributes_table).to have_row(:id, exact_text: payment.id.to_s)
+          show_page.tabs.switch('Cryptomus Info')
+          expect(show_page.tabs.body('Cryptomus Info')).to have_text(
                             "Response status 404\n" + JSON.pretty_generate(cryptomus_response_body)
                           )
           expect(stub_cryptomus_payment).to have_been_requested.once
@@ -153,14 +154,14 @@ RSpec.describe 'Payments show page', js: true do
 
       it 'displays payment details' do
         subject
-        expect(page).to have_attribute_row 'ID', exact_text: payment.id.to_s
-        expect(page).to have_attribute_row 'AMOUNT', exact_text: payment.amount.to_s
-        expect(page).to have_attribute_row 'TYPE', exact_text: 'CRYPTOMUS'
-        expect(page).to have_attribute_row 'STATUS', exact_text: 'CANCELED'
-        expect(page).to have_attribute_row 'UUID', exact_text: payment.uuid
+        expect(show_page.attributes_table).to have_row(:id, exact_text: payment.id.to_s)
+        expect(show_page.attributes_table).to have_row(:amount, exact_text: payment.amount.to_s)
+        expect(show_page.attributes_table).to have_row(:type, exact_text: 'CRYPTOMUS')
+        expect(show_page.attributes_table).to have_row(:status, exact_text: 'CANCELED')
+        expect(show_page.attributes_table).to have_row(:uuid, exact_text: payment.uuid)
 
-        switch_tab 'Cryptomus Info'
-        expect(page).to have_text(
+        show_page.tabs.switch('Cryptomus Info')
+        expect(show_page.tabs.body('Cryptomus Info')).to have_text(
                           JSON.pretty_generate(cryptomus_response_body)
                         )
         expect(stub_cryptomus_payment).to have_been_requested.once
@@ -174,9 +175,9 @@ RSpec.describe 'Payments show page', js: true do
 
         it 'displays cryptomus payment' do
           subject
-          expect(page).to have_attribute_row 'ID', exact_text: payment.id.to_s
-          switch_tab 'Cryptomus Info'
-          expect(page).to have_text(
+          expect(show_page.attributes_table).to have_row(:id, exact_text: payment.id.to_s)
+          show_page.tabs.switch('Cryptomus Info')
+          expect(show_page.tabs.body('Cryptomus Info')).to have_text(
                             "Response status 404\n" + JSON.pretty_generate(cryptomus_response_body)
                           )
           expect(stub_cryptomus_payment).to have_been_requested.once

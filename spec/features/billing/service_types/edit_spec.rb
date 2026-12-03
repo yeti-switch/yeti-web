@@ -4,11 +4,13 @@ RSpec.describe 'Billing Service Types Edit', js: true, bullet: [:n] do
   subject do
     visit edit_service_type_path(record.id)
     fill_form!
-    click_submit('Update Service type')
+    form_page.form.submit
   end
 
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::ServiceTypesFormPage.new }
+  let(:show_page) { ActiveAdminPages::ServiceTypesShowPage.new }
   let(:fill_form!) do
     fill_in 'Name', with: attributes[:name]
   end
@@ -21,13 +23,13 @@ RSpec.describe 'Billing Service Types Edit', js: true, bullet: [:n] do
   it 'updates service type' do
     old_attrs = record.attributes.symbolize_keys
     subject
-    expect(page).to have_flash_message('Service type was successfully updated.', type: :notice, exact: true)
+    expect(form_page.flashes).to have_flash(:notice, exact_text: 'Service type was successfully updated.')
     expect(record.reload).to have_attributes(
                               **old_attrs,
                               name: attributes[:name]
                             )
     expect(page).to have_current_path service_type_path(record.id)
-    expect(page).to have_attribute_row('ID', exact_text: record.id.to_s)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: record.id.to_s)
   end
 
   context 'with empty name' do
@@ -38,9 +40,7 @@ RSpec.describe 'Billing Service Types Edit', js: true, bullet: [:n] do
     it 'does not update service type' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Name can't be blank"
-                        )
+        expect(form_page.form).to have_exact_semantic_errors("Name can't be blank")
       }.not_to change { record.reload.attributes }
       expect(page).to have_current_path service_type_path(record.id)
       expect(page).to have_field 'Name', with: ''

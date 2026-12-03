@@ -9,15 +9,16 @@ RSpec.describe 'Account details Create Payment', type: :feature, js: true do
 
   include_context :login_as_admin
 
+  let(:show_page) { ActiveAdminPages::AccountsShowPage.new }
   let!(:account) { create(:account) }
 
   let(:submit_form!) do
-    within_panel('Create Payment') do
+    within(show_page.sidebar('Create Payment').body) do
       click_button 'Create Payment'
     end
   end
   let(:fill_in_form!) do
-    within_panel('Create Payment') do
+    within(show_page.sidebar('Create Payment').body) do
       fill_in 'Amount', with: '200.50'
       fill_in 'Notes', with: 'Some notes'
     end
@@ -26,7 +27,7 @@ RSpec.describe 'Account details Create Payment', type: :feature, js: true do
   it 'creates new payment successfully' do
     expect {
       subject
-      expect(page).to have_flash_message('Payment created!', type: :notice)
+      expect(show_page.flashes).to have_flash(:notice, 'Payment created!')
     }.to change { Payment.count }.by(1)
                                  .and change { account.reload.balance }.by(200.50)
 
@@ -44,7 +45,7 @@ RSpec.describe 'Account details Create Payment', type: :feature, js: true do
 
   context 'without Amount' do
     let(:fill_in_form!) do
-      within_panel('Create Payment') do
+      within(show_page.sidebar('Create Payment').body) do
         fill_in 'Notes', with: 'Some notes'
       end
     end
@@ -52,7 +53,7 @@ RSpec.describe 'Account details Create Payment', type: :feature, js: true do
     it 'does not create payment' do
       expect {
         subject
-        expect(page).to have_flash_message("Payment creation failed: Amount can't be blank", type: :error)
+        expect(show_page.flashes).to have_flash(:error, "Payment creation failed: Amount can't be blank")
       }.to change { Payment.count }.by(0)
                                    .and change { account.reload.balance }.by(0)
 
@@ -62,7 +63,7 @@ RSpec.describe 'Account details Create Payment', type: :feature, js: true do
 
   context 'with Amount 0' do
     let(:fill_in_form!) do
-      within_panel('Create Payment') do
+      within(show_page.sidebar('Create Payment').body) do
         fill_in 'Amount', with: 0
         fill_in 'Notes', with: 'Some notes'
       end
@@ -71,7 +72,7 @@ RSpec.describe 'Account details Create Payment', type: :feature, js: true do
     it 'does not create payment' do
       expect {
         subject
-        expect(page).to have_flash_message('Payment creation failed: Amount must be other than 0', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'Payment creation failed: Amount must be other than 0')
       }.to change { Payment.count }.by(0)
                                    .and change { account.reload.balance }.by(0)
 

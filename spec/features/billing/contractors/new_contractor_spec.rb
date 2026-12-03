@@ -3,12 +3,14 @@
 RSpec.describe 'Create new Contractor', type: :feature, js: false do
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::ContractorsFormPage.new }
+
   before do
     @smtp = create(:smtp_connection)
     visit new_contractor_path
   end
 
-  include_context :fill_form, 'new_contractor' do
+  context 'with filled form' do
     let(:attributes) do
       {
         name: 'Contractor',
@@ -18,14 +20,20 @@ RSpec.describe 'Create new Contractor', type: :feature, js: false do
         description: 'test description',
         address: 'test address',
         phones: '32432432,32432432,3242',
-        smtp_connection_id: @smtp.name
+        smtp_connection: @smtp.name
 
       }
     end
 
+    before do
+      attributes.each do |key, value|
+        form_page.form.field(key).fill(value)
+      end
+    end
+
     it 'creates new contractor succesfully' do
-      click_on_submit
-      expect(page).to have_css('.flash_notice', text: 'Contractor was successfully created.')
+      form_page.form.submit
+      expect(form_page.flashes).to have_flash(:notice, 'Contractor was successfully created.')
 
       expect(Contractor.last).to have_attributes(
         name: attributes[:name],

@@ -6,8 +6,9 @@ RSpec.describe 'Index Contractors', type: :feature do
   it 'n+1 checks' do
     vendors = create_list(:vendor, 2)
     visit contractors_path
+    index_page = ActiveAdminPages::ContractorsIndexPage.new
     vendors.each do |vendor|
-      expect(page).to have_css('.resource_id_link', text: vendor.id)
+      expect(index_page.table.row(vendor.id)).to have_cell(:id, exact_text: vendor.id.to_s)
     end
   end
 end

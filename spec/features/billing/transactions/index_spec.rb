@@ -7,6 +7,7 @@ RSpec.describe 'Billing Transactions Index', js: true, bullet: [:n] do
 
   include_context :login_as_admin
 
+  let(:index_page) { ActiveAdminPages::TransactionsIndexPage.new }
   let!(:records) do
     services = create_list(:service, 3)
     [
@@ -18,9 +19,9 @@ RSpec.describe 'Billing Transactions Index', js: true, bullet: [:n] do
 
   it 'displays correct table' do
     subject
-    expect(page).to have_table_row(count: records.count)
+    expect(index_page.table).to have_rows(count: records.count)
     records.each do |record|
-      expect(page).to have_table_cell(column: 'ID', exact_text: record.id.to_s)
+      expect(index_page.table).to have_row_with(:id, record.id.to_s)
     end
   end
 end

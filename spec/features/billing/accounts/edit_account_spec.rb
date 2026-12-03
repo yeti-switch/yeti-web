@@ -4,10 +4,11 @@ RSpec.describe 'Update Account', type: :feature, js: true do
   subject do
     visit edit_account_path(account.id)
     fill_form!
-    click_submit('Update Account')
+    form_page.form.submit
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::AccountsFormPage.new }
   let!(:account) { create(:account, :filled, :invoice_weekly, account_attrs) }
   let(:account_attrs) { {} }
 
@@ -23,7 +24,7 @@ RSpec.describe 'Update Account', type: :feature, js: true do
     it 'does not update anything' do
       expect {
         subject
-        expect(page).to have_flash_message('Account was successfully updated.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully updated.')
       }.not_to change {
         account.reload
         [
@@ -47,7 +48,7 @@ RSpec.describe 'Update Account', type: :feature, js: true do
     it 'updates account' do
       expect {
         subject
-        expect(page).to have_flash_message('Account was successfully updated.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully updated.')
       }.to change { Account.count }.by(0)
 
       expect(page).to have_current_path account_path(account.id)
@@ -66,7 +67,7 @@ RSpec.describe 'Update Account', type: :feature, js: true do
     it 'updates account' do
       expect {
         subject
-        expect(page).to have_flash_message('Account was successfully updated.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully updated.')
       }.to change { Account.count }.by(0)
 
       expect(page).to have_current_path account_path(account.id)
@@ -84,7 +85,7 @@ RSpec.describe 'Update Account', type: :feature, js: true do
 
     it 'updates account' do
       subject
-      expect(page).to have_flash_message('Account was successfully updated.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Account was successfully updated.')
       expect(page).to have_current_path account_path(account.id)
       expect(account.reload).to have_attributes(
                                   invoice_period: nil
@@ -101,7 +102,7 @@ RSpec.describe 'Update Account', type: :feature, js: true do
     it 'updates account' do
       expect {
         subject
-        expect(page).to have_flash_message('Account was successfully updated.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully updated.')
       }.to change { Account.count }.by(0)
 
       expect(page).to have_current_path account_path(account.id)
@@ -123,7 +124,7 @@ RSpec.describe 'Update Account', type: :feature, js: true do
     it 'updates account' do
       expect {
         subject
-        expect(page).to have_flash_message('Account was successfully updated.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully updated.')
       }.to change { Account.count }.by(0)
 
       expect(page).to have_current_path account_path(account.id)
@@ -144,9 +145,9 @@ RSpec.describe 'Update Account', type: :feature, js: true do
     it 'shows validation errors' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
-                          'Balance low threshold must be less than Balance high threshold'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          'Balance low threshold must be less than Balance high threshold'
+        )
       end.not_to change { account.reload.attributes }
     end
   end
@@ -160,9 +161,9 @@ RSpec.describe 'Update Account', type: :feature, js: true do
     it 'shows validation errors' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
-                          'Balance low threshold must be less than Balance high threshold'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          'Balance low threshold must be less than Balance high threshold'
+        )
       end.not_to change { account.reload.attributes }
     end
   end

@@ -2,14 +2,14 @@
 
 RSpec.describe 'Apply Unique Columns Import Contractors', type: :feature, js: true do
   subject do
-    within('#titlebar_right') { click_link 'Apply unique columns' }
-    within('.ui-dialog') do
-      click_button 'OK'
-    end
+    index_page.action_items.click('Apply unique columns')
+    index_page.modal_dialog.confirm
     expect(page).to have_current_path(importing_contractors_path)
   end
 
   include_context :login_as_admin
+  let(:contractors_index_page) { ActiveAdminPages::ContractorsIndexPage.new }
+  let(:index_page) { ActiveAdminPages::ContractorImportsIndexPage.new }
   let!(:smtp_connection) { create(:smtp_connection, name: 'test_smtp_conn') }
   before { create_list(:vendor, 2) }
 
@@ -26,20 +26,18 @@ RSpec.describe 'Apply Unique Columns Import Contractors', type: :feature, js: tr
 
   before do
     visit contractors_path
-    within('#titlebar_right') { click_link 'Import Contractors' }
+    contractors_index_page.action_items.click('Import Contractors')
     expect(page).to have_current_path(importing_contractors_path)
-    expect(page).to have_selector('.flashes .flash.flash_notice', text: 'Please finish your previous import session.')
+    expect(index_page.flashes).to have_flash(:notice, 'Please finish your previous import session.')
   end
 
   it 'changes import' do
     subject
-    expect(page).to have_selector('.flashes .flash.flash_notice', text: 'Unique columns applied!')
+    expect(index_page.flashes).to have_flash(:notice, 'Unique columns applied!')
 
-    within('.index_content') do
-      expect(page).to have_selector('table tbody tr', count: 2)
-      expect(page).to have_selector('table tbody tr td.col-o_id', exact_text: '', count: 2)
-      expect(page).to have_selector('table tbody tr td.col-is_changed', exact_text: 'YES', count: 2)
-    end
+    expect(index_page.table).to have_rows(count: 2)
+    expect(index_page.table.rows.count { |row| row.has_cell?(:o_id, exact_text: '', wait: false) }).to eq(2)
+    expect(index_page.table.rows.count { |row| row.has_cell?(:is_changed, exact_text: 'YES', wait: false) }).to eq(2)
   end
 
   it 'updates import contractors', :aggregate_failures do
@@ -62,14 +60,12 @@ RSpec.describe 'Apply Unique Columns Import Contractors', type: :feature, js: tr
 
     it 'changes import' do
       subject
-      expect(page).to have_selector('.flashes .flash.flash_notice', text: 'Unique columns applied!')
+      expect(index_page.flashes).to have_flash(:notice, 'Unique columns applied!')
 
-      within('.index_content') do
-        expect(page).to have_selector('table tbody tr', count: 2)
-        expect(page).to have_selector('table tbody tr td.col-o_id', exact_text: contractor_1.id.to_s, count: 1)
-        expect(page).to have_selector('table tbody tr td.col-o_id', exact_text: contractor_2.id.to_s, count: 1)
-        expect(page).to have_selector('table tbody tr td.col-is_changed', exact_text: 'YES', count: 2)
-      end
+      expect(index_page.table).to have_rows(count: 2)
+      expect(index_page.table.rows.count { |row| row.has_cell?(:o_id, exact_text: contractor_1.id.to_s, wait: false) }).to eq(1)
+      expect(index_page.table.rows.count { |row| row.has_cell?(:o_id, exact_text: contractor_2.id.to_s, wait: false) }).to eq(1)
+      expect(index_page.table.rows.count { |row| row.has_cell?(:is_changed, exact_text: 'YES', wait: false) }).to eq(2)
     end
 
     it 'updates import contractors', :aggregate_failures do
@@ -93,14 +89,12 @@ RSpec.describe 'Apply Unique Columns Import Contractors', type: :feature, js: tr
 
     it 'changes import' do
       subject
-      expect(page).to have_selector('.flashes .flash.flash_notice', text: 'Unique columns applied!')
+      expect(index_page.flashes).to have_flash(:notice, 'Unique columns applied!')
 
-      within('.index_content') do
-        expect(page).to have_selector('table tbody tr', count: 2)
-        expect(page).to have_selector('table tbody tr td.col-o_id', exact_text: contractor_1.id.to_s, count: 1)
-        expect(page).to have_selector('table tbody tr td.col-o_id', exact_text: contractor_2.id.to_s, count: 1)
-        expect(page).to have_selector('table tbody tr td.col-is_changed', exact_text: 'NO', count: 2)
-      end
+      expect(index_page.table).to have_rows(count: 2)
+      expect(index_page.table.rows.count { |row| row.has_cell?(:o_id, exact_text: contractor_1.id.to_s, wait: false) }).to eq(1)
+      expect(index_page.table.rows.count { |row| row.has_cell?(:o_id, exact_text: contractor_2.id.to_s, wait: false) }).to eq(1)
+      expect(index_page.table.rows.count { |row| row.has_cell?(:is_changed, exact_text: 'NO', wait: false) }).to eq(2)
     end
 
     it 'updates import contractors', :aggregate_failures do

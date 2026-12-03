@@ -6,14 +6,14 @@ RSpec.describe 'Show Contractors', type: :feature do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::ContractorsShowPage.new }
   let!(:record) { create(:vendor) }
 
   it 'has link to create new contractor' do
     subject
-    expect(page).to have_selector(
-      ".title_bar .action_items .action_item a[href=\"#{new_contractor_path}\"]",
-      text: 'New Contractor',
-      count: 1
-    )
+    expect(show_page).to have_action_item('New Contractor')
+    within(show_page.action_items.root_element) do
+      expect(page).to have_link('New Contractor', href: new_contractor_path, count: 1)
+    end
   end
 end

@@ -2,10 +2,12 @@
 
 RSpec.describe 'Create new Billing Contact', type: :feature, js: true do
   subject do
-    click_submit('Create Contact')
+    form_page.form.submit
   end
 
   include_context :login_as_admin
+
+  let(:form_page) { ActiveAdminPages::ContactsFormPage.new }
 
   let!(:contractor) { FactoryBot.create(:customer) }
 

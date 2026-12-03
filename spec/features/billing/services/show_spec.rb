@@ -7,6 +7,7 @@ RSpec.describe 'Billing Services Show', js: true, bullet: [:n] do
 
   include_context :login_as_admin
 
+  let(:show_page) { ActiveAdminPages::ServicesShowPage.new }
   let!(:account) { create(:account) }
   let!(:service_type) { create(:service_type) }
   let!(:record) { create(:service, :renew_daily, record_attrs) }
@@ -14,15 +15,13 @@ RSpec.describe 'Billing Services Show', js: true, bullet: [:n] do
 
   it 'displays correct attributes' do
     subject
-    expect(page).to have_attribute_row('ID', exact_text: record.id.to_s)
-    expect(page).to have_attribute_row('Name', exact_text: record.name.to_s)
-    expect(page).to have_attribute_row('Account', exact_text: record.account.display_name)
-    expect(page).to have_attribute_row('Type', exact_text: record.type.name)
-    expect(page).to have_attribute_row('Renew At', exact_text: record.renew_at.strftime('%F %T'))
-    expect(page).to have_attribute_row('Renew Period', exact_text: record.renew_period.to_s)
-    within_panel('Variables') do
-      expect(page).to have_text JSON.pretty_generate(record.variables)
-    end
+    expect(show_page.attributes_table).to have_row(:id, exact_text: record.id.to_s)
+    expect(show_page.attributes_table).to have_row(:name, exact_text: record.name.to_s)
+    expect(show_page.attributes_table).to have_row(:account, exact_text: record.account.display_name)
+    expect(show_page.attributes_table).to have_row(:type, exact_text: record.type.name)
+    expect(show_page.attributes_table).to have_row(:renew_at, exact_text: record.renew_at.strftime('%F %T'))
+    expect(show_page.attributes_table).to have_row(:renew_period, exact_text: record.renew_period.to_s)
+    expect(show_page.panel('Variables').body).to have_text JSON.pretty_generate(record.variables)
   end
 
   context 'without variables' do
@@ -32,10 +31,8 @@ RSpec.describe 'Billing Services Show', js: true, bullet: [:n] do
 
     it 'displays correct attributes' do
       subject
-      expect(page).to have_attribute_row('ID', exact_text: record.id.to_s)
-      within_panel('Variables') do
-        expect(page).to have_text 'null'
-      end
+      expect(show_page.attributes_table).to have_row(:id, exact_text: record.id.to_s)
+      expect(show_page.panel('Variables').body).to have_text 'null'
     end
   end
 
@@ -46,9 +43,9 @@ RSpec.describe 'Billing Services Show', js: true, bullet: [:n] do
 
     it 'displays correct attributes' do
       subject
-      expect(page).to have_attribute_row('ID', exact_text: record.id.to_s)
-      expect(page).to have_attribute_row('Renew At', exact_text: 'EMPTY')
-      expect(page).to have_attribute_row('Renew Period', exact_text: 'Disabled')
+      expect(show_page.attributes_table).to have_row(:id, exact_text: record.id.to_s)
+      expect(show_page.attributes_table).to have_row(:renew_at, exact_text: 'EMPTY')
+      expect(show_page.attributes_table).to have_row(:renew_period, exact_text: 'Disabled')
     end
   end
 end

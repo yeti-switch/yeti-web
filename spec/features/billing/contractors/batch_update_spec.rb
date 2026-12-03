@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::Contractor, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::ContractorsIndexPage.new }
   let!(:_contractors) { FactoryBot.create_list :vendor, 3 }
   let!(:contractor_with_customers_auth) { FactoryBot.create :customer }
   let!(:customers_auth) { FactoryBot.create :customers_auth, customer: contractor_with_customers_auth }
@@ -11,13 +12,13 @@ RSpec.describe BatchUpdateForm::Contractor, :js do
   before do
     visit contractors_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
 
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   let(:assign_params) do
@@ -75,7 +76,7 @@ RSpec.describe BatchUpdateForm::Contractor, :js do
 
       it "should have error: can't be disabled when contractor used at customer auth" do
         subject
-        expect(page).to have_selector '.flash', text: I18n.t('activerecord.errors.models.contractor.attributes.customer')
+        expect(index_page.flashes).to have_flash(:error, I18n.t('activerecord.errors.models.contractor.attributes.customer'))
       end
     end
 
@@ -83,7 +84,7 @@ RSpec.describe BatchUpdateForm::Contractor, :js do
       it 'should pass validations with success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Contractor', be_present, assign_params, be_present
       end
     end

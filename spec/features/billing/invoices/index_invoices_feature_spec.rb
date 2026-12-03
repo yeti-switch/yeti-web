@@ -2,6 +2,7 @@
 
 RSpec.describe 'Index Invoices', type: :feature, bullet: [:n] do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::InvoicesIndexPage.new }
   before do
     Billing::Invoice.delete_all
   end
@@ -10,7 +11,7 @@ RSpec.describe 'Index Invoices', type: :feature, bullet: [:n] do
   it 'n+1 checks' do
     visit invoices_path
     invoices.each do |invoice|
-      expect(page).to have_css('.resource_id_link', text: invoice.id)
+      expect(index_page.table.row(invoice.id)).to have_cell(:id, exact_text: invoice.id.to_s)
     end
   end
 end

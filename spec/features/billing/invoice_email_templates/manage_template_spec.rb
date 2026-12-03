@@ -13,7 +13,7 @@ RSpec.describe 'Manage the invoice email template' do
     end
 
     it 'offers no way to create one' do
-      expect(page).not_to have_selector("a[href$='/invoice_email_templates/new']")
+      expect(page).to have_no_link(href: %r{/invoice_email_templates/new\z})
     end
   end
 
@@ -59,7 +59,7 @@ RSpec.describe 'Manage the invoice email template' do
     it 'renders both parts against sample data, the HTML inside a sandboxed frame' do
       visit preview_invoice_email_template_path(template)
 
-      expect(page.first('iframe')['sandbox']).to eq('')
+      expect(page.first('iframe')['sandbox']).to eq('') # no page object for the sandboxed preview iframe
       expect(page.body).to include('Plain text part')
       expect(page.body).to include('HTML part')
       expect(page.body).to include('invoice-1042')
@@ -72,7 +72,7 @@ RSpec.describe 'Manage the invoice email template' do
       end
 
       it 'escapes the body into srcdoc rather than the page DOM' do
-        expect(page.first('iframe')['sandbox']).to eq('')
+        expect(page.first('iframe')['sandbox']).to eq('') # no page object for the sandboxed preview iframe
         expect(page.body).to include('srcdoc=')
         expect(page.body).not_to include('<script>alert(1)</script>')
       end

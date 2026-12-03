@@ -6,14 +6,15 @@ RSpec.describe 'Invoices show page', js: true, bullet: [:n] do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::InvoicesShowPage.new }
   let!(:invoice) { FactoryBot.create(:invoice, :manual, :pending, :with_vendor_account, reference: 'test-invoice') }
 
   it 'displays invoice attributes' do
     subject
-    expect(page).to have_attribute_row('ID', exact_text: invoice.id.to_s)
-    expect(page).to have_attribute_row('UUID', exact_text: invoice.uuid)
-    expect(page).to have_attribute_row('REFERENCE', exact_text: invoice.reference)
-    expect(page).not_to have_action_item('Files')
+    expect(show_page.attributes_table).to have_row(:id, exact_text: invoice.id.to_s)
+    expect(show_page.attributes_table).to have_row(:uuid, exact_text: invoice.uuid)
+    expect(show_page.attributes_table).to have_row(:reference, exact_text: invoice.reference)
+    expect(show_page).to have_no_action_item('Files')
   end
 
   context 'when invoice has document' do
@@ -23,8 +24,8 @@ RSpec.describe 'Invoices show page', js: true, bullet: [:n] do
 
     it 'displays the pdf download link' do
       subject
-      expect(page).to have_attribute_row('ID', exact_text: invoice.id.to_s)
-      expect(page).to have_action_item('Download PDF')
+      expect(show_page.attributes_table).to have_row(:id, exact_text: invoice.id.to_s)
+      expect(show_page).to have_action_item('Download PDF')
     end
   end
 
@@ -37,10 +38,10 @@ RSpec.describe 'Invoices show page', js: true, bullet: [:n] do
     before { visit invoice_path(invoice.id) }
 
     it 'should render "Services data" tab properly', :js do
-      switch_tab('Services data')
-      expect(page).to have_table_cell column: 'Type', exact_text: 'SPENT'
-      expect(page).to have_table_cell column: 'Service', exact_text: service.display_name
-      expect(page).to have_link service.display_name, href: service_path(service)
+      show_page.tabs.switch('Services data')
+      expect(show_page.services_table).to have_row_with(:type, 'SPENT')
+      expect(show_page.services_table).to have_row_with(:service, service.display_name)
+      expect(show_page.panel('By service').body).to have_link service.display_name, href: service_path(service)
     end
   end
 end

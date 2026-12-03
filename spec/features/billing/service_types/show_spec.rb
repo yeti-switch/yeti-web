@@ -7,17 +7,16 @@ RSpec.describe 'Billing Service Types Show', js: true, bullet: [:n] do
 
   include_context :login_as_admin
 
+  let(:show_page) { ActiveAdminPages::ServiceTypesShowPage.new }
   let!(:record) { create(:service_type, record_attrs) }
   let(:record_attrs) { {} }
 
   it 'displays correct attributes' do
     subject
-    expect(page).to have_attribute_row('ID', exact_text: record.id.to_s)
-    expect(page).to have_attribute_row('Name', exact_text: record.name)
-    expect(page).to have_attribute_row('Provisioning class', exact_text: record.provisioning_class)
-    within_panel('Variables') do
-      expect(page).to have_text JSON.pretty_generate(record.variables)
-    end
+    expect(show_page.attributes_table).to have_row(:id, exact_text: record.id.to_s)
+    expect(show_page.attributes_table).to have_row(:name, exact_text: record.name)
+    expect(show_page.attributes_table).to have_row(:provisioning_class, exact_text: record.provisioning_class)
+    expect(show_page.panel('Variables').body).to have_text JSON.pretty_generate(record.variables)
   end
 
   context 'without variables' do
@@ -27,10 +26,8 @@ RSpec.describe 'Billing Service Types Show', js: true, bullet: [:n] do
 
     it 'displays correct attributes' do
       subject
-      expect(page).to have_attribute_row('ID', exact_text: record.id.to_s)
-      within_panel('Variables') do
-        expect(page).to have_text 'null'
-      end
+      expect(show_page.attributes_table).to have_row(:id, exact_text: record.id.to_s)
+      expect(show_page.panel('Variables').body).to have_text 'null'
     end
   end
 end
