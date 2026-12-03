@@ -9,6 +9,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     click_on 'Create Pricelist'
   end
 
+  let(:form_page) { ActiveAdminPages::PricelistsFormPage.new }
   let(:name) { 'new_pricelist' }
   let(:fill_form!) do
     fill_in 'Name', with: name
@@ -52,7 +53,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
     expect do
       subject
-      expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
     end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
     pricelist = RateManagement::Pricelist.last
@@ -81,7 +82,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
       expect do
         subject
-        expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
       end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
       pricelist = RateManagement::Pricelist.last
@@ -111,7 +112,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
       expect do
         subject
-        expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
       end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
       pricelist = RateManagement::Pricelist.last
@@ -138,7 +139,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
       expect do
         subject
-        expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
       end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
       pricelist = RateManagement::Pricelist.last
@@ -170,7 +171,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
       expect do
         subject
-        expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
       end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
       pricelist = RateManagement::Pricelist.last
@@ -202,7 +203,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
         expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
         expect do
           subject
-          expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
         end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
         pricelist = RateManagement::Pricelist.last
@@ -229,7 +230,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
         expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
         expect do
           subject
-          expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
         end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
         pricelist = RateManagement::Pricelist.last
@@ -253,10 +254,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 1)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(1)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error('Valid till must be in future')
+        expect(form_page.form).to have_semantic_errors('Valid till must be in future')
       end
     end
 
@@ -266,10 +268,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 1)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(1)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error('Valid till must be in future')
+        expect(form_page.form).to have_semantic_errors('Valid till must be in future')
       end
     end
   end
@@ -289,7 +292,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
         expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
         expect do
           subject
-          expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
         end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
         pricelist = RateManagement::Pricelist.last
@@ -314,7 +317,7 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
         expect(RateManagement::CreatePricelistItems).to receive(:call).and_call_original
         expect do
           subject
-          expect(page).to have_flash_message('Pricelist was successfully created.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully created.')
         end.to change { RateManagement::Pricelist.count }.by(1).and change { RateManagement::PricelistItem.count }.by(1)
 
         pricelist = RateManagement::Pricelist.last
@@ -336,10 +339,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 1)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(1)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error('Valid from must be in future')
+        expect(form_page.form).to have_semantic_errors('Valid from must be in future')
       end
     end
 
@@ -349,10 +353,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 1)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(1)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error('Valid from must be in future')
+        expect(form_page.form).to have_semantic_errors('Valid from must be in future')
       end
     end
 
@@ -367,10 +372,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 1)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(1)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error('Valid from must be earlier than Valid till')
+        expect(form_page.form).to have_semantic_errors('Valid from must be earlier than Valid till')
       end
     end
 
@@ -385,10 +391,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 1)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(1)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error('Valid from must be earlier than Valid till')
+        expect(form_page.form).to have_semantic_errors('Valid from must be earlier than Valid till')
       end
     end
   end
@@ -399,12 +406,13 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     it 'should be raise validation error' do
       expect do
         subject
-        expect(page).to have_semantic_errors(count: 3)
+        expect(form_page.form).to have_semantic_errors
+        expect(form_page.form.semantic_errors.size).to eq(3)
       end.not_to change { RateManagement::Pricelist.count }
 
-      expect(page).to have_semantic_error("Name can't be blank")
-      expect(page).to have_semantic_error("Project can't be blank")
-      expect(page).to have_semantic_error("File can't be blank")
+      expect(form_page.form).to have_semantic_errors("Name can't be blank")
+      expect(form_page.form).to have_semantic_errors("Project can't be blank")
+      expect(form_page.form).to have_semantic_errors("File can't be blank")
 
       expect(page).to have_text(
                         "Allowed headers: #{RateManagement::PricelistItemsParser.humanized_headers.join(', ')}"
@@ -419,13 +427,14 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 4)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(4)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error("Name can't be blank")
-        expect(page).to have_semantic_error("Project can't be blank")
-        expect(page).to have_semantic_error("Valid till can't be blank")
-        expect(page).to have_semantic_error("File can't be blank")
+        expect(form_page.form).to have_semantic_errors("Name can't be blank")
+        expect(form_page.form).to have_semantic_errors("Project can't be blank")
+        expect(form_page.form).to have_semantic_errors("Valid till can't be blank")
+        expect(form_page.form).to have_semantic_errors("File can't be blank")
       end
     end
   end
@@ -438,10 +447,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     it 'shows validation errors' do
       expect do
         subject
-        expect(page).to have_semantic_errors(count: 1)
+        expect(form_page.form).to have_semantic_errors
+        expect(form_page.form.semantic_errors.size).to eq(1)
       end.not_to change { RateManagement::Pricelist.count }
 
-      expect(page).to have_semantic_error('Project have New or Dialpeers detection pricelist, please delete or complete it first')
+      expect(form_page.form).to have_semantic_errors('Project have New or Dialpeers detection pricelist, please delete or complete it first')
     end
   end
 
@@ -453,10 +463,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     it 'shows validation errors' do
       expect do
         subject
-        expect(page).to have_semantic_errors(count: 1)
+        expect(form_page.form).to have_semantic_errors
+        expect(form_page.form.semantic_errors.size).to eq(1)
       end.not_to change { RateManagement::Pricelist.count }
 
-      expect(page).to have_semantic_error('Project have New or Dialpeers detection pricelist, please delete or complete it first')
+      expect(form_page.form).to have_semantic_errors('Project have New or Dialpeers detection pricelist, please delete or complete it first')
     end
   end
 
@@ -468,10 +479,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     it 'should be raise validation error' do
       expect do
         subject
-        expect(page).to have_semantic_errors(count: 1)
+        expect(form_page.form).to have_semantic_errors
+        expect(form_page.form.semantic_errors.size).to eq(1)
       end.not_to change { RateManagement::Pricelist.count }
 
-      expect(page).to have_semantic_error('File with some error')
+      expect(form_page.form).to have_semantic_errors('File with some error')
     end
   end
 
@@ -483,11 +495,12 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     it 'should be raise validation error' do
       expect do
         subject
-        expect(page).to have_semantic_errors(count: 2)
+        expect(form_page.form).to have_semantic_errors
+        expect(form_page.form.semantic_errors.size).to eq(2)
       end.not_to change { RateManagement::Pricelist.count }
 
-      expect(page).to have_semantic_error('File error 1')
-      expect(page).to have_semantic_error('File error 2')
+      expect(form_page.form).to have_semantic_errors('File error 1')
+      expect(form_page.form).to have_semantic_errors('File error 2')
     end
   end
 
@@ -499,10 +512,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
     it 'should be raise validation error' do
       expect do
         subject
-        expect(page).to have_semantic_errors(count: 1)
+        expect(form_page.form).to have_semantic_errors
+        expect(form_page.form.semantic_errors.size).to eq(1)
       end.not_to change { RateManagement::Pricelist.count }
 
-      expect(page).to have_semantic_error('some error')
+      expect(form_page.form).to have_semantic_errors('some error')
     end
 
     context 'when raises RateManagement::CreatePricelistItems::InvalidAttributesError' do
@@ -511,10 +525,11 @@ RSpec.describe 'Rate Management Pricelist Create', js: true do
       it 'should be raise validation error' do
         expect do
           subject
-          expect(page).to have_semantic_errors(count: 1)
+          expect(form_page.form).to have_semantic_errors
+          expect(form_page.form.semantic_errors.size).to eq(1)
         end.not_to change { RateManagement::Pricelist.count }
 
-        expect(page).to have_semantic_error('File some field with some error')
+        expect(form_page.form).to have_semantic_errors('File some field with some error')
       end
     end
   end

@@ -7,6 +7,7 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
     visit rate_management_pricelist_pricelist_items_path(pricelist, index_params)
   end
 
+  let(:index_page) { ActiveAdminPages::PricelistItemsIndexPage.new }
   let(:index_params) { {} }
   let!(:project) { FactoryBot.create(:rate_management_project, :filled, :with_routing_tags) }
   let!(:pricelist) do
@@ -37,70 +38,65 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
   it 'should be correct render' do
     subject
 
-    within_main_content do
-      expect(page).to have_table_row(count: pricelist_items.size)
-      pricelist_items.each do |item|
-        within_table_row(id: item.id) do
-          expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-          expect(page).to have_table_cell(column: 'Prefix', exact_text: item.prefix)
-          expect(page).to have_table_cell(column: 'Connect Fee', exact_text: item.connect_fee.to_s)
-          expect(find(table_cell_selector('Routing Tags')).text.split(' | ')).to match_array item.routing_tags.map(&:name).map(&:upcase)
-          expect(page).to have_table_cell(column: 'Initial Rate', exact_text: item.initial_rate.to_s)
-          expect(page).to have_table_cell(column: 'Next Rate', exact_text: item.next_rate.to_s)
-          expect(page).to have_table_cell(column: 'Vendor', exact_text: item.vendor.display_name)
-          expect(page).to have_table_cell(column: 'Account', exact_text: item.account.display_name)
-          if item.enabled.nil?
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: 'EMPTY')
-          else
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: item.enabled ? 'YES' : 'NO')
-          end
-          expect(page).to have_table_cell(column: 'Priority', exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
-          expect(page).to have_table_cell(column: 'Routeset Discriminator', exact_text: item.routeset_discriminator.display_name)
-          expect(page).to have_table_cell(column: 'Gateway', exact_text: item.gateway.display_name)
-          expect(page).to have_table_cell(column: 'Gateway Group', exact_text: 'EMPTY')
-          expect(page).to have_table_cell(column: 'Routing Group', exact_text: item.routing_group.display_name)
-          expect(page).to have_table_cell(column: 'Exclusive Route', exact_text: item.exclusive_route ? 'YES' : 'NO')
-          expect(page).to have_table_cell(column: 'Acd Limit', exact_text: item.acd_limit.to_s)
-          expect(page).to have_table_cell(column: 'Asr Limit', exact_text: item.asr_limit.to_s)
-          expect(page).to have_table_cell(column: 'Capacity', exact_text: 'EMPTY')
-          expect(page).to have_table_cell(column: 'Dst Number Max Length', exact_text: item.dst_number_max_length.to_s)
-          expect(page).to have_table_cell(column: 'Dst Number Min Length', exact_text: item.dst_number_min_length.to_s)
-          expect(page).to have_table_cell(column: 'Dst Rewrite Result', exact_text: item.dst_rewrite_result)
-          expect(page).to have_table_cell(column: 'Dst Rewrite Rule', exact_text: item.dst_rewrite_rule)
-          expect(page).to have_table_cell(column: 'Force Hit Rate', exact_text: 'EMPTY')
-          expect(page).to have_table_cell(column: 'Lcr Rate Multiplier', exact_text: item.lcr_rate_multiplier.to_s)
-          expect(page).to have_table_cell(column: 'Initial Interval', exact_text: item.initial_interval.to_s)
-          expect(page).to have_table_cell(column: 'Next Interval', exact_text: item.next_interval.to_s)
-          expect(page).to have_table_cell(column: 'Reverse Billing', exact_text: item.reverse_billing ? 'YES' : 'NO')
-          expect(page).to have_table_cell(column: 'Short Calls Limit', exact_text: item.short_calls_limit.to_s)
-          expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: item.src_name_rewrite_result)
-          expect(page).to have_table_cell(column: 'Src Name Rewrite Rule', exact_text: item.src_name_rewrite_rule)
-          expect(page).to have_table_cell(column: 'Src Rewrite Result', exact_text: item.src_rewrite_result)
-          expect(page).to have_table_cell(column: 'Src Rewrite Rule', exact_text: item.src_rewrite_rule)
-          expect(page).to have_table_cell(column: 'Valid From', exact_text: item.valid_from.to_fs(:db))
-          expect(page).to have_table_cell(column: 'Valid Till', exact_text: item.valid_till.to_fs(:db))
-        end
+    expect(index_page.table).to have_rows(count: pricelist_items.size)
+    pricelist_items.each do |item|
+      row = index_page.table.row(item.id)
+      expect(row).to have_cell(:id, exact_text: item.id.to_s)
+      expect(row).to have_cell(:prefix, exact_text: item.prefix)
+      expect(row).to have_cell(:connect_fee, exact_text: item.connect_fee.to_s)
+      expect(row.cell(:routing_tags).text.split(' | ')).to match_array item.routing_tags.map(&:name).map(&:upcase)
+      expect(row).to have_cell(:initial_rate, exact_text: item.initial_rate.to_s)
+      expect(row).to have_cell(:next_rate, exact_text: item.next_rate.to_s)
+      expect(row).to have_cell(:vendor, exact_text: item.vendor.display_name)
+      expect(row).to have_cell(:account, exact_text: item.account.display_name)
+      if item.enabled.nil?
+        expect(row).to have_cell(:enabled, exact_text: 'EMPTY')
+      else
+        expect(row).to have_cell(:enabled, exact_text: item.enabled ? 'YES' : 'NO')
       end
+      expect(row).to have_cell(:priority, exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
+      expect(row).to have_cell(:routeset_discriminator, exact_text: item.routeset_discriminator.display_name)
+      expect(row).to have_cell(:gateway, exact_text: item.gateway.display_name)
+      expect(row).to have_cell(:gateway_group, exact_text: 'EMPTY')
+      expect(row).to have_cell(:routing_group, exact_text: item.routing_group.display_name)
+      expect(row).to have_cell(:exclusive_route, exact_text: item.exclusive_route ? 'YES' : 'NO')
+      expect(row).to have_cell(:acd_limit, exact_text: item.acd_limit.to_s)
+      expect(row).to have_cell(:asr_limit, exact_text: item.asr_limit.to_s)
+      expect(row).to have_cell(:capacity, exact_text: 'EMPTY')
+      expect(row).to have_cell(:dst_number_max_length, exact_text: item.dst_number_max_length.to_s)
+      expect(row).to have_cell(:dst_number_min_length, exact_text: item.dst_number_min_length.to_s)
+      expect(row).to have_cell(:dst_rewrite_result, exact_text: item.dst_rewrite_result || 'EMPTY')
+      expect(row).to have_cell(:dst_rewrite_rule, exact_text: item.dst_rewrite_rule || 'EMPTY')
+      expect(row).to have_cell(:force_hit_rate, exact_text: 'EMPTY')
+      expect(row).to have_cell(:lcr_rate_multiplier, exact_text: item.lcr_rate_multiplier.to_s)
+      expect(row).to have_cell(:initial_interval, exact_text: item.initial_interval.to_s)
+      expect(row).to have_cell(:next_interval, exact_text: item.next_interval.to_s)
+      expect(row).to have_cell(:reverse_billing, exact_text: item.reverse_billing ? 'YES' : 'NO')
+      expect(row).to have_cell(:short_calls_limit, exact_text: item.short_calls_limit.to_s)
+      expect(row).to have_cell(:src_name_rewrite_result, exact_text: item.src_name_rewrite_result || 'EMPTY')
+      expect(row).to have_cell(:src_name_rewrite_rule, exact_text: item.src_name_rewrite_rule || 'EMPTY')
+      expect(row).to have_cell(:src_rewrite_result, exact_text: item.src_rewrite_result || 'EMPTY')
+      expect(row).to have_cell(:src_rewrite_rule, exact_text: item.src_rewrite_rule || 'EMPTY')
+      expect(row).to have_cell(:valid_from, exact_text: item.valid_from.to_fs(:db))
+      expect(row).to have_cell(:valid_till, exact_text: item.valid_till.to_fs(:db))
     end
 
-    expect(page).not_to have_selector('.batch_actions_selector')
-    expect(page).to have_action_item('Detect Dialpeers')
-    expect(page).not_to have_action_item('Redetect Dialpeers')
-    expect(page).not_to have_action_item('Apply Changes')
+    expect(index_page).to have_no_batch_actions
+    expect(index_page).to have_action_item('Detect Dialpeers')
+    expect(index_page).to have_no_action_item('Redetect Dialpeers')
+    expect(index_page).to have_no_action_item('Apply Changes')
 
-    within_panel 'Rate Management Pricelist' do
-      expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-      expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-      expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-      expect(page).to have_attribute_row('STATE', exact_text: 'NEW')
-      expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'NOTHING')
-      expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-      expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-      expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-      expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-      expect(page).not_to have_attribute_row('APPLIED AT')
-      expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-    end
+    expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+    expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+    expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+    expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'NEW')
+    expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'NOTHING')
+    expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+    expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+    expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+    expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+    expect(index_page.pricelist_attributes).to have_no_row(:applied_at)
+    expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
   end
 
   context 'when project has gateway_group' do
@@ -109,69 +105,64 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
     it 'should be correct render' do
       subject
 
-      within_main_content do
-        expect(page).to have_table_row(count: pricelist_items.size)
-        pricelist_items.each do |item|
-          within_table_row(id: item.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-            expect(page).to have_table_cell(column: 'Prefix', exact_text: item.prefix)
-            expect(page).to have_table_cell(column: 'Connect Fee', exact_text: item.connect_fee.to_s)
-            expect(find(table_cell_selector('Routing Tags')).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
-            expect(page).to have_table_cell(column: 'Initial Rate', exact_text: item.initial_rate.to_s)
-            expect(page).to have_table_cell(column: 'Next Rate', exact_text: item.next_rate.to_s)
-            expect(page).to have_table_cell(column: 'Vendor', exact_text: item.vendor.display_name)
-            expect(page).to have_table_cell(column: 'Account', exact_text: item.account.display_name)
-            if item.enabled.nil?
-              expect(page).to have_table_cell(column: 'Enabled', exact_text: 'EMPTY')
-            else
-              expect(page).to have_table_cell(column: 'Enabled', exact_text: item.enabled ? 'YES' : 'NO')
-            end
-            expect(page).to have_table_cell(column: 'Priority', exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
-            expect(page).to have_table_cell(column: 'Routeset Discriminator', exact_text: item.routeset_discriminator.display_name)
-            expect(page).to have_table_cell(column: 'Gateway', exact_text: 'EMPTY')
-            expect(page).to have_table_cell(column: 'Gateway Group', exact_text: item.gateway_group.display_name)
-            expect(page).to have_table_cell(column: 'Routing Group', exact_text: item.routing_group.display_name)
-            expect(page).to have_table_cell(column: 'Exclusive Route', exact_text: item.exclusive_route ? 'YES' : 'NO')
-            expect(page).to have_table_cell(column: 'Acd Limit', exact_text: item.acd_limit.to_s)
-            expect(page).to have_table_cell(column: 'Asr Limit', exact_text: item.asr_limit.to_s)
-            expect(page).to have_table_cell(column: 'Capacity', exact_text: 'EMPTY')
-            expect(page).to have_table_cell(column: 'Dst Number Max Length', exact_text: item.dst_number_max_length.to_s)
-            expect(page).to have_table_cell(column: 'Dst Number Min Length', exact_text: item.dst_number_min_length.to_s)
-            expect(page).to have_table_cell(column: 'Dst Rewrite Result', exact_text: item.dst_rewrite_result)
-            expect(page).to have_table_cell(column: 'Dst Rewrite Rule', exact_text: item.dst_rewrite_rule)
-            expect(page).to have_table_cell(column: 'Force Hit Rate', exact_text: 'EMPTY')
-            expect(page).to have_table_cell(column: 'Lcr Rate Multiplier', exact_text: item.lcr_rate_multiplier.to_s)
-            expect(page).to have_table_cell(column: 'Initial Interval', exact_text: item.initial_interval.to_s)
-            expect(page).to have_table_cell(column: 'Next Interval', exact_text: item.next_interval.to_s)
-            expect(page).to have_table_cell(column: 'Reverse Billing', exact_text: item.reverse_billing ? 'YES' : 'NO')
-            expect(page).to have_table_cell(column: 'Short Calls Limit', exact_text: item.short_calls_limit.to_s)
-            expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: item.src_name_rewrite_result)
-            expect(page).to have_table_cell(column: 'Src Name Rewrite Rule', exact_text: item.src_name_rewrite_rule)
-            expect(page).to have_table_cell(column: 'Src Rewrite Result', exact_text: item.src_rewrite_result)
-            expect(page).to have_table_cell(column: 'Src Rewrite Rule', exact_text: item.src_rewrite_rule)
-            expect(page).to have_table_cell(column: 'Valid From', exact_text: item.valid_from.to_fs(:db))
-            expect(page).to have_table_cell(column: 'Valid Till', exact_text: item.valid_till.to_fs(:db))
-          end
+      expect(index_page.table).to have_rows(count: pricelist_items.size)
+      pricelist_items.each do |item|
+        row = index_page.table.row(item.id)
+        expect(row).to have_cell(:id, exact_text: item.id.to_s)
+        expect(row).to have_cell(:prefix, exact_text: item.prefix)
+        expect(row).to have_cell(:connect_fee, exact_text: item.connect_fee.to_s)
+        expect(row.cell(:routing_tags).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
+        expect(row).to have_cell(:initial_rate, exact_text: item.initial_rate.to_s)
+        expect(row).to have_cell(:next_rate, exact_text: item.next_rate.to_s)
+        expect(row).to have_cell(:vendor, exact_text: item.vendor.display_name)
+        expect(row).to have_cell(:account, exact_text: item.account.display_name)
+        if item.enabled.nil?
+          expect(row).to have_cell(:enabled, exact_text: 'EMPTY')
+        else
+          expect(row).to have_cell(:enabled, exact_text: item.enabled ? 'YES' : 'NO')
         end
+        expect(row).to have_cell(:priority, exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
+        expect(row).to have_cell(:routeset_discriminator, exact_text: item.routeset_discriminator.display_name)
+        expect(row).to have_cell(:gateway, exact_text: 'EMPTY')
+        expect(row).to have_cell(:gateway_group, exact_text: item.gateway_group.display_name)
+        expect(row).to have_cell(:routing_group, exact_text: item.routing_group.display_name)
+        expect(row).to have_cell(:exclusive_route, exact_text: item.exclusive_route ? 'YES' : 'NO')
+        expect(row).to have_cell(:acd_limit, exact_text: item.acd_limit.to_s)
+        expect(row).to have_cell(:asr_limit, exact_text: item.asr_limit.to_s)
+        expect(row).to have_cell(:capacity, exact_text: 'EMPTY')
+        expect(row).to have_cell(:dst_number_max_length, exact_text: item.dst_number_max_length.to_s)
+        expect(row).to have_cell(:dst_number_min_length, exact_text: item.dst_number_min_length.to_s)
+        expect(row).to have_cell(:dst_rewrite_result, exact_text: item.dst_rewrite_result || 'EMPTY')
+        expect(row).to have_cell(:dst_rewrite_rule, exact_text: item.dst_rewrite_rule || 'EMPTY')
+        expect(row).to have_cell(:force_hit_rate, exact_text: 'EMPTY')
+        expect(row).to have_cell(:lcr_rate_multiplier, exact_text: item.lcr_rate_multiplier.to_s)
+        expect(row).to have_cell(:initial_interval, exact_text: item.initial_interval.to_s)
+        expect(row).to have_cell(:next_interval, exact_text: item.next_interval.to_s)
+        expect(row).to have_cell(:reverse_billing, exact_text: item.reverse_billing ? 'YES' : 'NO')
+        expect(row).to have_cell(:short_calls_limit, exact_text: item.short_calls_limit.to_s)
+        expect(row).to have_cell(:src_name_rewrite_result, exact_text: item.src_name_rewrite_result || 'EMPTY')
+        expect(row).to have_cell(:src_name_rewrite_rule, exact_text: item.src_name_rewrite_rule || 'EMPTY')
+        expect(row).to have_cell(:src_rewrite_result, exact_text: item.src_rewrite_result || 'EMPTY')
+        expect(row).to have_cell(:src_rewrite_rule, exact_text: item.src_rewrite_rule || 'EMPTY')
+        expect(row).to have_cell(:valid_from, exact_text: item.valid_from.to_fs(:db))
+        expect(row).to have_cell(:valid_till, exact_text: item.valid_till.to_fs(:db))
       end
 
-      expect(page).not_to have_selector('.batch_actions_selector')
-      expect(page).to have_action_item('Detect Dialpeers')
-      expect(page).not_to have_action_item('Redetect Dialpeers')
-      expect(page).not_to have_action_item('Apply Changes')
+      expect(index_page).to have_no_batch_actions
+      expect(index_page).to have_action_item('Detect Dialpeers')
+      expect(index_page).to have_no_action_item('Redetect Dialpeers')
+      expect(index_page).to have_no_action_item('Apply Changes')
 
-      within_panel 'Rate Management Pricelist' do
-        expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-        expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-        expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-        expect(page).to have_attribute_row('STATE', exact_text: 'NEW')
-        expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'NOTHING')
-        expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-        expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-        expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-        expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-        expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-      end
+      expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'NEW')
+      expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'NOTHING')
+      expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+      expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+      expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
     end
   end
 
@@ -189,32 +180,26 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
     it 'should be correct render' do
       subject
 
-      within_main_content do
-        expect(page).to have_table_row(count: pricelist_items.size)
-        pricelist_items.each do |item|
-          within_table_row(id: item.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-          end
-        end
+      expect(index_page.table).to have_rows(count: pricelist_items.size)
+      pricelist_items.each do |item|
+        expect(index_page.table.row(item.id)).to have_cell(:id, exact_text: item.id.to_s)
       end
 
-      expect(page).not_to have_selector('.batch_actions_selector')
-      expect(page).to have_action_item('Detect Dialpeers')
-      expect(page).not_to have_action_item('Redetect Dialpeers')
-      expect(page).not_to have_action_item('Apply Changes')
+      expect(index_page).to have_no_batch_actions
+      expect(index_page).to have_action_item('Detect Dialpeers')
+      expect(index_page).to have_no_action_item('Redetect Dialpeers')
+      expect(index_page).to have_no_action_item('Apply Changes')
 
-      within_panel 'Rate Management Pricelist' do
-        expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-        expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-        expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-        expect(page).to have_attribute_row('STATE', exact_text: 'NEW')
-        expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'NOTHING')
-        expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-        expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'YES')
-        expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-        expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-        expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-      end
+      expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'NEW')
+      expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'NOTHING')
+      expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+      expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'YES')
+      expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+      expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
     end
   end
 
@@ -232,32 +217,26 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
     it 'should be correct render' do
       subject
 
-      within_main_content do
-        expect(page).to have_table_row(count: pricelist_items.size)
-        pricelist_items.each do |item|
-          within_table_row(id: item.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-          end
-        end
+      expect(index_page.table).to have_rows(count: pricelist_items.size)
+      pricelist_items.each do |item|
+        expect(index_page.table.row(item.id)).to have_cell(:id, exact_text: item.id.to_s)
       end
 
-      expect(page).not_to have_selector('.batch_actions_selector')
-      expect(page).to have_action_item('Detect Dialpeers')
-      expect(page).not_to have_action_item('Redetect Dialpeers')
-      expect(page).not_to have_action_item('Apply Changes')
+      expect(index_page).to have_no_batch_actions
+      expect(index_page).to have_action_item('Detect Dialpeers')
+      expect(index_page).to have_no_action_item('Redetect Dialpeers')
+      expect(index_page).to have_no_action_item('Apply Changes')
 
-      within_panel 'Rate Management Pricelist' do
-        expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-        expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-        expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-        expect(page).to have_attribute_row('STATE', exact_text: 'NEW')
-        expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'NOTHING')
-        expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-        expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-        expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'YES')
-        expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-        expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-      end
+      expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'NEW')
+      expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'NOTHING')
+      expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+      expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'YES')
+      expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+      expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
     end
   end
 
@@ -269,22 +248,20 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
     it 'shows correct Pricelist sidebar' do
       subject
 
-      within_panel 'Rate Management Pricelist' do
-        expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-        expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-        expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-        expect(page).to have_attribute_row('STATE', exact_text: 'NEW')
-        expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'DETECT DIALPEERS')
-        expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-        expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-        expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-        expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-        expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-      end
+      expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'NEW')
+      expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'DETECT DIALPEERS')
+      expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+      expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+      expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
 
-      expect(page).not_to have_action_item('Detect Dialpeers')
-      expect(page).not_to have_action_item('Redetect Dialpeers')
-      expect(page).not_to have_action_item('Apply Changes')
+      expect(index_page).to have_no_action_item('Detect Dialpeers')
+      expect(index_page).to have_no_action_item('Redetect Dialpeers')
+      expect(index_page).to have_no_action_item('Apply Changes')
     end
   end
 
@@ -502,31 +479,25 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
     it 'shows all items' do
       subject
 
-      within_main_content do
-        expect(page).to have_table_row(count: pricelist_items.size)
-        pricelist_items.each do |item|
-          within_table_row(id: item.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-          end
-        end
+      expect(index_page.table).to have_rows(count: pricelist_items.size)
+      pricelist_items.each do |item|
+        expect(index_page.table.row(item.id)).to have_cell(:id, exact_text: item.id.to_s)
       end
 
-      within_panel 'Rate Management Pricelist' do
-        expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-        expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-        expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-        expect(page).to have_attribute_row('STATE', exact_text: 'DIALPEERS DETECTED')
-        expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'NOTHING')
-        expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-        expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-        expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-        expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-        expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-      end
+      expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'DIALPEERS DETECTED')
+      expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'NOTHING')
+      expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+      expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+      expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
 
-      expect(page).not_to have_action_item('Detect Dialpeers')
-      expect(page).to have_action_item('Redetect Dialpeers')
-      expect(page).not_to have_action_item('Apply Changes')
+      expect(index_page).to have_no_action_item('Detect Dialpeers')
+      expect(index_page).to have_action_item('Redetect Dialpeers')
+      expect(index_page).to have_no_action_item('Apply Changes')
     end
 
     context 'when there are no error items' do
@@ -535,31 +506,25 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'shows all items' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: pricelist_items.size)
-          pricelist_items.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-            end
-          end
+        expect(index_page.table).to have_rows(count: pricelist_items.size)
+        pricelist_items.each do |item|
+          expect(index_page.table.row(item.id)).to have_cell(:id, exact_text: item.id.to_s)
         end
 
-        within_panel 'Rate Management Pricelist' do
-          expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-          expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-          expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-          expect(page).to have_attribute_row('STATE', exact_text: 'DIALPEERS DETECTED')
-          expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'NOTHING')
-          expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-          expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-          expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-          expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-          expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-        end
+        expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'DIALPEERS DETECTED')
+        expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'NOTHING')
+        expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+        expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+        expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+        expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+        expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
 
-        expect(page).not_to have_action_item('Detect Dialpeers')
-        expect(page).to have_action_item('Redetect Dialpeers')
-        expect(page).to have_action_item('Apply Changes')
+        expect(index_page).to have_no_action_item('Detect Dialpeers')
+        expect(index_page).to have_action_item('Redetect Dialpeers')
+        expect(index_page).to have_action_item('Apply Changes')
       end
     end
 
@@ -572,31 +537,25 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'shows all items' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: pricelist_items.size)
-          pricelist_items.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-            end
-          end
+        expect(index_page.table).to have_rows(count: pricelist_items.size)
+        pricelist_items.each do |item|
+          expect(index_page.table.row(item.id)).to have_cell(:id, exact_text: item.id.to_s)
         end
 
-        within_panel 'Rate Management Pricelist' do
-          expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-          expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-          expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-          expect(page).to have_attribute_row('STATE', exact_text: 'DIALPEERS DETECTED')
-          expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'REDETECT DIALPEERS')
-          expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-          expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-          expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-          expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-          expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-        end
+        expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'DIALPEERS DETECTED')
+        expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'REDETECT DIALPEERS')
+        expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+        expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+        expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+        expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+        expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
 
-        expect(page).not_to have_action_item('Detect Dialpeers')
-        expect(page).not_to have_action_item('Redetect Dialpeers')
-        expect(page).not_to have_action_item('Apply Changes')
+        expect(index_page).to have_no_action_item('Detect Dialpeers')
+        expect(index_page).to have_no_action_item('Redetect Dialpeers')
+        expect(index_page).to have_no_action_item('Apply Changes')
       end
     end
 
@@ -609,31 +568,25 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'shows correct Pricelist sidebar' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: pricelist_items.size)
-          pricelist_items.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-            end
-          end
+        expect(index_page.table).to have_rows(count: pricelist_items.size)
+        pricelist_items.each do |item|
+          expect(index_page.table.row(item.id)).to have_cell(:id, exact_text: item.id.to_s)
         end
 
-        within_panel 'Rate Management Pricelist' do
-          expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-          expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-          expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-          expect(page).to have_attribute_row('STATE', exact_text: 'DIALPEERS DETECTED')
-          expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'APPLY CHANGES')
-          expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-          expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-          expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-          expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-          expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-        end
+        expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+        expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'DIALPEERS DETECTED')
+        expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'APPLY CHANGES')
+        expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+        expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+        expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+        expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+        expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
 
-        expect(page).not_to have_action_item('Detect Dialpeers')
-        expect(page).not_to have_action_item('Redetect Dialpeers')
-        expect(page).not_to have_action_item('Apply Changes')
+        expect(index_page).to have_no_action_item('Detect Dialpeers')
+        expect(index_page).to have_no_action_item('Redetect Dialpeers')
+        expect(index_page).to have_no_action_item('Apply Changes')
       end
     end
 
@@ -643,16 +596,13 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: to_create.size)
-          to_create.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-              expect(page).to have_table_cell(column: 'Type', exact_text: 'CREATE')
-              expect(page).to have_table_cell(column: 'Dialpeer', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Valid from', exact_text: item.valid_from&.to_fs(:db) || 'NOW')
-            end
-          end
+        expect(index_page.table).to have_rows(count: to_create.size)
+        to_create.each do |item|
+          row = index_page.table.row(item.id)
+          expect(row).to have_cell(:id, exact_text: item.id.to_s)
+          expect(row).to have_cell(:type, exact_text: 'CREATE')
+          expect(row).to have_cell(:dialpeer, exact_text: 'EMPTY')
+          expect(row).to have_cell(:valid_from, exact_text: item.valid_from&.to_fs(:db) || 'NOW')
         end
       end
     end
@@ -663,62 +613,59 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: to_change.size)
-          within_table_row(id: to_change.first.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change.first.id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change.first.dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Initial Rate', exact_text: "#{to_change.first.dialpeer.initial_rate} => #{to_change.first.initial_rate}")
-            expect(page).to have_table_cell(column: 'Next Rate', exact_text: "#{to_change.first.dialpeer.next_rate} => #{to_change.first.next_rate}")
-            expect(page).to have_table_cell(column: 'Initial Interval', exact_text: "#{to_change.first.dialpeer.initial_interval} => #{to_change.first.initial_interval}")
-            expect(page).to have_table_cell(column: 'Next Interval', exact_text: "#{to_change.first.dialpeer.next_interval} => #{to_change.first.next_interval}")
-            expect(page).to have_table_cell(column: 'Gateway', exact_text: "EMPTY => #{to_change.first.gateway.display_name}")
-            expect(page).to have_table_cell(column: 'Gateway Group', exact_text: "#{to_change.first.dialpeer.gateway_group.display_name} => EMPTY")
-            expect(page).to have_table_cell(column: 'Connect Fee', exact_text: "#{to_change.first.dialpeer.connect_fee} => #{to_change.first.connect_fee}")
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: 'YES')
-            expect(page).to have_table_cell(column: 'Valid From', exact_text: "#{to_change.first.dialpeer.valid_from.to_fs(:db)} => NOW")
-            expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: "EMPTY => #{to_change.first.src_name_rewrite_result}")
-          end
-          within_table_row(id: to_change.second.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change.second.id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change.second.dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Initial Rate', exact_text: "#{to_change.second.dialpeer.initial_rate} => #{to_change.second.initial_rate}")
-            expect(page).to have_table_cell(column: 'Next Rate', exact_text: "#{to_change.second.dialpeer.next_rate} => #{to_change.second.next_rate}")
-            expect(page).to have_table_cell(column: 'Initial Interval', exact_text: "#{to_change.second.dialpeer.initial_interval} => #{to_change.second.initial_interval}")
-            expect(page).to have_table_cell(column: 'Next Interval', exact_text: "#{to_change.second.dialpeer.next_interval} => #{to_change.second.next_interval}")
-            expect(page).to have_table_cell(column: 'Gateway', exact_text: 'EMPTY')
-            expect(page).to have_table_cell(column: 'Gateway Group', exact_text: to_change.second.dialpeer.gateway_group.display_name.to_s)
-            expect(page).to have_table_cell(column: 'Connect Fee', exact_text: "#{to_change.second.dialpeer.connect_fee} => #{to_change.second.connect_fee}")
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: "#{to_change.second.dialpeer.enabled ? 'YES' : 'NO'} => NO")
-            expect(page).to have_table_cell(column: 'Valid From', exact_text: "#{to_change.second.dialpeer.valid_from.to_fs(:db)} => #{to_change.second.valid_from.to_fs(:db)}")
-            expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: 'EMPTY')
-          end
-          within_table_row(id: to_change.third.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change.third.id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change.third.dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: 'NO')
-          end
-          within_table_row(id: to_change.fourth.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change.fourth.id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE NEXT RATE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change.fourth.dialpeer.display_name)
-          end
-          within_table_row(id: to_change.fifth.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change.fifth.id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE NO CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change.fifth.dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Valid From', exact_text: to_change.fifth.dialpeer.valid_from&.strftime('%F %T'))
-          end
-          within_table_row(id: to_change[5].id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change[5].id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE NO CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change[5].dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Valid From', exact_text: "#{to_change[5].dialpeer.valid_from.strftime('%F %T')} => #{to_change[5].valid_from.strftime('%F %T')}")
-          end
-        end
+        expect(index_page.table).to have_rows(count: to_change.size)
+        row = index_page.table.row(to_change.first.id)
+        expect(row).to have_cell(:id, exact_text: to_change.first.id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change.first.dialpeer.display_name)
+        expect(row).to have_cell(:initial_rate, exact_text: "#{to_change.first.dialpeer.initial_rate} => #{to_change.first.initial_rate}")
+        expect(row).to have_cell(:next_rate, exact_text: "#{to_change.first.dialpeer.next_rate} => #{to_change.first.next_rate}")
+        expect(row).to have_cell(:initial_interval, exact_text: "#{to_change.first.dialpeer.initial_interval} => #{to_change.first.initial_interval}")
+        expect(row).to have_cell(:next_interval, exact_text: "#{to_change.first.dialpeer.next_interval} => #{to_change.first.next_interval}")
+        expect(row).to have_cell(:gateway, exact_text: "EMPTY => #{to_change.first.gateway.display_name}")
+        expect(row).to have_cell(:gateway_group, exact_text: "#{to_change.first.dialpeer.gateway_group.display_name} => EMPTY")
+        expect(row).to have_cell(:connect_fee, exact_text: "#{to_change.first.dialpeer.connect_fee} => #{to_change.first.connect_fee}")
+        expect(row).to have_cell(:enabled, exact_text: 'YES')
+        expect(row).to have_cell(:valid_from, exact_text: "#{to_change.first.dialpeer.valid_from.to_fs(:db)} => NOW")
+        expect(row).to have_cell(:src_name_rewrite_result, exact_text: "EMPTY => #{to_change.first.src_name_rewrite_result}")
+
+        row = index_page.table.row(to_change.second.id)
+        expect(row).to have_cell(:id, exact_text: to_change.second.id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change.second.dialpeer.display_name)
+        expect(row).to have_cell(:initial_rate, exact_text: "#{to_change.second.dialpeer.initial_rate} => #{to_change.second.initial_rate}")
+        expect(row).to have_cell(:next_rate, exact_text: "#{to_change.second.dialpeer.next_rate} => #{to_change.second.next_rate}")
+        expect(row).to have_cell(:initial_interval, exact_text: "#{to_change.second.dialpeer.initial_interval} => #{to_change.second.initial_interval}")
+        expect(row).to have_cell(:next_interval, exact_text: "#{to_change.second.dialpeer.next_interval} => #{to_change.second.next_interval}")
+        expect(row).to have_cell(:gateway, exact_text: 'EMPTY')
+        expect(row).to have_cell(:gateway_group, exact_text: to_change.second.dialpeer.gateway_group.display_name.to_s)
+        expect(row).to have_cell(:connect_fee, exact_text: "#{to_change.second.dialpeer.connect_fee} => #{to_change.second.connect_fee}")
+        expect(row).to have_cell(:enabled, exact_text: "#{to_change.second.dialpeer.enabled ? 'YES' : 'NO'} => NO")
+        expect(row).to have_cell(:valid_from, exact_text: "#{to_change.second.dialpeer.valid_from.to_fs(:db)} => #{to_change.second.valid_from.to_fs(:db)}")
+        expect(row).to have_cell(:src_name_rewrite_result, exact_text: 'EMPTY')
+
+        row = index_page.table.row(to_change.third.id)
+        expect(row).to have_cell(:id, exact_text: to_change.third.id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change.third.dialpeer.display_name)
+        expect(row).to have_cell(:enabled, exact_text: 'NO')
+
+        row = index_page.table.row(to_change.fourth.id)
+        expect(row).to have_cell(:id, exact_text: to_change.fourth.id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE NEXT RATE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change.fourth.dialpeer.display_name)
+
+        row = index_page.table.row(to_change.fifth.id)
+        expect(row).to have_cell(:id, exact_text: to_change.fifth.id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE NO CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change.fifth.dialpeer.display_name)
+        expect(row).to have_cell(:valid_from, exact_text: to_change.fifth.dialpeer.valid_from&.strftime('%F %T'))
+
+        row = index_page.table.row(to_change[5].id)
+        expect(row).to have_cell(:id, exact_text: to_change[5].id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE NO CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change[5].dialpeer.display_name)
+        expect(row).to have_cell(:valid_from, exact_text: "#{to_change[5].dialpeer.valid_from.strftime('%F %T')} => #{to_change[5].valid_from.strftime('%F %T')}")
       end
     end
 
@@ -728,50 +675,47 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: to_change_rate_fields.size)
-          within_table_row(id: to_change_rate_fields[0].id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change_rate_fields.first.id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change_rate_fields[0].dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Initial Rate', exact_text: "#{to_change_rate_fields[0].dialpeer.initial_rate} => #{to_change_rate_fields[0].initial_rate}")
-            expect(page).to have_table_cell(column: 'Next Rate', exact_text: "#{to_change_rate_fields[0].dialpeer.next_rate} => #{to_change_rate_fields[0].next_rate}")
-            expect(page).to have_table_cell(column: 'Initial Interval', exact_text: "#{to_change_rate_fields[0].dialpeer.initial_interval} => #{to_change_rate_fields[0].initial_interval}")
-            expect(page).to have_table_cell(column: 'Next Interval', exact_text: "#{to_change_rate_fields[0].dialpeer.next_interval} => #{to_change_rate_fields[0].next_interval}")
-            expect(page).to have_table_cell(column: 'Gateway', exact_text: "EMPTY => #{to_change_rate_fields[0].gateway.display_name}")
-            expect(page).to have_table_cell(column: 'Gateway Group', exact_text: "#{to_change_rate_fields[0].dialpeer.gateway_group.display_name} => EMPTY")
-            expect(page).to have_table_cell(column: 'Connect Fee', exact_text: "#{to_change_rate_fields[0].dialpeer.connect_fee} => #{to_change_rate_fields[0].connect_fee}")
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: 'YES')
-            expect(page).to have_table_cell(column: 'Valid From', exact_text: "#{to_change_rate_fields[0].dialpeer.valid_from.to_fs(:db)} => NOW")
-            expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: "EMPTY => #{to_change_rate_fields[0].src_name_rewrite_result}")
-          end
-          within_table_row(id: to_change_rate_fields[1].id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change_rate_fields[1].id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change_rate_fields[1].dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Initial Rate', exact_text: "#{to_change_rate_fields[1].dialpeer.initial_rate} => #{to_change_rate_fields[1].initial_rate}")
-            expect(page).to have_table_cell(column: 'Next Rate', exact_text: "#{to_change_rate_fields[1].dialpeer.next_rate} => #{to_change_rate_fields[1].next_rate}")
-            expect(page).to have_table_cell(column: 'Initial Interval', exact_text: "#{to_change_rate_fields[1].dialpeer.initial_interval} => #{to_change_rate_fields[1].initial_interval}")
-            expect(page).to have_table_cell(column: 'Next Interval', exact_text: "#{to_change_rate_fields[1].dialpeer.next_interval} => #{to_change_rate_fields[1].next_interval}")
-            expect(page).to have_table_cell(column: 'Gateway', exact_text: 'EMPTY')
-            expect(page).to have_table_cell(column: 'Gateway Group', exact_text: to_change_rate_fields[1].dialpeer.gateway_group.display_name.to_s)
-            expect(page).to have_table_cell(column: 'Connect Fee', exact_text: "#{to_change_rate_fields[1].dialpeer.connect_fee} => #{to_change_rate_fields[1].connect_fee}")
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: "#{to_change_rate_fields[1].dialpeer.enabled ? 'YES' : 'NO'} => NO")
-            expect(page).to have_table_cell(column: 'Valid From', exact_text: "#{to_change_rate_fields[1].dialpeer.valid_from.to_fs(:db)} => #{to_change_rate_fields[1].valid_from.to_fs(:db)}")
-            expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: 'EMPTY')
-          end
-          within_table_row(id: to_change_rate_fields[2].id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change_rate_fields[2].id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change_rate_fields[2].dialpeer.display_name)
-            expect(page).to have_table_cell(column: 'Enabled', exact_text: 'NO')
-          end
-          within_table_row(id: to_change_rate_fields[3].id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: to_change_rate_fields[3].id.to_s)
-            expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE NEXT RATE')
-            expect(page).to have_table_cell(column: 'Dialpeer', exact_text: to_change_rate_fields[3].dialpeer.display_name)
-          end
-        end
+        expect(index_page.table).to have_rows(count: to_change_rate_fields.size)
+        row = index_page.table.row(to_change_rate_fields[0].id)
+        expect(row).to have_cell(:id, exact_text: to_change_rate_fields.first.id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change_rate_fields[0].dialpeer.display_name)
+        expect(row).to have_cell(:initial_rate, exact_text: "#{to_change_rate_fields[0].dialpeer.initial_rate} => #{to_change_rate_fields[0].initial_rate}")
+        expect(row).to have_cell(:next_rate, exact_text: "#{to_change_rate_fields[0].dialpeer.next_rate} => #{to_change_rate_fields[0].next_rate}")
+        expect(row).to have_cell(:initial_interval, exact_text: "#{to_change_rate_fields[0].dialpeer.initial_interval} => #{to_change_rate_fields[0].initial_interval}")
+        expect(row).to have_cell(:next_interval, exact_text: "#{to_change_rate_fields[0].dialpeer.next_interval} => #{to_change_rate_fields[0].next_interval}")
+        expect(row).to have_cell(:gateway, exact_text: "EMPTY => #{to_change_rate_fields[0].gateway.display_name}")
+        expect(row).to have_cell(:gateway_group, exact_text: "#{to_change_rate_fields[0].dialpeer.gateway_group.display_name} => EMPTY")
+        expect(row).to have_cell(:connect_fee, exact_text: "#{to_change_rate_fields[0].dialpeer.connect_fee} => #{to_change_rate_fields[0].connect_fee}")
+        expect(row).to have_cell(:enabled, exact_text: 'YES')
+        expect(row).to have_cell(:valid_from, exact_text: "#{to_change_rate_fields[0].dialpeer.valid_from.to_fs(:db)} => NOW")
+        expect(row).to have_cell(:src_name_rewrite_result, exact_text: "EMPTY => #{to_change_rate_fields[0].src_name_rewrite_result}")
+
+        row = index_page.table.row(to_change_rate_fields[1].id)
+        expect(row).to have_cell(:id, exact_text: to_change_rate_fields[1].id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change_rate_fields[1].dialpeer.display_name)
+        expect(row).to have_cell(:initial_rate, exact_text: "#{to_change_rate_fields[1].dialpeer.initial_rate} => #{to_change_rate_fields[1].initial_rate}")
+        expect(row).to have_cell(:next_rate, exact_text: "#{to_change_rate_fields[1].dialpeer.next_rate} => #{to_change_rate_fields[1].next_rate}")
+        expect(row).to have_cell(:initial_interval, exact_text: "#{to_change_rate_fields[1].dialpeer.initial_interval} => #{to_change_rate_fields[1].initial_interval}")
+        expect(row).to have_cell(:next_interval, exact_text: "#{to_change_rate_fields[1].dialpeer.next_interval} => #{to_change_rate_fields[1].next_interval}")
+        expect(row).to have_cell(:gateway, exact_text: 'EMPTY')
+        expect(row).to have_cell(:gateway_group, exact_text: to_change_rate_fields[1].dialpeer.gateway_group.display_name.to_s)
+        expect(row).to have_cell(:connect_fee, exact_text: "#{to_change_rate_fields[1].dialpeer.connect_fee} => #{to_change_rate_fields[1].connect_fee}")
+        expect(row).to have_cell(:enabled, exact_text: "#{to_change_rate_fields[1].dialpeer.enabled ? 'YES' : 'NO'} => NO")
+        expect(row).to have_cell(:valid_from, exact_text: "#{to_change_rate_fields[1].dialpeer.valid_from.to_fs(:db)} => #{to_change_rate_fields[1].valid_from.to_fs(:db)}")
+        expect(row).to have_cell(:src_name_rewrite_result, exact_text: 'EMPTY')
+
+        row = index_page.table.row(to_change_rate_fields[2].id)
+        expect(row).to have_cell(:id, exact_text: to_change_rate_fields[2].id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change_rate_fields[2].dialpeer.display_name)
+        expect(row).to have_cell(:enabled, exact_text: 'NO')
+
+        row = index_page.table.row(to_change_rate_fields[3].id)
+        expect(row).to have_cell(:id, exact_text: to_change_rate_fields[3].id.to_s)
+        expect(row).to have_cell(:type, exact_text: 'CHANGE NEXT RATE')
+        expect(row).to have_cell(:dialpeer, exact_text: to_change_rate_fields[3].dialpeer.display_name)
       end
     end
 
@@ -781,16 +725,13 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: to_delete.size)
-          to_delete.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-              expect(page).to have_table_cell(column: 'Type', exact_text: 'DELETE')
-              expect(page).to have_table_cell(column: 'Dialpeer', exact_text: item.dialpeer.display_name)
-              expect(page).to have_table_cell(column: 'Valid Till', exact_text: "#{item.dialpeer.valid_till.to_fs(:db)} => #{pricelist.valid_from.to_fs(:db)}")
-            end
-          end
+        expect(index_page.table).to have_rows(count: to_delete.size)
+        to_delete.each do |item|
+          row = index_page.table.row(item.id)
+          expect(row).to have_cell(:id, exact_text: item.id.to_s)
+          expect(row).to have_cell(:type, exact_text: 'DELETE')
+          expect(row).to have_cell(:dialpeer, exact_text: item.dialpeer.display_name)
+          expect(row).to have_cell(:valid_till, exact_text: "#{item.dialpeer.valid_till.to_fs(:db)} => #{pricelist.valid_from.to_fs(:db)}")
         end
       end
 
@@ -800,16 +741,13 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
         it 'should render correct record' do
           subject
 
-          within_main_content do
-            expect(page).to have_table_row(count: to_delete.size)
-            to_delete.each do |item|
-              within_table_row(id: item.id) do
-                expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-                expect(page).to have_table_cell(column: 'Type', exact_text: 'DELETE')
-                expect(page).to have_table_cell(column: 'Dialpeer', exact_text: item.dialpeer.display_name)
-                expect(page).to have_table_cell(column: 'Valid Till', exact_text: "#{item.dialpeer.valid_till.to_fs(:db)} => NOW")
-              end
-            end
+          expect(index_page.table).to have_rows(count: to_delete.size)
+          to_delete.each do |item|
+            row = index_page.table.row(item.id)
+            expect(row).to have_cell(:id, exact_text: item.id.to_s)
+            expect(row).to have_cell(:type, exact_text: 'DELETE')
+            expect(row).to have_cell(:dialpeer, exact_text: item.dialpeer.display_name)
+            expect(row).to have_cell(:valid_till, exact_text: "#{item.dialpeer.valid_till.to_fs(:db)} => NOW")
           end
         end
       end
@@ -821,15 +759,12 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: with_error.size)
-          with_error.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-              expect(page).to have_table_cell(column: 'Type', exact_text: 'ERROR')
-              expect(page).to have_link("Dialpeers (#{item.detected_dialpeer_ids.size})", href: dialpeers_path(q: { id_in_string: item.detected_dialpeer_ids.join(',') }))
-            end
-          end
+        expect(index_page.table).to have_rows(count: with_error.size)
+        with_error.each do |item|
+          row = index_page.table.row(item.id)
+          expect(row).to have_cell(:id, exact_text: item.id.to_s)
+          expect(row).to have_cell(:type, exact_text: 'ERROR')
+          expect(row).to have_link("Dialpeers (#{item.detected_dialpeer_ids.size})", href: dialpeers_path(q: { id_in_string: item.detected_dialpeer_ids.join(',') }))
         end
       end
     end
@@ -901,32 +836,26 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
     it 'shows all items' do
       subject
 
-      within_main_content do
-        expect(page).to have_table_row(count: pricelist_items.size)
-        pricelist_items.each do |item|
-          within_table_row(id: item.id) do
-            expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-          end
-        end
+      expect(index_page.table).to have_rows(count: pricelist_items.size)
+      pricelist_items.each do |item|
+        expect(index_page.table.row(item.id)).to have_cell(:id, exact_text: item.id.to_s)
       end
 
-      within_panel 'Rate Management Pricelist' do
-        expect(page).to have_attribute_row('ID', exact_text: pricelist.id.to_s)
-        expect(page).to have_attribute_row('NAME', exact_text: pricelist.name.to_s)
-        expect(page).to have_attribute_row('PROJECT', exact_text: project.display_name.to_s)
-        expect(page).to have_attribute_row('STATE', exact_text: 'APPLIED')
-        expect(page).to have_attribute_row('BACKGROUND JOB', exact_text: 'NOTHING')
-        expect(page).to have_attribute_row('DIALPEERS', exact_text: 'Dialpeers')
-        expect(page).to have_attribute_row('RETAIN ENABLED', exact_text: 'NO')
-        expect(page).to have_attribute_row('RETAIN PRIORITY', exact_text: 'NO')
-        expect(page).to have_attribute_row('VALID TILL', exact_text: pricelist.valid_till.strftime('%F %T'))
-        expect(page).to have_attribute_row('APPLIED AT', exact_text: pricelist.applied_at.strftime('%F %T'))
-        expect(page).to have_attribute_row('CREATED AT', exact_text: pricelist.created_at.strftime('%F %T'))
-      end
+      expect(index_page.pricelist_attributes).to have_row(:id, exact_text: pricelist.id.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:name, exact_text: pricelist.name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:project, exact_text: project.display_name.to_s)
+      expect(index_page.pricelist_attributes).to have_row(:state, exact_text: 'APPLIED')
+      expect(index_page.pricelist_attributes).to have_row(:background_job, exact_text: 'NOTHING')
+      expect(index_page.pricelist_attributes).to have_row(:dialpeers, exact_text: 'Dialpeers')
+      expect(index_page.pricelist_attributes).to have_row(:retain_enabled, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:retain_priority, exact_text: 'NO')
+      expect(index_page.pricelist_attributes).to have_row(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+      expect(index_page.pricelist_attributes).to have_row(:applied_at, exact_text: pricelist.applied_at.strftime('%F %T'))
+      expect(index_page.pricelist_attributes).to have_row(:created_at, exact_text: pricelist.created_at.strftime('%F %T'))
 
-      expect(page).not_to have_action_item('Detect Dialpeers')
-      expect(page).not_to have_action_item('Redetect Dialpeers')
-      expect(page).not_to have_action_item('Apply Changes')
+      expect(index_page).to have_no_action_item('Detect Dialpeers')
+      expect(index_page).to have_no_action_item('Redetect Dialpeers')
+      expect(index_page).to have_no_action_item('Apply Changes')
     end
 
     context 'create scope' do
@@ -935,48 +864,45 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: to_create.size)
-          to_create.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-              expect(page).to have_table_cell(column: 'Type', exact_text: 'CREATE')
-              expect(page).to have_table_cell(column: 'Dialpeer', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Prefix', exact_text: item.prefix)
-              expect(page).to have_table_cell(column: 'Connect Fee', exact_text: item.connect_fee.to_s)
-              expect(find(table_cell_selector('Routing Tags')).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
-              expect(page).to have_table_cell(column: 'Initial Rate', exact_text: item.initial_rate.to_s)
-              expect(page).to have_table_cell(column: 'Next Rate', exact_text: item.next_rate.to_s)
-              expect(page).to have_table_cell(column: 'Vendor', exact_text: item.vendor.display_name)
-              expect(page).to have_table_cell(column: 'Account', exact_text: item.account.display_name)
-              expect(page).to have_table_cell(column: 'Enabled', exact_text: item.enabled ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Priority', exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
-              expect(page).to have_table_cell(column: 'Routeset Discriminator', exact_text: item.routeset_discriminator.display_name)
-              expect(page).to have_table_cell(column: 'Gateway', exact_text: item.gateway.display_name)
-              expect(page).to have_table_cell(column: 'Gateway Group', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Routing Group', exact_text: item.routing_group.display_name)
-              expect(page).to have_table_cell(column: 'Exclusive Route', exact_text: item.exclusive_route ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Acd Limit', exact_text: item.acd_limit.to_s)
-              expect(page).to have_table_cell(column: 'Asr Limit', exact_text: item.asr_limit.to_s)
-              expect(page).to have_table_cell(column: 'Capacity', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Dst Number Max Length', exact_text: item.dst_number_max_length.to_s)
-              expect(page).to have_table_cell(column: 'Dst Number Min Length', exact_text: item.dst_number_min_length.to_s)
-              expect(page).to have_table_cell(column: 'Dst Rewrite Result', exact_text: item.dst_rewrite_result)
-              expect(page).to have_table_cell(column: 'Dst Rewrite Rule', exact_text: item.dst_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Force Hit Rate', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Lcr Rate Multiplier', exact_text: item.lcr_rate_multiplier.to_s)
-              expect(page).to have_table_cell(column: 'Initial Interval', exact_text: item.initial_interval.to_s)
-              expect(page).to have_table_cell(column: 'Next Interval', exact_text: item.next_interval.to_s)
-              expect(page).to have_table_cell(column: 'Reverse Billing', exact_text: item.reverse_billing ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Short Calls Limit', exact_text: item.short_calls_limit.to_s)
-              expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: item.src_name_rewrite_result)
-              expect(page).to have_table_cell(column: 'Src Name Rewrite Rule', exact_text: item.src_name_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Src Rewrite Result', exact_text: item.src_rewrite_result)
-              expect(page).to have_table_cell(column: 'Src Rewrite Rule', exact_text: item.src_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Valid From', exact_text: item.valid_from.to_fs(:db))
-              expect(page).to have_table_cell(column: 'Valid Till', exact_text: item.valid_till.to_fs(:db))
-            end
-          end
+        expect(index_page.table).to have_rows(count: to_create.size)
+        to_create.each do |item|
+          row = index_page.table.row(item.id)
+          expect(row).to have_cell(:id, exact_text: item.id.to_s)
+          expect(row).to have_cell(:type, exact_text: 'CREATE')
+          expect(row).to have_cell(:dialpeer, exact_text: 'EMPTY')
+          expect(row).to have_cell(:prefix, exact_text: item.prefix)
+          expect(row).to have_cell(:connect_fee, exact_text: item.connect_fee.to_s)
+          expect(row.cell(:routing_tags).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
+          expect(row).to have_cell(:initial_rate, exact_text: item.initial_rate.to_s)
+          expect(row).to have_cell(:next_rate, exact_text: item.next_rate.to_s)
+          expect(row).to have_cell(:vendor, exact_text: item.vendor.display_name)
+          expect(row).to have_cell(:account, exact_text: item.account.display_name)
+          expect(row).to have_cell(:enabled, exact_text: item.enabled ? 'YES' : 'NO')
+          expect(row).to have_cell(:priority, exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
+          expect(row).to have_cell(:routeset_discriminator, exact_text: item.routeset_discriminator.display_name)
+          expect(row).to have_cell(:gateway, exact_text: item.gateway.display_name)
+          expect(row).to have_cell(:gateway_group, exact_text: 'EMPTY')
+          expect(row).to have_cell(:routing_group, exact_text: item.routing_group.display_name)
+          expect(row).to have_cell(:exclusive_route, exact_text: item.exclusive_route ? 'YES' : 'NO')
+          expect(row).to have_cell(:acd_limit, exact_text: item.acd_limit.to_s)
+          expect(row).to have_cell(:asr_limit, exact_text: item.asr_limit.to_s)
+          expect(row).to have_cell(:capacity, exact_text: 'EMPTY')
+          expect(row).to have_cell(:dst_number_max_length, exact_text: item.dst_number_max_length.to_s)
+          expect(row).to have_cell(:dst_number_min_length, exact_text: item.dst_number_min_length.to_s)
+          expect(row).to have_cell(:dst_rewrite_result, exact_text: item.dst_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:dst_rewrite_rule, exact_text: item.dst_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:force_hit_rate, exact_text: 'EMPTY')
+          expect(row).to have_cell(:lcr_rate_multiplier, exact_text: item.lcr_rate_multiplier.to_s)
+          expect(row).to have_cell(:initial_interval, exact_text: item.initial_interval.to_s)
+          expect(row).to have_cell(:next_interval, exact_text: item.next_interval.to_s)
+          expect(row).to have_cell(:reverse_billing, exact_text: item.reverse_billing ? 'YES' : 'NO')
+          expect(row).to have_cell(:short_calls_limit, exact_text: item.short_calls_limit.to_s)
+          expect(row).to have_cell(:src_name_rewrite_result, exact_text: item.src_name_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:src_name_rewrite_rule, exact_text: item.src_name_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:src_rewrite_result, exact_text: item.src_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:src_rewrite_rule, exact_text: item.src_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:valid_from, exact_text: item.valid_from.to_fs(:db))
+          expect(row).to have_cell(:valid_till, exact_text: item.valid_till.to_fs(:db))
         end
       end
     end
@@ -987,48 +913,45 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: to_change.size)
-          to_change.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-              expect(page).to have_table_cell(column: 'Type', exact_text: 'CHANGE')
-              expect(page).to have_table_cell(column: 'Dialpeer', exact_text: item.detected_dialpeer_ids.first.to_s)
-              expect(page).to have_table_cell(column: 'Prefix', exact_text: item.prefix)
-              expect(page).to have_table_cell(column: 'Connect Fee', exact_text: item.connect_fee.to_s)
-              expect(find(table_cell_selector('Routing Tags')).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
-              expect(page).to have_table_cell(column: 'Initial Rate', exact_text: item.initial_rate.to_s)
-              expect(page).to have_table_cell(column: 'Next Rate', exact_text: item.next_rate.to_s)
-              expect(page).to have_table_cell(column: 'Vendor', exact_text: item.vendor.display_name)
-              expect(page).to have_table_cell(column: 'Account', exact_text: item.account.display_name)
-              expect(page).to have_table_cell(column: 'Enabled', exact_text: item.enabled ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Priority', exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
-              expect(page).to have_table_cell(column: 'Routeset Discriminator', exact_text: item.routeset_discriminator.display_name)
-              expect(page).to have_table_cell(column: 'Gateway', exact_text: item.gateway.display_name)
-              expect(page).to have_table_cell(column: 'Gateway Group', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Routing Group', exact_text: item.routing_group.display_name)
-              expect(page).to have_table_cell(column: 'Exclusive Route', exact_text: item.exclusive_route ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Acd Limit', exact_text: item.acd_limit.to_s)
-              expect(page).to have_table_cell(column: 'Asr Limit', exact_text: item.asr_limit.to_s)
-              expect(page).to have_table_cell(column: 'Capacity', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Dst Number Max Length', exact_text: item.dst_number_max_length.to_s)
-              expect(page).to have_table_cell(column: 'Dst Number Min Length', exact_text: item.dst_number_min_length.to_s)
-              expect(page).to have_table_cell(column: 'Dst Rewrite Result', exact_text: item.dst_rewrite_result)
-              expect(page).to have_table_cell(column: 'Dst Rewrite Rule', exact_text: item.dst_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Force Hit Rate', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Lcr Rate Multiplier', exact_text: item.lcr_rate_multiplier.to_s)
-              expect(page).to have_table_cell(column: 'Initial Interval', exact_text: item.initial_interval.to_s)
-              expect(page).to have_table_cell(column: 'Next Interval', exact_text: item.next_interval.to_s)
-              expect(page).to have_table_cell(column: 'Reverse Billing', exact_text: item.reverse_billing ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Short Calls Limit', exact_text: item.short_calls_limit.to_s)
-              expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: item.src_name_rewrite_result)
-              expect(page).to have_table_cell(column: 'Src Name Rewrite Rule', exact_text: item.src_name_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Src Rewrite Result', exact_text: item.src_rewrite_result)
-              expect(page).to have_table_cell(column: 'Src Rewrite Rule', exact_text: item.src_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Valid From', exact_text: item.valid_from.to_fs(:db))
-              expect(page).to have_table_cell(column: 'Valid Till', exact_text: item.valid_till.to_fs(:db))
-            end
-          end
+        expect(index_page.table).to have_rows(count: to_change.size)
+        to_change.each do |item|
+          row = index_page.table.row(item.id)
+          expect(row).to have_cell(:id, exact_text: item.id.to_s)
+          expect(row).to have_cell(:type, exact_text: 'CHANGE')
+          expect(row).to have_cell(:dialpeer, exact_text: item.detected_dialpeer_ids.first.to_s)
+          expect(row).to have_cell(:prefix, exact_text: item.prefix)
+          expect(row).to have_cell(:connect_fee, exact_text: item.connect_fee.to_s)
+          expect(row.cell(:routing_tags).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
+          expect(row).to have_cell(:initial_rate, exact_text: item.initial_rate.to_s)
+          expect(row).to have_cell(:next_rate, exact_text: item.next_rate.to_s)
+          expect(row).to have_cell(:vendor, exact_text: item.vendor.display_name)
+          expect(row).to have_cell(:account, exact_text: item.account.display_name)
+          expect(row).to have_cell(:enabled, exact_text: item.enabled ? 'YES' : 'NO')
+          expect(row).to have_cell(:priority, exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
+          expect(row).to have_cell(:routeset_discriminator, exact_text: item.routeset_discriminator.display_name)
+          expect(row).to have_cell(:gateway, exact_text: item.gateway.display_name)
+          expect(row).to have_cell(:gateway_group, exact_text: 'EMPTY')
+          expect(row).to have_cell(:routing_group, exact_text: item.routing_group.display_name)
+          expect(row).to have_cell(:exclusive_route, exact_text: item.exclusive_route ? 'YES' : 'NO')
+          expect(row).to have_cell(:acd_limit, exact_text: item.acd_limit.to_s)
+          expect(row).to have_cell(:asr_limit, exact_text: item.asr_limit.to_s)
+          expect(row).to have_cell(:capacity, exact_text: 'EMPTY')
+          expect(row).to have_cell(:dst_number_max_length, exact_text: item.dst_number_max_length.to_s)
+          expect(row).to have_cell(:dst_number_min_length, exact_text: item.dst_number_min_length.to_s)
+          expect(row).to have_cell(:dst_rewrite_result, exact_text: item.dst_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:dst_rewrite_rule, exact_text: item.dst_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:force_hit_rate, exact_text: 'EMPTY')
+          expect(row).to have_cell(:lcr_rate_multiplier, exact_text: item.lcr_rate_multiplier.to_s)
+          expect(row).to have_cell(:initial_interval, exact_text: item.initial_interval.to_s)
+          expect(row).to have_cell(:next_interval, exact_text: item.next_interval.to_s)
+          expect(row).to have_cell(:reverse_billing, exact_text: item.reverse_billing ? 'YES' : 'NO')
+          expect(row).to have_cell(:short_calls_limit, exact_text: item.short_calls_limit.to_s)
+          expect(row).to have_cell(:src_name_rewrite_result, exact_text: item.src_name_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:src_name_rewrite_rule, exact_text: item.src_name_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:src_rewrite_result, exact_text: item.src_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:src_rewrite_rule, exact_text: item.src_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:valid_from, exact_text: item.valid_from.to_fs(:db))
+          expect(row).to have_cell(:valid_till, exact_text: item.valid_till.to_fs(:db))
         end
       end
     end
@@ -1039,48 +962,45 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct record' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: to_delete.size)
-          to_delete.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-              expect(page).to have_table_cell(column: 'Type', exact_text: 'DELETE')
-              expect(page).to have_table_cell(column: 'Dialpeer', exact_text: item.detected_dialpeer_ids.first.to_s)
-              expect(page).to have_table_cell(column: 'Prefix', exact_text: item.prefix)
-              expect(page).to have_table_cell(column: 'Connect Fee', exact_text: item.connect_fee.to_s)
-              expect(find(table_cell_selector('Routing Tags')).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
-              expect(page).to have_table_cell(column: 'Initial Rate', exact_text: item.initial_rate.to_s)
-              expect(page).to have_table_cell(column: 'Next Rate', exact_text: item.next_rate.to_s)
-              expect(page).to have_table_cell(column: 'Vendor', exact_text: item.vendor.display_name)
-              expect(page).to have_table_cell(column: 'Account', exact_text: item.account.display_name)
-              expect(page).to have_table_cell(column: 'Enabled', exact_text: item.enabled ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Priority', exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
-              expect(page).to have_table_cell(column: 'Routeset Discriminator', exact_text: item.routeset_discriminator.display_name)
-              expect(page).to have_table_cell(column: 'Gateway', exact_text: item.gateway.display_name)
-              expect(page).to have_table_cell(column: 'Gateway Group', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Routing Group', exact_text: item.routing_group.display_name)
-              expect(page).to have_table_cell(column: 'Exclusive Route', exact_text: item.exclusive_route ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Acd Limit', exact_text: item.acd_limit.to_s)
-              expect(page).to have_table_cell(column: 'Asr Limit', exact_text: item.asr_limit.to_s)
-              expect(page).to have_table_cell(column: 'Capacity', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Dst Number Max Length', exact_text: item.dst_number_max_length.to_s)
-              expect(page).to have_table_cell(column: 'Dst Number Min Length', exact_text: item.dst_number_min_length.to_s)
-              expect(page).to have_table_cell(column: 'Dst Rewrite Result', exact_text: item.dst_rewrite_result)
-              expect(page).to have_table_cell(column: 'Dst Rewrite Rule', exact_text: item.dst_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Force Hit Rate', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Lcr Rate Multiplier', exact_text: item.lcr_rate_multiplier.to_s)
-              expect(page).to have_table_cell(column: 'Initial Interval', exact_text: item.initial_interval.to_s)
-              expect(page).to have_table_cell(column: 'Next Interval', exact_text: item.next_interval.to_s)
-              expect(page).to have_table_cell(column: 'Reverse Billing', exact_text: item.reverse_billing ? 'YES' : 'NO')
-              expect(page).to have_table_cell(column: 'Short Calls Limit', exact_text: item.short_calls_limit.to_s)
-              expect(page).to have_table_cell(column: 'Src Name Rewrite Result', exact_text: item.src_name_rewrite_result)
-              expect(page).to have_table_cell(column: 'Src Name Rewrite Rule', exact_text: item.src_name_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Src Rewrite Result', exact_text: item.src_rewrite_result)
-              expect(page).to have_table_cell(column: 'Src Rewrite Rule', exact_text: item.src_rewrite_rule)
-              expect(page).to have_table_cell(column: 'Valid From', exact_text: item.valid_from.to_fs(:db))
-              expect(page).to have_table_cell(column: 'Valid Till', exact_text: item.valid_till.to_fs(:db))
-            end
-          end
+        expect(index_page.table).to have_rows(count: to_delete.size)
+        to_delete.each do |item|
+          row = index_page.table.row(item.id)
+          expect(row).to have_cell(:id, exact_text: item.id.to_s)
+          expect(row).to have_cell(:type, exact_text: 'DELETE')
+          expect(row).to have_cell(:dialpeer, exact_text: item.detected_dialpeer_ids.first.to_s)
+          expect(row).to have_cell(:prefix, exact_text: item.prefix)
+          expect(row).to have_cell(:connect_fee, exact_text: item.connect_fee.to_s)
+          expect(row.cell(:routing_tags).text.split(' | ')).to match_array(item.routing_tags.map(&:name).map(&:upcase))
+          expect(row).to have_cell(:initial_rate, exact_text: item.initial_rate.to_s)
+          expect(row).to have_cell(:next_rate, exact_text: item.next_rate.to_s)
+          expect(row).to have_cell(:vendor, exact_text: item.vendor.display_name)
+          expect(row).to have_cell(:account, exact_text: item.account.display_name)
+          expect(row).to have_cell(:enabled, exact_text: item.enabled ? 'YES' : 'NO')
+          expect(row).to have_cell(:priority, exact_text: item.priority.nil? ? 'EMPTY' : item.priority.to_s)
+          expect(row).to have_cell(:routeset_discriminator, exact_text: item.routeset_discriminator.display_name)
+          expect(row).to have_cell(:gateway, exact_text: item.gateway.display_name)
+          expect(row).to have_cell(:gateway_group, exact_text: 'EMPTY')
+          expect(row).to have_cell(:routing_group, exact_text: item.routing_group.display_name)
+          expect(row).to have_cell(:exclusive_route, exact_text: item.exclusive_route ? 'YES' : 'NO')
+          expect(row).to have_cell(:acd_limit, exact_text: item.acd_limit.to_s)
+          expect(row).to have_cell(:asr_limit, exact_text: item.asr_limit.to_s)
+          expect(row).to have_cell(:capacity, exact_text: 'EMPTY')
+          expect(row).to have_cell(:dst_number_max_length, exact_text: item.dst_number_max_length.to_s)
+          expect(row).to have_cell(:dst_number_min_length, exact_text: item.dst_number_min_length.to_s)
+          expect(row).to have_cell(:dst_rewrite_result, exact_text: item.dst_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:dst_rewrite_rule, exact_text: item.dst_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:force_hit_rate, exact_text: 'EMPTY')
+          expect(row).to have_cell(:lcr_rate_multiplier, exact_text: item.lcr_rate_multiplier.to_s)
+          expect(row).to have_cell(:initial_interval, exact_text: item.initial_interval.to_s)
+          expect(row).to have_cell(:next_interval, exact_text: item.next_interval.to_s)
+          expect(row).to have_cell(:reverse_billing, exact_text: item.reverse_billing ? 'YES' : 'NO')
+          expect(row).to have_cell(:short_calls_limit, exact_text: item.short_calls_limit.to_s)
+          expect(row).to have_cell(:src_name_rewrite_result, exact_text: item.src_name_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:src_name_rewrite_rule, exact_text: item.src_name_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:src_rewrite_result, exact_text: item.src_rewrite_result || 'EMPTY')
+          expect(row).to have_cell(:src_rewrite_rule, exact_text: item.src_rewrite_rule || 'EMPTY')
+          expect(row).to have_cell(:valid_from, exact_text: item.valid_from.to_fs(:db))
+          expect(row).to have_cell(:valid_till, exact_text: item.valid_till.to_fs(:db))
         end
       end
     end
@@ -1098,11 +1018,9 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct', js: false do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: 1)
-          expect(page).to have_table_cell(column: 'ID', exact_text: pricelist_item.id.to_s)
-          expect(find(table_cell_selector('Routing Tags')).text.split(' | ')).to match_array [routing_tag.name, '523']
-        end
+        expect(index_page.table).to have_rows(count: 1)
+        expect(index_page.table).to have_row_with(:id, pricelist_item.id.to_s)
+        expect(index_page.table.rows.first.cell(:routing_tags).text.split(' | ')).to match_array [routing_tag.name, '523']
       end
     end
 
@@ -1120,17 +1038,14 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
       it 'should render correct' do
         subject
 
-        within_main_content do
-          expect(page).to have_table_row(count: pricelist_items.size)
-          pricelist_items.each do |item|
-            within_table_row(id: item.id) do
-              expect(page).to have_table_cell(column: 'ID', exact_text: item.id.to_s)
-              expect(page).to have_table_cell(column: 'Vendor', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Account', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Routing Group', exact_text: 'EMPTY')
-              expect(page).to have_table_cell(column: 'Routeset Discriminator', exact_text: 'EMPTY')
-            end
-          end
+        expect(index_page.table).to have_rows(count: pricelist_items.size)
+        pricelist_items.each do |item|
+          row = index_page.table.row(item.id)
+          expect(row).to have_cell(:id, exact_text: item.id.to_s)
+          expect(row).to have_cell(:vendor, exact_text: 'EMPTY')
+          expect(row).to have_cell(:account, exact_text: 'EMPTY')
+          expect(row).to have_cell(:routing_group, exact_text: 'EMPTY')
+          expect(row).to have_cell(:routeset_discriminator, exact_text: 'EMPTY')
         end
       end
     end

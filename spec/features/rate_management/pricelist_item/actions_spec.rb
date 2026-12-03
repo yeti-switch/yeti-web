@@ -8,6 +8,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
     action!
   end
 
+  let(:index_page) { ActiveAdminPages::PricelistItemsIndexPage.new }
   let(:pricelist) { FactoryBot.create(:rate_management_pricelist, state, :with_project) }
   let(:state) { :new }
   let!(:pricelist_items) do
@@ -21,7 +22,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
       expect(RateManagement::EnqueueDetectDialpeers).to receive(:call).with(pricelist: pricelist).once.and_call_original
       subject
       expect(page).to have_current_path(rate_management_pricelist_pricelist_items_path(pricelist))
-      expect(page).to have_flash_message('Process of detect dialpeers started. Wait few minutes!', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Process of detect dialpeers started. Wait few minutes!')
     end
 
     context 'when RateManagement::RedetectDialpeers return error' do
@@ -34,7 +35,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
       it 'should be render error message' do
         subject
         expect(page).to have_current_path(rate_management_pricelist_pricelist_items_path(pricelist))
-        expect(page).to have_flash_message(error.message, type: :error)
+        expect(index_page.flashes).to have_flash(:error, error.message)
       end
     end
   end
@@ -47,7 +48,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
       expect(RateManagement::EnqueueRedetectDialpeers).to receive(:call).with(pricelist: pricelist).and_call_original
       subject
       expect(page).to have_current_path(rate_management_pricelist_pricelist_items_path(pricelist))
-      expect(page).to have_flash_message('Process of redetect dialpeers started. Wait few minutes!', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Process of redetect dialpeers started. Wait few minutes!')
     end
 
     context 'when RateManagement::EnqueueRedetectDialpeers return error' do
@@ -60,7 +61,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
       it 'should be render error message' do
         subject
         expect(page).to have_current_path(rate_management_pricelist_pricelist_items_path(pricelist))
-        expect(page).to have_flash_message(error.message, type: :error)
+        expect(index_page.flashes).to have_flash(:error, error.message)
       end
     end
   end
@@ -82,7 +83,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
         expect(page).to have_current_path(rate_management_pricelist_pricelist_items_path(pricelist))
       end.to have_enqueued_job(Worker::RateManagementApplyChanges).on_queue('rate_management').with(pricelist.id)
 
-      expect(page).to have_flash_message('Process of apply changes started. Wait few minutes!', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Process of apply changes started. Wait few minutes!')
     end
 
     context 'when pricelist has error type items' do
@@ -95,7 +96,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
       it 'should not present "Apply Changes" action' do
         subject
 
-        expect(page).not_to have_action_item('Apply Changes')
+        expect(index_page).to have_no_action_item('Apply Changes')
       end
     end
 
@@ -109,7 +110,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
       it 'should be render error message' do
         subject
         expect(page).to have_current_path(rate_management_pricelist_pricelist_items_path(pricelist))
-        expect(page).to have_flash_message(error.message, type: :error)
+        expect(index_page.flashes).to have_flash(:error, error.message)
       end
     end
   end
@@ -134,7 +135,7 @@ RSpec.describe 'Rate Management Pricelist Item actions', bullet: [:n], js: true 
     it 'should destroy pricelist with items' do
       expect do
         subject
-        expect(page).to have_flash_message('Pricelist was successfully destroyed.', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Pricelist was successfully destroyed.')
       end.to change {
         RateManagement::Pricelist.count
       }.by(-1)

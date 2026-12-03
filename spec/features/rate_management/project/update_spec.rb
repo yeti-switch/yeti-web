@@ -18,13 +18,14 @@ RSpec.describe 'Rate Management Project Update', js: true, bullet: [:n] do
     tom_select_deselect_values 'Routing Tags', values: record.routing_tags.map(&:name)
   end
 
+  let(:form_page) { ActiveAdminPages::ProjectsFormPage.new }
   let!(:record) { FactoryBot.create(:rate_management_project, :filled, :with_routing_tags) }
   let!(:gateway_group) { FactoryBot.create(:gateway_group, vendor: record.vendor) }
   let(:new_name) { 'new_name' }
 
   it 'should be successfully update project' do
     subject
-    expect(page).to have_flash_message('Project was successfully updated.', type: :notice)
+    expect(form_page.flashes).to have_flash(:notice, 'Project was successfully updated.')
 
     expect(record.reload).to have_attributes(
                                name: new_name,
@@ -52,7 +53,7 @@ RSpec.describe 'Rate Management Project Update', js: true, bullet: [:n] do
     it 'does not update project' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
+        expect(form_page.form).to have_exact_semantic_errors(
                           'Project with same scope attributes already exists'
                         )
       end.not_to change { record.reload.attributes }

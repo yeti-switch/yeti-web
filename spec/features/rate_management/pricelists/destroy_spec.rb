@@ -5,11 +5,11 @@ RSpec.describe 'Rate Management Pricelists Destroy', bullet: [:n], js: true do
 
   subject do
     visit rate_management_pricelists_path
-    table_select_all
-    click_batch_action('Delete Selected')
-    confirm_modal_dialog
+    index_page.batch_actions.select_all
+    index_page.batch_actions.apply('Delete Selected')
   end
 
+  let(:index_page) { ActiveAdminPages::PricelistsIndexPage.new }
   let!(:pricelists) do
     [
       FactoryBot.create(:rate_management_pricelist, :with_project, items_qty: 1, valid_from: 2.days.from_now),
@@ -28,7 +28,7 @@ RSpec.describe 'Rate Management Pricelists Destroy', bullet: [:n], js: true do
 
     expect do
       subject
-      expect(page).to have_flash_message('Selected Pricelists Destroyed!', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Selected Pricelists Destroyed!')
     end.to change { RateManagement::Pricelist.count }.by(-pricelists.size)
   end
 end
