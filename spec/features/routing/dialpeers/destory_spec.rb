@@ -9,6 +9,7 @@ RSpec.describe 'Delete Dialpeer', type: :feature, js: true do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::DialpeersIndexPage.new }
   let(:click_delete!) do
     accept_confirm { click_link 'Delete Dialpeer' }
   end
@@ -19,7 +20,7 @@ RSpec.describe 'Delete Dialpeer', type: :feature, js: true do
   it 'deletes dialpeer successfully' do
     expect do
       subject
-      expect(page).to have_flash_message('Dialpeer was successfully destroyed.', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Dialpeer was successfully destroyed.')
     end.to change(Dialpeer, :count).by(-1)
     expect(page).to have_current_path dialpeers_path
     expect(Dialpeer.exists?(id: dialpeer.id)).to eq false
@@ -35,7 +36,7 @@ RSpec.describe 'Delete Dialpeer', type: :feature, js: true do
       expect do
         subject
         expect(page).to have_current_path dialpeers_path
-        expect(page).to have_flash_message("Can't be deleted because linked to not applied Rate Management Pricelist(s) ##{pricelist_item.pricelist_id}", type: :alert)
+        expect(index_page.flashes).to have_flash(:alert, "Can't be deleted because linked to not applied Rate Management Pricelist(s) ##{pricelist_item.pricelist_id}")
       end.to change(Dialpeer, :count).by(0)
       expect(dialpeer.reload).to be_present
     end

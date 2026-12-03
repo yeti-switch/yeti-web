@@ -3,7 +3,7 @@
 RSpec.describe 'Copy Routing Plan action', js: true do
   subject do
     visit routing_routing_plan_path(routing_plan.id)
-    click_action_item 'Copy'
+    show_page.action_items.click('Copy')
     fill_form!
   end
 
@@ -11,7 +11,7 @@ RSpec.describe 'Copy Routing Plan action', js: true do
     it 'creates new Routing Plan with identical fields' do
       expect {
         subject
-        expect(page).to have_page_title(new_name)
+        expect(show_page).to have_page_title(text: new_name)
       }.to change { Routing::RoutingPlan.count }.by(1)
                                                 .and change { Routing::RoutingGroup.count }.by(0)
       new_routing_plan = Routing::RoutingPlan.last
@@ -23,6 +23,7 @@ RSpec.describe 'Copy Routing Plan action', js: true do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::RoutingPlansShowPage.new }
 
   before do
     create :admin_user, username: 'test copy'

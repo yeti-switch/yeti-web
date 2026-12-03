@@ -12,6 +12,7 @@ RSpec.describe 'Create new Dialpeer', js: true do
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::DialpeersFormPage.new }
 
   let!(:vendor) { FactoryBot.create(:vendor, name: 'John Doe') }
   let!(:account) { FactoryBot.create(:account, contractor: vendor) }
@@ -77,7 +78,7 @@ RSpec.describe 'Create new Dialpeer', js: true do
   it 'creates record' do
     expect {
       subject
-      expect(page).to have_flash_message('Dialpeer was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully created.')
     }.to change { Dialpeer.count }.by(1)
 
     record = Dialpeer.last
@@ -102,7 +103,7 @@ RSpec.describe 'Create new Dialpeer', js: true do
     it 'creates record with routing_tag_ids containing nil' do
       expect {
         subject
-        expect(page).to have_flash_message('Dialpeer was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully created.')
       }.to change { Dialpeer.count }.by(1)
 
       record = Dialpeer.last
@@ -132,7 +133,7 @@ RSpec.describe 'Create new Dialpeer', js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Dialpeer was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully created.')
       }.to change { Dialpeer.count }.by(1)
 
       record = Dialpeer.last
@@ -171,7 +172,7 @@ RSpec.describe 'Create new Dialpeer', js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Dialpeer was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully created.')
       }.to change { Dialpeer.count }.by(1)
 
       record = Dialpeer.last
@@ -204,9 +205,9 @@ RSpec.describe 'Create new Dialpeer', js: true do
     it 'does not create record' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "both gateway and gateway_group can't be set in a same time"
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          "both gateway and gateway_group can't be set in a same time"
+        )
       }.to change { Dialpeer.count }.by(0)
     end
   end
@@ -217,14 +218,14 @@ RSpec.describe 'Create new Dialpeer', js: true do
     it 'does not create record' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Routing group must exist and can't be blank",
-                          "Account must exist and can't be blank",
-                          "Vendor must exist, can't be blank, and Is not vendor",
-                          "Initial rate can't be blank and is not a number",
-                          "Next rate can't be blank and is not a number",
-                          'Specify a gateway_group or a gateway'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          "Routing group must exist and can't be blank",
+          "Account must exist and can't be blank",
+          "Vendor must exist, can't be blank, and Is not vendor",
+          "Initial rate can't be blank and is not a number",
+          "Next rate can't be blank and is not a number",
+          'Specify a gateway_group or a gateway'
+        )
       }.to change { Dialpeer.count }.by(0)
     end
   end
@@ -248,26 +249,26 @@ RSpec.describe 'Create new Dialpeer', js: true do
     it 'does not create record' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Routing group must exist and can't be blank",
-                          "Account must exist and can't be blank",
-                          "Vendor must exist, can't be blank, and Is not vendor",
-                          "Valid from can't be blank",
-                          "Valid till can't be blank",
-                          "Initial rate can't be blank and is not a number",
-                          "Next rate can't be blank and is not a number",
-                          "Initial interval can't be blank and is not a number",
-                          "Next interval can't be blank and is not a number",
-                          "Connect fee can't be blank and is not a number",
-                          "Lcr rate multiplier can't be blank and is not a number",
-                          'Acd limit is not a number',
-                          'Asr limit is not a number',
-                          'Short calls limit is not a number',
-                          "Dst number min length can't be blank and is not a number",
-                          "Dst number max length can't be blank and is not a number",
-                          "Priority can't be blank",
-                          'Specify a gateway_group or a gateway'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          "Routing group must exist and can't be blank",
+          "Account must exist and can't be blank",
+          "Vendor must exist, can't be blank, and Is not vendor",
+          "Valid from can't be blank",
+          "Valid till can't be blank",
+          "Initial rate can't be blank and is not a number",
+          "Next rate can't be blank and is not a number",
+          "Initial interval can't be blank and is not a number",
+          "Next interval can't be blank and is not a number",
+          "Connect fee can't be blank and is not a number",
+          "Lcr rate multiplier can't be blank and is not a number",
+          'Acd limit is not a number',
+          'Asr limit is not a number',
+          'Short calls limit is not a number',
+          "Dst number min length can't be blank and is not a number",
+          "Dst number max length can't be blank and is not a number",
+          "Priority can't be blank",
+          'Specify a gateway_group or a gateway'
+        )
       }.to change { Dialpeer.count }.by(0)
     end
   end
@@ -285,8 +286,8 @@ RSpec.describe 'Create new Dialpeer', js: true do
     it 'should raise validation errors' do
       expect {
         subject
-        expect(page).to have_semantic_errors(count: 1)
-        expect(page).to have_semantic_error('Valid from must be earlier than valid till')
+        expect(form_page.form).to have_semantic_errors('Valid from must be earlier than valid till')
+        expect(form_page.form.semantic_errors.size).to eq(1)
       }.to change { Dialpeer.count }.by(0)
     end
 
@@ -296,8 +297,8 @@ RSpec.describe 'Create new Dialpeer', js: true do
       it 'should raise validation errors' do
         expect {
           subject
-          expect(page).to have_semantic_errors(count: 1)
-          expect(page).to have_semantic_error('Valid from must be earlier than valid till')
+          expect(form_page.form).to have_semantic_errors('Valid from must be earlier than valid till')
+          expect(form_page.form.semantic_errors.size).to eq(1)
         }.to change { Dialpeer.count }.by(0)
       end
     end

@@ -3,10 +3,12 @@
 RSpec.describe 'Create Dialpeer Imports' do
   subject do
     visit dialpeers_path
-    click_action_item 'Import'
+    index_page.action_items.click('Import Dialpeers')
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::DialpeersIndexPage.new }
+  let(:imports_index_page) { ActiveAdminPages::DialpeerImportsIndexPage.new }
   let!(:routing_group) { create(:routing_group) }
   let!(:contractor) { create(:vendor) }
   let!(:gateway) { create(:gateway, contractor: contractor) }
@@ -40,9 +42,9 @@ RSpec.describe 'Create Dialpeer Imports' do
 
     it 'redirects to imports page' do
       subject
-      expect(page).to have_flash_message('Please finish your previous import session.', type: :notice)
+      expect(imports_index_page.flashes).to have_flash(:notice, 'Please finish your previous import session.')
       expect(page).to have_current_path dialpeer_imports_path
-      expect(page).to have_table_row(count: 1)
+      expect(imports_index_page.table).to have_rows(count: 1)
     end
   end
 
@@ -85,7 +87,7 @@ RSpec.describe 'Create Dialpeer Imports' do
 
     subject do
       super()
-      page.find('#collection_selection_toggle_all').set(true)
+      imports_index_page.batch_actions.select_all
       click_on 'Apply unique columns'
       fill_in_form!
       click_on 'OK'

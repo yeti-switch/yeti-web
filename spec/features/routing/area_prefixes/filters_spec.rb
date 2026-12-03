@@ -6,8 +6,10 @@ RSpec.describe 'Filtering the Area Prefix records', type: :feature do
   subject do
     visit routing_area_prefixes_path
     filter_area_prefix_records
-    within_filters { click_submit('Filter') }
+    index_page.filters.submit
   end
+
+  let(:index_page) { ActiveAdminPages::AreaPrefixesIndexPage.new }
 
   let(:filter_value) { nil }
 
@@ -22,7 +24,7 @@ RSpec.describe 'Filtering the Area Prefix records', type: :feature do
     }
 
     let(:filter_area_prefix_records) do
-      within_filters { fill_in 'Prefix covers', with: filter_value }
+      index_page.filters.filter(:prefix_covers).fill_in(with: filter_value)
     end
 
     context 'when filtering by value 1' do
@@ -30,8 +32,8 @@ RSpec.describe 'Filtering the Area Prefix records', type: :feature do
 
       it 'should not return any records' do
         subject
-        expect(page).not_to have_table
-        expect(page).to have_table_row(count: 0)
+        expect(index_page).to have_no_table
+        expect(index_page).to have_blank_slate
       end
     end
 
@@ -40,13 +42,12 @@ RSpec.describe 'Filtering the Area Prefix records', type: :feature do
 
       it 'should filtered records by covered prefix with 12' do
         subject
-        expect(page).to have_table
-        expect(page).to have_table_row(count: 1)
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 1)
         area_prefixes.take(1).each do |area_prefix|
-          within_table_row(id: area_prefix.id) do
-            expect(page).to have_table_cell(column: 'Id', text: area_prefix.id)
-            expect(page).to have_table_cell(column: 'Prefix', text: area_prefix.prefix)
-          end
+          row = index_page.table.row(area_prefix.id)
+          expect(row).to have_cell(:id, text: area_prefix.id.to_s)
+          expect(row).to have_cell(:prefix, text: area_prefix.prefix)
         end
       end
     end
@@ -56,13 +57,12 @@ RSpec.describe 'Filtering the Area Prefix records', type: :feature do
 
       it 'should filtered records by covered prefix with 1234' do
         subject
-        expect(page).to have_table
-        expect(page).to have_table_row(count: 2)
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 2)
         area_prefixes.take(2).each do |area_prefix|
-          within_table_row(id: area_prefix.id) do
-            expect(page).to have_table_cell(column: 'Id', text: area_prefix.id)
-            expect(page).to have_table_cell(column: 'Prefix', text: area_prefix.prefix)
-          end
+          row = index_page.table.row(area_prefix.id)
+          expect(row).to have_cell(:id, text: area_prefix.id.to_s)
+          expect(row).to have_cell(:prefix, text: area_prefix.prefix)
         end
       end
     end
@@ -72,13 +72,12 @@ RSpec.describe 'Filtering the Area Prefix records', type: :feature do
 
       it 'should filtered records by covered prefix with 123456' do
         subject
-        expect(page).to have_table
-        expect(page).to have_table_row(count: 3)
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 3)
         area_prefixes.each do |area_prefix|
-          within_table_row(id: area_prefix.id) do
-            expect(page).to have_table_cell(column: 'Id', text: area_prefix.id)
-            expect(page).to have_table_cell(column: 'Prefix', text: area_prefix.prefix)
-          end
+          row = index_page.table.row(area_prefix.id)
+          expect(row).to have_cell(:id, text: area_prefix.id.to_s)
+          expect(row).to have_cell(:prefix, text: area_prefix.prefix)
         end
       end
     end
@@ -88,13 +87,12 @@ RSpec.describe 'Filtering the Area Prefix records', type: :feature do
 
       it 'should filtered records by covered prefix with 123456789' do
         subject
-        expect(page).to have_table
-        expect(page).to have_table_row(count: 3)
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 3)
         area_prefixes.each do |area_prefix|
-          within_table_row(id: area_prefix.id) do
-            expect(page).to have_table_cell(column: 'Id', text: area_prefix.id)
-            expect(page).to have_table_cell(column: 'Prefix', text: area_prefix.prefix)
-          end
+          row = index_page.table.row(area_prefix.id)
+          expect(row).to have_cell(:id, text: area_prefix.id.to_s)
+          expect(row).to have_cell(:prefix, text: area_prefix.prefix)
         end
       end
     end

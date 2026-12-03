@@ -2,6 +2,8 @@
 
 RSpec.describe 'Copy RateGroup action', type: :feature do
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RateGroupDuplicatorsFormPage.new }
+  let(:index_page) { ActiveAdminPages::RateGroupsIndexPage.new }
 
   context 'success' do
     let!(:rate_group) do
@@ -18,11 +20,9 @@ RSpec.describe 'Copy RateGroup action', type: :feature do
 
     before do
       click_link('Copy with destinations', exact_text: true)
-      within '#new_routing_rate_group_duplicator_form' do
-        fill_in('Name', with: new_name)
-        find('input[type=submit]').click
-      end
-      find('h2', text: 'Routing Rate Groups') # wait page load
+      form_page.form.field(:name).fill(new_name)
+      form_page.form.submit
+      expect(index_page).to have_page_title(text: 'Routing Rate Groups') # wait page load
     end
 
     context 'when "Send quality alarms to" is empty' do

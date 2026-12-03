@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::CustomersAuth, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::CustomersAuthsIndexPage.new }
   let!(:_customers_auth) { FactoryBot.create_list :customers_auth, 3 }
   let(:success_message) { I18n.t 'flash.actions.batch_actions.batch_update.job_scheduled' }
   let!(:routing_plan) { FactoryBot.create :routing_plan }
@@ -14,7 +15,7 @@ RSpec.describe BatchUpdateForm::CustomersAuth, :js do
   before do
     visit customers_auths_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
 
   let(:assign_params) do
@@ -136,7 +137,7 @@ RSpec.describe BatchUpdateForm::CustomersAuth, :js do
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   context 'check validations' do
@@ -145,7 +146,7 @@ RSpec.describe BatchUpdateForm::CustomersAuth, :js do
 
       it 'should have error: is not a number' do
         subject
-        expect(page).to have_selector '.flash', text: 'Dst number max length is not a number'
+        expect(index_page.flashes).to have_flash(:error, 'Dst number max length is not a number')
       end
     end
 
@@ -153,7 +154,7 @@ RSpec.describe BatchUpdateForm::CustomersAuth, :js do
       it 'all fields should pass validates' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'CustomersAuth', be_present, assign_params, be_present
       end
     end
@@ -161,7 +162,7 @@ RSpec.describe BatchUpdateForm::CustomersAuth, :js do
 
   it 'schedules update successfully' do
     subject
-    expect(page).to have_flash_message('Batch Update is scheduled', type: :notice)
+    expect(index_page.flashes).to have_flash(:notice, 'Batch Update is scheduled')
     expect(AsyncBatchUpdateJob).to have_been_enqueued.with(
       'CustomersAuth',
       'SELECT "class4"."customers_auth".* FROM "class4"."customers_auth"',

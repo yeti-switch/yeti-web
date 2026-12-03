@@ -2,11 +2,11 @@
 
 RSpec.describe 'Create new Routing Tag Detection Rule', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Routing::RoutingTagDetectionRule, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingTagDetectionRulesFormPage.new }
 
   before do
     visit new_routing_routing_tag_detection_rule_path
@@ -33,8 +33,8 @@ RSpec.describe 'Create new Routing Tag Detection Rule', type: :feature, js: true
 
   context 'with src_prefix and dst_prefix' do
     before do
-      aa_form.set_text 'Src prefix', '123'
-      aa_form.set_text 'Dst prefix', '456'
+      form_page.form.field(:src_prefix).fill('123')
+      form_page.form.field(:dst_prefix).fill('456')
     end
 
     it 'creates record' do

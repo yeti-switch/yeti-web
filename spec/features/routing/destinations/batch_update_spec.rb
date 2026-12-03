@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::Destination, js: true do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::DestinationsIndexPage.new }
   let!(:_destinations) { FactoryBot.create_list :destination, 3 }
   let(:success_message) { I18n.t 'flash.actions.batch_actions.batch_update.job_scheduled' }
   let!(:rate_group) { Routing::RateGroup.take || FactoryBot.create(:rate_group) }
@@ -12,7 +13,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   let(:assign_params) do
@@ -179,7 +180,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
     before do
       visit destinations_path
       click_button 'Update batch'
-      expect(page).to have_selector('.ui-dialog')
+      expect(index_page).to have_modal_dialog
     end
 
     context 'when change :dp_margin_percent' do
@@ -187,7 +188,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
 
       it 'should have error: must be greater than zero' do
         subject
-        expect(page).to have_selector '.flash', text: 'Dp margin percent must be greater than 0'
+        expect(index_page.flashes).to have_flash(:error, 'Dp margin percent must be greater than 0')
       end
     end
 
@@ -201,7 +202,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
       it 'should have success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Routing::Destination', be_present, assign_params, be_present
       end
     end
@@ -212,7 +213,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
       it 'should have success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Routing::Destination', be_present, assign_params, be_present
       end
     end
@@ -221,7 +222,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
   context 'when user wants to change routing_tag_ids to "NOT TAGGED"' do
     subject do
       click_button :OK
-      confirm_batch_update
+      index_page.modal_dialog.confirm
     end
 
     let(:_destinations) { nil }
@@ -238,7 +239,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
     it 'should create Job to update routing_tag_ids field of desctination to default value: []' do
       expect do
         subject
-        expect(page).to have_selector '.flash', text: success_message
+        expect(index_page.flashes).to have_flash(:notice, success_message)
       end.to enqueue_job(AsyncBatchUpdateJob).with('Routing::Destination', be_present, { routing_tag_ids: '' }, be_present)
 
       # ensure that destination model converts "" to [] because the system consider [] as Routing::RoutingTag::NOT_TAGGED
@@ -265,7 +266,7 @@ RSpec.describe BatchUpdateForm::Destination, js: true do
                          search: true
       expect do
         subject
-        expect(page).to have_selector '.flash', text: success_message
+        expect(index_page.flashes).to have_flash(:notice, success_message)
       end.to enqueue_job(AsyncBatchUpdateJob).with('Routing::Destination', be_present, { routing_tag_ids: [''] }, be_present)
 
       # ensure that destination model converts [""] to [nil] because the system consider [nil] as Routing::RoutingTag::ANY_TAG

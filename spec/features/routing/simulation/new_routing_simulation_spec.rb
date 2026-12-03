@@ -2,29 +2,29 @@
 
 RSpec.describe 'Create new Routing Simulation', type: :feature, js: true do
   subject do
-    aa_form.submit
+    click_button 'Simulate routing'
   end
 
-  active_admin_form_for Routing::SimulationForm, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingSimulationFormPage.new }
 
   let!(:pop) { FactoryBot.create(:pop) }
 
   before do
     visit routing_simulation_path
 
-    aa_form.set_text 'Remote ip', '1.1.1.1'
-    aa_form.set_text 'Remote port', '5060'
-    aa_form.set_text 'Src number', '1223321'
-    aa_form.set_text 'Dst number', '122231'
+    form_page.form.field(:remote_ip).fill('1.1.1.1')
+    form_page.form.field(:remote_port).fill('5060')
+    form_page.form.field(:src_number).fill('1223321')
+    form_page.form.field(:dst_number).fill('122231')
   end
 
   it 'creates record' do
     subject
 
-    expect(page).to have_content 'log'
-    expect(page).to have_content 'result'
-    expect(page).to have_table_cell(text: '1223321', column: 'Src prefix in')
-    expect(page).to have_table_cell(text: '1223321', column: 'Src prefix out')
+    expect(page).to have_selector(:active_admin_panel, 'log')
+    expect(page).to have_selector(:active_admin_panel, 'results')
+    expect(form_page.results_table).to have_row_with(:src_prefix_in, /#{Regexp.escape('1223321')}/)
+    expect(form_page.results_table).to have_row_with(:src_prefix_out, /#{Regexp.escape('1223321')}/)
   end
 end

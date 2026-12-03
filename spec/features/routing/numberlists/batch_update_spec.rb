@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::NumberList, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::NumberlistsIndexPage.new }
   let!(:_numberlists) { FactoryBot.create_list :numberlist, 3 }
   let(:success_message) { I18n.t('flash.actions.batch_actions.batch_update.job_scheduled') }
   let!(:mode_id) { Routing::Numberlist::MODE_STRICT }
@@ -11,13 +12,13 @@ RSpec.describe BatchUpdateForm::NumberList, :js do
   before do
     visit numberlists_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
 
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   let(:assign_params) do
@@ -76,7 +77,7 @@ RSpec.describe BatchUpdateForm::NumberList, :js do
       it 'should pass validations with success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Routing::Numberlist', be_present, assign_params, be_present
       end
     end
@@ -85,7 +86,7 @@ RSpec.describe BatchUpdateForm::NumberList, :js do
       it 'should pass validations with success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Routing::Numberlist', be_present, assign_params, be_present
       end
     end

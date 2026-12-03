@@ -6,8 +6,9 @@ RSpec.describe 'Index Numberlists', type: :feature do
   it 'n+1 checks' do
     numberlists = create_list(:numberlist, 2, :filled)
     visit numberlists_path
+    index_page = ActiveAdminPages::NumberlistsIndexPage.new
     numberlists.each do |numberlist|
-      expect(page).to have_css('.resource_id_link', text: numberlist.id)
+      expect(index_page.table.row(numberlist.id)).to have_cell(:id, exact_text: numberlist.id.to_s)
     end
   end
 end

@@ -2,16 +2,16 @@
 
 RSpec.describe 'Create new Routing Tag', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Routing::RoutingTag, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingTagsFormPage.new }
 
   before do
     visit new_routing_routing_tag_path
 
-    aa_form.set_text 'Name', 'test'
+    form_page.form.field(:name).fill('test')
   end
 
   it 'creates record' do

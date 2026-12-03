@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::RoutingPlanStaticRoute, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RoutingPlanStaticRoutesIndexPage.new }
   let!(:_static_routes) { FactoryBot.create_list :static_route, 3 }
   let(:success_message) { I18n.t 'flash.actions.batch_actions.batch_update.job_scheduled' }
   let!(:vendor) { FactoryBot.create :vendor }
@@ -11,7 +12,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanStaticRoute, :js do
   before do
     visit static_routes_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
 
   let(:assign_params) do
@@ -54,7 +55,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanStaticRoute, :js do
   subject do
     fill_batch_form
     click_button :OK
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   context 'should check validates' do
@@ -63,7 +64,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanStaticRoute, :js do
 
       it 'should have error message' do
         subject
-        expect(page).to have_selector '.flash', text: I18n.t('activerecord.errors.models.routing\plan_static_route.attributes.prefix.with_spaces')
+        expect(index_page.flashes).to have_flash(:error, I18n.t('activerecord.errors.models.routing\plan_static_route.attributes.prefix.with_spaces'))
       end
     end
 
@@ -71,7 +72,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanStaticRoute, :js do
       it 'should have success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Routing::RoutingPlanStaticRoute', be_present, assign_params, be_present
       end
     end

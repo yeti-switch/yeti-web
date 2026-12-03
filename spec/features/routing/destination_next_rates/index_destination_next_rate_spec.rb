@@ -5,27 +5,28 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
 
   subject { visit destination_next_rates_path }
 
+  let(:index_page) { ActiveAdminPages::DestinationNextRatesIndexPage.new }
+
   let!(:next_rates) { FactoryBot.create_list(:destination_next_rate, 3) }
 
   it 'should render correct index page' do
     subject
 
-    expect(page).to have_table_row(count: next_rates.size)
+    expect(index_page.table).to have_rows(count: next_rates.size)
     next_rates.each do |next_rate|
-      within_table_row(id: next_rate.id) do
-        expect(page).to have_table_cell(column: 'Destination', exact_text: next_rate.destination.display_name)
-        expect(page).to have_table_cell(column: 'Rate Group', exact_text: next_rate.destination.rate_group.display_name)
-        expect(page).to have_table_cell(column: 'Applied', exact_text: 'NO')
-        expect(page).to have_table_cell(column: 'Apply Time', exact_text: next_rate.apply_time.to_fs(:db))
-        expect(page).to have_table_cell(column: 'Initial Rate', exact_text: next_rate.initial_rate.to_s)
-        expect(page).to have_table_cell(column: 'Next Rate', exact_text: next_rate.next_rate.to_s)
-        expect(page).to have_table_cell(column: 'Initial Interval', exact_text: next_rate.initial_interval.to_s)
-        expect(page).to have_table_cell(column: 'Next Interval', exact_text: next_rate.next_interval.to_s)
-        expect(page).to have_table_cell(column: 'Connect Fee', exact_text: next_rate.connect_fee.to_s)
-        expect(page).to have_table_cell(column: 'Created At', exact_text: next_rate.created_at.to_fs(:db))
-        expect(page).to have_table_cell(column: 'Updated At', exact_text: next_rate.updated_at.to_fs(:db))
-        expect(page).to have_table_cell(column: 'External ID', exact_text: '')
-      end
+      row = index_page.table.row(next_rate.id)
+      expect(row).to have_cell(:destination, exact_text: next_rate.destination.display_name)
+      expect(row).to have_cell(:rate_group, exact_text: next_rate.destination.rate_group.display_name)
+      expect(row).to have_cell(:applied, exact_text: 'NO')
+      expect(row).to have_cell(:apply_time, exact_text: next_rate.apply_time.to_fs(:db))
+      expect(row).to have_cell(:initial_rate, exact_text: next_rate.initial_rate.to_s)
+      expect(row).to have_cell(:next_rate, exact_text: next_rate.next_rate.to_s)
+      expect(row).to have_cell(:initial_interval, exact_text: next_rate.initial_interval.to_s)
+      expect(row).to have_cell(:next_interval, exact_text: next_rate.next_interval.to_s)
+      expect(row).to have_cell(:connect_fee, exact_text: next_rate.connect_fee.to_s)
+      expect(row).to have_cell(:created_at, exact_text: next_rate.created_at.to_fs(:db))
+      expect(row).to have_cell(:updated_at, exact_text: next_rate.updated_at.to_fs(:db))
+      expect(row).to have_cell(:external_id, exact_text: '')
     end
   end
 
@@ -33,15 +34,15 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
     subject do
       super()
 
-      within_filters do
-        filtering!
-        click_on 'Filter'
-      end
+      filtering!
+      index_page.filters.submit
     end
 
     context 'by Rate Group' do
       let(:filtering!) do
-        fill_in_tom_select 'RATE GROUP', with: rate_group.name
+        within(index_page.filters.root_element) do
+          fill_in_tom_select 'RATE GROUP', with: rate_group.name
+        end
       end
 
       let(:record) { next_rates[0] }
@@ -50,12 +51,10 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
       it 'should render only filtered record' do
         subject
 
-        expect(page).to have_table_row(count: 1)
-        within_table_row(id: record.id) do
-          expect(page).to have_table_cell(column: 'Rate Group', exact_text: rate_group.display_name)
-        end
+        expect(index_page.table).to have_rows(count: 1)
+        expect(index_page.table.row(record.id)).to have_cell(:rate_group, exact_text: rate_group.display_name)
 
-        within_filters do
+        within(index_page.filters.root_element) do
           expect(page).to have_field_tom_select('RATE GROUP', with: rate_group.display_name)
         end
       end
@@ -63,8 +62,7 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
 
     context 'by Destination' do
       let(:filtering!) do
-        fill_in_filter_type_tom_select 'Destination', with: filter_type
-        fill_in 'Destination', with: filter_value
+        index_page.filters.filter(:destination_prefix).fill_in(with: filter_value, predicate: filter_type)
       end
 
       let(:filter_type) { ransack_predicate_label(:cont) }
@@ -75,14 +73,10 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
       it 'should render only filtered record' do
         subject
 
-        expect(page).to have_table_row(count: 1)
-        within_table_row(id: record.id) do
-          expect(page).to have_table_cell(column: 'Destination', exact_text: destination.display_name)
-        end
+        expect(index_page.table).to have_rows(count: 1)
+        expect(index_page.table.row(record.id)).to have_cell(:destination, exact_text: destination.display_name)
 
-        within_filters do
-          expect(page).to have_field('Destination', with: filter_value)
-        end
+        expect(index_page.filters.filter(:destination_prefix)).to have_value(filter_value)
       end
 
       context 'when filter_type Equals' do
@@ -92,14 +86,10 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
         it 'should render only filtered record' do
           subject
 
-          expect(page).to have_table_row(count: 1)
-          within_table_row(id: record.id) do
-            expect(page).to have_table_cell(column: 'Destination', exact_text: destination.display_name)
-          end
+          expect(index_page.table).to have_rows(count: 1)
+          expect(index_page.table.row(record.id)).to have_cell(:destination, exact_text: destination.display_name)
 
-          within_filters do
-            expect(page).to have_field('Destination', with: filter_value)
-          end
+          expect(index_page.filters.filter(:destination_prefix)).to have_value(filter_value)
         end
       end
 
@@ -110,14 +100,10 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
         it 'should render only filtered record' do
           subject
 
-          expect(page).to have_table_row(count: 1)
-          within_table_row(id: record.id) do
-            expect(page).to have_table_cell(column: 'Destination', exact_text: destination.display_name)
-          end
+          expect(index_page.table).to have_rows(count: 1)
+          expect(index_page.table.row(record.id)).to have_cell(:destination, exact_text: destination.display_name)
 
-          within_filters do
-            expect(page).to have_field('Destination', with: filter_value)
-          end
+          expect(index_page.filters.filter(:destination_prefix)).to have_value(filter_value)
         end
       end
 
@@ -128,14 +114,10 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
         it 'should render only filtered record' do
           subject
 
-          expect(page).to have_table_row(count: 1)
-          within_table_row(id: record.id) do
-            expect(page).to have_table_cell(column: 'Destination', exact_text: destination.display_name)
-          end
+          expect(index_page.table).to have_rows(count: 1)
+          expect(index_page.table.row(record.id)).to have_cell(:destination, exact_text: destination.display_name)
 
-          within_filters do
-            expect(page).to have_field('Destination', with: filter_value)
-          end
+          expect(index_page.filters.filter(:destination_prefix)).to have_value(filter_value)
         end
       end
     end
@@ -146,14 +128,13 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
       super()
 
       select_records!
-      click_batch_action(batch_action_name)
-      confirm_modal_dialog
+      index_page.batch_actions.apply(batch_action_name)
     end
 
     context 'Delete' do
       let(:select_records!) do
         next_rates.each do |next_rate|
-          table_select_row(next_rate.id)
+          index_page.table.row(next_rate.id).select
         end
       end
       let(:batch_action_name) { 'Delete Selected' }
@@ -169,7 +150,7 @@ RSpec.describe 'Index Routing Destination Next Rates', type: :feature, js: true 
         expect do
           subject
 
-          expect(page).to have_flash_message('Selected Destination Next Rates Destroyed!', type: :notice)
+          expect(index_page.flashes).to have_flash(:notice, 'Selected Destination Next Rates Destroyed!')
         end.to change { Routing::DestinationNextRate.count }.by(-next_rates.size)
 
         expect(Routing::DestinationNextRate.where(id: next_rates.pluck(:id))).not_to be_exists

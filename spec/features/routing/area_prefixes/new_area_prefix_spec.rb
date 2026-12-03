@@ -2,11 +2,11 @@
 
 RSpec.describe 'Create new Area Prefix', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Routing::AreaPrefix, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::AreaPrefixesFormPage.new }
 
   let!(:area) { FactoryBot.create(:area) }
   before do

@@ -8,6 +8,7 @@ RSpec.describe 'Index Dialpeer', type: :feature, js: true do
     fill_filters!
   end
 
+  let(:index_page) { ActiveAdminPages::DialpeersIndexPage.new }
   let(:index_params) { nil }
   let(:fill_filters!) { nil }
   let!(:dialpeers) do
@@ -16,15 +17,15 @@ RSpec.describe 'Index Dialpeer', type: :feature, js: true do
 
   it 'responds with correct rows' do
     subject
-    expect(page).to have_table_row(count: dialpeers.size)
+    expect(index_page.table).to have_rows(count: dialpeers.size)
     dialpeers.each do |dialpeer|
-      expect(page).to have_table_cell(column: 'ID', exact_text: dialpeer.id.to_s)
+      expect(index_page.table).to have_row_with(:id, dialpeer.id.to_s)
     end
   end
 
   context 'with filter by ID in string' do
     let(:fill_filters!) do
-      within_filters do
+      within(index_page.filters.root_element) do # no page object for select_and_search filter
         fill_in_filter_type_tom_select 'Id', with: 'In list'
         fill_in 'Id', with: dialpeers.map(&:id).join(',')
         click_button 'Filter'
@@ -37,9 +38,9 @@ RSpec.describe 'Index Dialpeer', type: :feature, js: true do
 
     it 'responds with correct rows' do
       subject
-      expect(page).to have_table_row(count: dialpeers.size)
+      expect(index_page.table).to have_rows(count: dialpeers.size)
       dialpeers.each do |dialpeer|
-        expect(page).to have_table_cell(column: 'ID', exact_text: dialpeer.id.to_s)
+        expect(index_page.table).to have_row_with(:id, dialpeer.id.to_s)
       end
     end
   end
@@ -56,9 +57,9 @@ RSpec.describe 'Index Dialpeer', type: :feature, js: true do
 
     it 'responds with correct rows' do
       subject
-      expect(page).to have_table_row(count: expired_dialpeers.size)
+      expect(index_page.table).to have_rows(count: expired_dialpeers.size)
       expired_dialpeers.each do |dialpeer|
-        expect(page).to have_table_cell(column: 'ID', exact_text: dialpeer.id.to_s)
+        expect(index_page.table).to have_row_with(:id, dialpeer.id.to_s)
       end
     end
   end

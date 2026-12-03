@@ -8,6 +8,7 @@ RSpec.describe 'New Customer Auth', js: true do
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::CustomersAuthsFormPage.new }
   let!(:customer) { FactoryBot.create(:customer) }
   let!(:account) { FactoryBot.create(:account, contractor: customer) }
   let!(:gateway) { FactoryBot.create(:gateway, contractor: customer) }
@@ -27,12 +28,12 @@ RSpec.describe 'New Customer Auth', js: true do
     fill_in_tom_select 'Routing plan', with: routing_plan.name
   end
   let(:submit_form!) do
-    click_submit('Create Customers auth')
+    form_page.form.submit
   end
 
   it 'creates customer auth successfully' do
     subject
-    expect(page).to have_flash_message('Customers auth was successfully created.', type: :notice)
+    expect(form_page.flashes).to have_flash(:notice, 'Customers auth was successfully created.')
 
     customer_auth = CustomersAuth.last!
     expect(page).to have_current_path customers_auth_path(customer_auth.id)

@@ -3,6 +3,8 @@
 RSpec.describe 'Copy Dialpeer', type: :feature do
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::DialpeersFormPage.new }
+
   let(:record) { create(:dialpeer, attrs) }
 
   let(:attrs) do
@@ -17,7 +19,7 @@ RSpec.describe 'Copy Dialpeer', type: :feature do
   end
 
   it 'check only not standart attribute **batch_prefix**' do
-    within 'form#new_dialpeer' do
+    within(form_page.form.root_element) do
       expect(page).to have_field('Prefix', with: attrs[:prefix])
     end
   end

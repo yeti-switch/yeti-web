@@ -7,6 +7,7 @@ RSpec.describe 'Index Routing Dialpeer Next Rates', type: :feature, js: true do
 
   include_context :login_as_admin
 
+  let(:index_page) { ActiveAdminPages::DialpeerNextRatesIndexPage.new }
   let!(:dialpeer_next_rates) do
     create_list(:dialpeer_next_rate, 2)
   end
@@ -16,9 +17,9 @@ RSpec.describe 'Index Routing Dialpeer Next Rates', type: :feature, js: true do
 
   it 'n+1 checks' do
     subject
-    expect(page).to have_table_row(count: dialpeer_next_rates.size)
+    expect(index_page.table).to have_rows(count: dialpeer_next_rates.size)
     dialpeer_next_rates.each do |dialpeer_next_rate|
-      expect(page).to have_table_cell(column: 'Id', exact_text: dialpeer_next_rate.id.to_s)
+      expect(index_page.table).to have_row_with(:id, dialpeer_next_rate.id.to_s)
     end
   end
 
@@ -39,9 +40,9 @@ RSpec.describe 'Index Routing Dialpeer Next Rates', type: :feature, js: true do
 
     it 'n+1 checks' do
       subject
-      expect(page).to have_table_row(count: dialpeer_next_rates.size)
+      expect(index_page.table).to have_rows(count: dialpeer_next_rates.size)
       dialpeer_next_rates.each do |dialpeer_next_rate|
-        expect(page).to have_table_cell(column: 'Id', exact_text: dialpeer_next_rate.id.to_s)
+        expect(index_page.table).to have_row_with(:id, dialpeer_next_rate.id.to_s)
       end
     end
   end

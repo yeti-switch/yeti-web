@@ -6,6 +6,7 @@ RSpec.describe 'Index Rateplans', type: :feature do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RateplansIndexPage.new }
 
   before do
     create :admin_user, username: 'test send_to_ids'
@@ -21,9 +22,9 @@ RSpec.describe 'Index Rateplans', type: :feature do
 
   it 'responds with correct records' do
     subject
-    expect(page).to have_table_row(count: rateplans.count)
+    expect(index_page.table).to have_rows(count: rateplans.count)
     rateplans.each do |rateplan|
-      expect(page).to have_table_cell(column: 'ID', exact_text: rateplan.id.to_s)
+      expect(index_page.table).to have_row_with(:id, rateplan.id.to_s)
     end
   end
 end

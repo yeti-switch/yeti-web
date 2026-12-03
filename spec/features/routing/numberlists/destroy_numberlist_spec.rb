@@ -2,6 +2,7 @@
 
 RSpec.describe 'Destroy Numberlist', type: :feature, js: true do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::NumberlistsIndexPage.new }
 
   let!(:numberlist) { FactoryBot.create(:numberlist) }
 
@@ -15,7 +16,7 @@ RSpec.describe 'Destroy Numberlist', type: :feature, js: true do
   it 'should delete numberlist correctly' do
     expect do
       subject
-      expect(page).to have_flash_message('Numberlist was successfully destroyed.', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Numberlist was successfully destroyed.')
     end.to change { Routing::Numberlist.count }.by(-1)
   end
 
@@ -25,7 +26,7 @@ RSpec.describe 'Destroy Numberlist', type: :feature, js: true do
     it 'should delete numberlist correctly' do
       expect do
         subject
-        expect(page).to have_flash_message('Numberlist could not be removed. Cannot delete record because dependent src customers auths exist.', type: :alert)
+        expect(index_page.flashes).to have_flash(:alert, 'Numberlist could not be removed. Cannot delete record because dependent src customers auths exist.')
       end.to change { Routing::Numberlist.count }.by(0)
     end
   end
@@ -36,7 +37,7 @@ RSpec.describe 'Destroy Numberlist', type: :feature, js: true do
     it 'should delete numberlist correctly' do
       expect do
         subject
-        expect(page).to have_flash_message('Numberlist could not be removed. Cannot delete record because dependent dst customers auths exist.', type: :alert)
+        expect(index_page.flashes).to have_flash(:alert, 'Numberlist could not be removed. Cannot delete record because dependent dst customers auths exist.')
       end.to change { Routing::Numberlist.count }.by(0)
     end
   end
@@ -47,7 +48,7 @@ RSpec.describe 'Destroy Numberlist', type: :feature, js: true do
     it 'should delete numberlist correctly' do
       expect do
         subject
-        expect(page).to have_flash_message('Numberlist could not be removed. Cannot delete record because dependent termination dst gateways exist.', type: :alert)
+        expect(index_page.flashes).to have_flash(:alert, 'Numberlist could not be removed. Cannot delete record because dependent termination dst gateways exist.')
       end.to change { Routing::Numberlist.count }.by(0)
     end
   end
@@ -58,7 +59,7 @@ RSpec.describe 'Destroy Numberlist', type: :feature, js: true do
     it 'should delete numberlist correctly' do
       expect do
         subject
-        expect(page).to have_flash_message('Numberlist could not be removed. Cannot delete record because dependent termination src gateways exist.', type: :alert)
+        expect(index_page.flashes).to have_flash(:alert, 'Numberlist could not be removed. Cannot delete record because dependent termination src gateways exist.')
       end.to change { Routing::Numberlist.count }.by(0)
     end
   end

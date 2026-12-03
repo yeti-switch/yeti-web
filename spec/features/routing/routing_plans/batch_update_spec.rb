@@ -2,13 +2,14 @@
 
 RSpec.describe BatchUpdateForm::RoutingPlan, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RoutingPlansIndexPage.new }
   let!(:_routing_plans) { FactoryBot.create_list :routing_plan, 3 }
   let(:success_message) { I18n.t('flash.actions.batch_actions.batch_update.job_scheduled') }
 
   before do
     visit routing_routing_plans_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
 
   let(:assign_params) do
@@ -39,7 +40,7 @@ RSpec.describe BatchUpdateForm::RoutingPlan, :js do
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   context 'should check validates for the field:' do
@@ -48,7 +49,7 @@ RSpec.describe BatchUpdateForm::RoutingPlan, :js do
 
       it "should have error: can't be blank" do
         subject
-        expect(page).to have_selector '.flash', text: "can't be blank"
+        expect(index_page.flashes).to have_flash(:error, "can't be blank")
       end
     end
 
@@ -56,7 +57,7 @@ RSpec.describe BatchUpdateForm::RoutingPlan, :js do
       it 'should pass validations' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Routing::RoutingPlan', be_present, assign_params, be_present
       end
     end

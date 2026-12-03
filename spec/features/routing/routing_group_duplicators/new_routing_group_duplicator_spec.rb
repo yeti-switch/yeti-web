@@ -2,17 +2,17 @@
 
 RSpec.describe 'Create new Routing Group Duplicator', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Routing::RoutingGroupDuplicatorForm, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingGroupDuplicatorsFormPage.new }
 
   let!(:routing_group) { FactoryBot.create(:routing_group) }
   before do
     visit new_routing_group_duplicator_path(from: routing_group.id)
 
-    aa_form.set_text 'Name', "#{routing_group.name} dup"
+    form_page.form.field(:name).fill("#{routing_group.name} dup")
   end
 
   it 'creates record' do

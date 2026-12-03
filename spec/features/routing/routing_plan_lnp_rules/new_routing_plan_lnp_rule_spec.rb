@@ -2,11 +2,11 @@
 
 RSpec.describe 'Create new Routing Plan Lnp Rule', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Lnp::RoutingPlanLnpRule, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingPlanLnpRulesFormPage.new }
 
   let!(:routing_plan) { FactoryBot.create(:routing_plan) }
   let!(:lnp_database) { FactoryBot.create(:lnp_database, :thinq) }
@@ -15,8 +15,8 @@ RSpec.describe 'Create new Routing Plan Lnp Rule', type: :feature, js: true do
     FactoryBot.create(:lnp_database, :thinq)
     visit new_lnp_routing_plan_lnp_rule_path
 
-    aa_form.fill_in_tom_select 'Routing plan', with: routing_plan.name
-    aa_form.fill_in_tom_select 'Database', with: lnp_database.name
+    form_page.form.field(:routing_plan).fill(routing_plan.display_name)
+    form_page.form.field(:database).fill(lnp_database.display_name)
   end
 
   it 'creates record' do

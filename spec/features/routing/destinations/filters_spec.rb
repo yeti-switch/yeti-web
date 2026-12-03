@@ -6,10 +6,11 @@ RSpec.describe 'Filter Destination records', :js do
     filter_records_and_submit!
   end
 
+  let(:index_page) { ActiveAdminPages::DestinationsIndexPage.new }
   let(:visit_params) { {} }
   let(:filter_records_and_submit!) do
     filter_records
-    within_filters { click_submit('Filter') }
+    index_page.filters.submit
   end
 
   include_context :login_as_admin
@@ -18,7 +19,7 @@ RSpec.describe 'Filter Destination records', :js do
     let!(:other_destinations_list) { create_list :destination, 2 }
 
     let(:filter_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'TAGGED', with: filter_value
       end
     end
@@ -32,10 +33,10 @@ RSpec.describe 'Filter Destination records', :js do
       it 'returns records with any tag' do
         subject
 
-        expect(page).to have_table
-        expect(page).to have_table_row count: 1
-        expect(page).to have_table_cell column: 'Id', text: customers_auth_tagged.id
-        within_filters do
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 1)
+        expect(index_page.table).to have_row_with(:id, customers_auth_tagged.id.to_s)
+        within(index_page.filters.root_element) do
           expect(page).to have_field_tom_select('TAGGED', with: filter_value)
         end
       end
@@ -47,10 +48,10 @@ RSpec.describe 'Filter Destination records', :js do
       it 'returns record without any tag' do
         subject
 
-        expect(page).to have_table
-        expect(page).to have_table_row count: other_destinations_list.count
-        other_destinations_list.each { |d| expect(page).to have_table_cell column: 'Id', text: d.id }
-        within_filters do
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: other_destinations_list.count)
+        other_destinations_list.each { |d| expect(index_page.table).to have_row_with(:id, d.id.to_s) }
+        within(index_page.filters.root_element) do
           expect(page).to have_field_tom_select('TAGGED', with: filter_value)
         end
       end
@@ -58,7 +59,7 @@ RSpec.describe 'Filter Destination records', :js do
 
     context 'filter by routing tag ids contains' do
       let(:filter_records) do
-        within_filters do
+        within(index_page.filters.root_element) do
           fill_in_tom_select 'ROUTING TAG IDS CONTAINS', with: tags.first.name, multiple: true
           fill_in_tom_select 'ROUTING TAG IDS CONTAINS', with: tags.second.name, multiple: true
           expect(page).to have_field_tom_select('ROUTING TAG IDS CONTAINS', with: tags.first.name, exact: false)
@@ -73,9 +74,9 @@ RSpec.describe 'Filter Destination records', :js do
         it 'returns one record with routing_tag only' do
           subject
 
-          expect(page).to have_table
-          expect(page).to have_table_row count: 1
-          expect(page).to have_table_cell column: 'Id', text: destinations_tag_contains.id
+          expect(index_page).to have_table
+          expect(index_page.table).to have_rows(count: 1)
+          expect(index_page.table).to have_row_with(:id, destinations_tag_contains.id.to_s)
         end
       end
     end
@@ -87,35 +88,31 @@ RSpec.describe 'Filter Destination records', :js do
     context 'with filter by valid value' do
       let(:filter_value) { 'test1111' }
       let(:filter_records) do
-        within_filters do
-          fill_in 'Routing for contains', with: filter_value
-        end
+        index_page.filters.filter(:routing_for_contains).fill_in(with: filter_value)
       end
 
       it 'shoul be return one record' do
         subject
 
-        expect(page).to have_table
-        expect(page).to have_table_row count: 1
-        expect(page).to have_table_cell column: 'Id', text: destination.id
-        within_filters { expect(page).to have_field('Routing for contains', with: filter_value) }
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 1)
+        expect(index_page.table).to have_row_with(:id, destination.id.to_s)
+        expect(index_page.filters.filter(:routing_for_contains)).to have_value(filter_value)
       end
     end
 
     context 'with filter by invalid value' do
       let(:filter_value) { 'invalid_prefix' }
       let(:filter_records) do
-        within_filters do
-          fill_in 'Routing for contains', with: filter_value
-        end
+        index_page.filters.filter(:routing_for_contains).fill_in(with: filter_value)
       end
 
       it 'shoul be return zero record' do
         subject
 
         expect(page).to have_text('No Destinations found')
-        expect(page).to_not have_table
-        within_filters { expect(page).to have_field('Routing for contains', with: filter_value) }
+        expect(index_page).to have_no_table
+        expect(index_page.filters.filter(:routing_for_contains)).to have_value(filter_value)
       end
     end
   end
@@ -127,10 +124,8 @@ RSpec.describe 'Filter Destination records', :js do
 
     context 'when user set negative tags count' do
       let(:filter_records) do
-        within_filters do
-          fill_in name: 'q[routing_tag_ids_count_equals]', with: negative_value
-          expect(page).to have_field(name: 'q[routing_tag_ids_count_equals]', with: negative_value)
-        end
+        index_page.filters.filter(:routing_tag_ids_count).fill_in(with: negative_value)
+        expect(index_page.filters.filter(:routing_tag_ids_count)).to have_value(negative_value)
       end
 
       let(:negative_value) { -2 }
@@ -138,34 +133,34 @@ RSpec.describe 'Filter Destination records', :js do
       it 'shoul be return all destinations' do
         subject
 
-        expect(page).to have_table
-        expect(page).to have_table_row count: (other_destinations << destination_tagged).size
-        expect(page).to have_table_cell column: 'Id', text: destination_tagged.id
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: (other_destinations << destination_tagged).size)
+        expect(index_page.table).to have_row_with(:id, destination_tagged.id.to_s)
       end
     end
 
     context 'when user set correct tags count' do
       let(:filter_records) do
-        within_filters do
-          fill_in name: 'q[routing_tag_ids_count_equals]', with: tags.size
-          expect(page).to have_field(name: 'q[routing_tag_ids_count_equals]', with: tags.size)
-        end
+        index_page.filters.filter(:routing_tag_ids_count).fill_in(with: tags.size)
+        expect(index_page.filters.filter(:routing_tag_ids_count)).to have_value(tags.size)
       end
 
       it 'shoul be return destinations with correct routing tags count' do
         subject
 
-        expect(page).to have_table
-        expect(page).to have_table_row count: 1
-        expect(page).to have_table_cell column: 'Id', text: destination_tagged.id
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 1)
+        expect(index_page.table).to have_row_with(:id, destination_tagged.id.to_s)
       end
 
       context 'when set specific routing tag cover and routing tag count' do
         let(:filter_records) do
-          within_filters do
-            fill_in name: 'q[routing_tag_ids_count_equals]', with: 1
+          index_page.filters.filter(:routing_tag_ids_count).fill_in(with: 1)
+          within(index_page.filters.root_element) do
             fill_in_tom_select 'ROUTING TAG IDS COVERS', with: specific_tag.name, multiple: true
-            expect(page).to have_field(name: 'q[routing_tag_ids_count_equals]', with: 1)
+          end
+          expect(index_page.filters.filter(:routing_tag_ids_count)).to have_value(1)
+          within(index_page.filters.root_element) do
             expect(page).to have_field_tom_select('ROUTING TAG IDS COVERS', with: specific_tag.name, exact: false)
           end
         end
@@ -175,26 +170,22 @@ RSpec.describe 'Filter Destination records', :js do
         it 'should return only destinations with specific tag' do
           subject
 
-          expect(page).to have_table
-          expect(page).to have_table_row count: 1
-          within_table_row(id: destination_with_one_tag.id) do
-            expect(page).to have_table_cell(column: 'Routing Tags', text: specific_tag.name.upcase)
-          end
+          expect(index_page).to have_table
+          expect(index_page.table).to have_rows(count: 1)
+          expect(index_page.table.row(destination_with_one_tag.id)).to have_cell(:routing_tags, text: specific_tag.name.upcase)
         end
       end
 
       context 'when there are no destinations wtih specified routing tags count' do
         let(:filter_records) do
-          within_filters do
-            fill_in name: 'q[routing_tag_ids_count_equals]', with: tags.size + 1
-            expect(page).to have_field(name: 'q[routing_tag_ids_count_equals]', with: tags.size + 1)
-          end
+          index_page.filters.filter(:routing_tag_ids_count).fill_in(with: tags.size + 1)
+          expect(index_page.filters.filter(:routing_tag_ids_count)).to have_value(tags.size + 1)
         end
 
         it 'shouldn`t return any rows' do
           subject
 
-          expect(page).to_not have_table
+          expect(index_page).to have_no_table
           expect(page).to have_text('No Destinations found')
         end
       end
@@ -223,10 +214,10 @@ RSpec.describe 'Filter Destination records', :js do
       it 'returns correct records' do
         subject
 
-        expect(page).to have_table
-        expect(page).to have_table_row count: 1
-        expect(page).to have_table_cell column: 'Id', text: destination.id
-        within_filters do
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows(count: 1)
+        expect(index_page.table).to have_row_with(:id, destination.id.to_s)
+        within(index_page.filters.root_element) do
           expect(page).to have_field_tom_select('ROUTING TAG IDS COVERS', with: tags.first.name)
           expect(page).to have_field_tom_select('ROUTING TAG IDS COVERS', with: tags.third.name)
         end
@@ -240,7 +231,7 @@ RSpec.describe 'Filter Destination records', :js do
       it 'returns empty table' do
         subject
 
-        expect(page).to_not have_table
+        expect(index_page).to have_no_table
         expect(page).to have_text 'No Destinations found'
       end
     end
@@ -252,14 +243,14 @@ RSpec.describe 'Filter Destination records', :js do
       it 'returns empty table' do
         subject
 
-        expect(page).to_not have_table
+        expect(index_page).to have_no_table
         expect(page).to have_text 'No Destinations found'
       end
     end
   end
 
   context 'filter by Rateplan', js: false do
-    subject { click_button :Filter }
+    subject { index_page.filters.submit }
 
     let!(:rate_group) { FactoryBot.create(:rate_group) }
     let!(:rate_group_second) { FactoryBot.create(:rate_group) }
@@ -274,14 +265,14 @@ RSpec.describe 'Filter Destination records', :js do
     it 'should render filtered records only' do
       subject
 
-      expect(page).to have_table_row count: 1
-      expect(page).to have_table_cell column: 'Id', exact_text: record.id.to_s
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table).to have_row_with(:id, record.id.to_s)
     end
   end
 
   describe 'filter by network type' do
     let(:filter_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'NETWORK TYPE', with: network_type.name
       end
     end
@@ -298,10 +289,10 @@ RSpec.describe 'Filter Destination records', :js do
     it 'should be return filtered record' do
       subject
 
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_row(id: record.id)
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table).to have_row(record.id)
 
-      within_filters do
+      within(index_page.filters.root_element) do
         expect(page).to have_field_tom_select('NETWORK TYPE', with: network_type.name)
       end
     end

@@ -3,15 +3,13 @@
 RSpec.describe 'Create new Destinations', type: :feature do
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::DestinationsFormPage.new }
+
   context 'success' do
     let!(:tag) { create(:routing_tag, :ua) }
     let!(:rate_group) { create(:rate_group) }
     let!(:rateplan) { create(:rateplan) }
     let!(:currency) { create(:currency) }
-
-    before { visit new_destination_path }
-
-    include_context :fill_form, 'new_routing_destination'
 
     let(:attributes) do
       {
@@ -28,9 +26,25 @@ RSpec.describe 'Create new Destinations', type: :feature do
       }
     end
 
+    before do
+      visit new_destination_path
+
+      form = form_page.form
+      form.field(:batch_prefix).fill(attributes[:batch_prefix])
+      form.field(:enabled).fill(attributes[:enabled])
+      form.field(:reject_calls).fill(attributes[:reject_calls])
+      form.field(:rate_group).fill(attributes[:rate_group_id])
+      form.field(:currency).fill(attributes[:currency_id])
+      form.field(:reverse_billing).fill(attributes[:reverse_billing])
+      form.field(:initial_rate).fill(attributes[:initial_rate])
+      form.field(:next_rate).fill(attributes[:next_rate])
+      form.field(:profit_control_mode_id).fill(attributes[:profit_control_mode_id])
+      attributes[:routing_tag_ids].each { |name| form.field(:routing_tag_ids).fill(name) }
+    end
+
     it 'creates new Destination and show it' do
-      click_on_submit
-      expect(page).to have_css('body.show.destinations')
+      form_page.form.submit
+      expect(page).to have_current_path(%r{\A/destinations/\d+\z})
 
       expect(Routing::Destination.last).to have_attributes(
         prefix: attributes[:batch_prefix],

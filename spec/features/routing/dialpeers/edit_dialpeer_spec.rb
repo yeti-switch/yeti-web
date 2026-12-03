@@ -8,6 +8,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::DialpeersFormPage.new }
   let(:submit_form!) do
     click_button 'Update Dialpeer'
   end
@@ -41,7 +42,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
     it 'does not change attributes' do
       expect {
         subject
-        expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
       }.not_to change {
         record.reload.attributes
       }
@@ -56,7 +57,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
     it 'changes rates' do
       subject
-      expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
       expect(record.reload).to have_attributes(
                                  initial_rate: 0.31,
                                  next_rate: 0.72
@@ -74,7 +75,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
     it 'changes routing tags' do
       subject
-      expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
       expect(record.reload).to have_attributes(
                                  routing_tag_ids: []
                                )
@@ -88,7 +89,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
     it 'changes routing tags to contain nil' do
       subject
-      expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
       expect(record.reload).to have_attributes(
                                  routing_tag_ids: [nil]
                                )
@@ -107,7 +108,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
     it 'changes routing tags' do
       subject
-      expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
       expect(record.reload).to have_attributes(
                                  routing_tag_ids: [
                                    routing_tags[1].id,
@@ -143,7 +144,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
     it 'does not update dialpeer' do
       subject
-      expect(page).to have_semantic_error_texts('Specify a gateway_group or a gateway')
+      expect(form_page.form).to have_exact_semantic_errors('Specify a gateway_group or a gateway')
     end
 
     context 'when gateway_group was filled' do
@@ -153,7 +154,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
       it 'does not update dialpeer' do
         subject
-        expect(page).to have_semantic_error_texts('Specify a gateway_group or a gateway')
+        expect(form_page.form).to have_exact_semantic_errors('Specify a gateway_group or a gateway')
       end
     end
 
@@ -162,7 +163,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
       it 'updates correctly' do
         subject
-        expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
         expect(record.reload).to have_attributes(
                                    vendor: vendor,
                                    account: account,
@@ -177,7 +178,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
       it 'does not update dialpeer' do
         subject
-        expect(page).to have_semantic_error_texts('Specify a gateway_group or a gateway')
+        expect(form_page.form).to have_exact_semantic_errors('Specify a gateway_group or a gateway')
       end
 
       context 'with gateway' do
@@ -188,7 +189,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
         it 'updates correctly' do
           subject
-          expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
           expect(record.reload).to have_attributes(
                                      vendor: vendor,
                                      account: account,
@@ -207,7 +208,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
       it 'does not update dialpeer' do
         subject
-        expect(page).to have_semantic_error_texts('Specify a gateway_group or a gateway')
+        expect(form_page.form).to have_exact_semantic_errors('Specify a gateway_group or a gateway')
       end
 
       context 'with gateway_group' do
@@ -218,7 +219,7 @@ RSpec.describe 'Edit Dialpeer', js: true do
 
         it 'updates correctly' do
           subject
-          expect(page).to have_flash_message('Dialpeer was successfully updated.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Dialpeer was successfully updated.')
           expect(record.reload).to have_attributes(
                                      vendor: vendor,
                                      account: account,

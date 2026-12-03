@@ -2,11 +2,11 @@
 
 RSpec.describe 'Create new Destination Next Rate', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Routing::DestinationNextRate, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::DestinationNextRatesFormPage.new }
 
   let!(:rate_group) { FactoryBot.create(:rate_group) }
   let!(:destination) { FactoryBot.create(:destination, rate_group: rate_group) }
@@ -14,12 +14,12 @@ RSpec.describe 'Create new Destination Next Rate', type: :feature, js: true do
     FactoryBot.create(:destination, rate_group: rate_group)
     visit new_destination_destination_next_rate_path(destination.id)
 
-    aa_form.set_date_time 'Apply time', '2019-01-01 01:00'
-    aa_form.set_text 'Initial interval', '60'
-    aa_form.set_text 'Next interval', '120'
-    aa_form.set_text 'Initial rate', '0.1'
-    aa_form.set_text 'Next rate', '0.2'
-    aa_form.set_text 'Connect fee', '0.3'
+    form_page.form.field(:apply_time).fill('2019-01-01 01:00')
+    form_page.form.field(:initial_interval).fill('60')
+    form_page.form.field(:next_interval).fill('120')
+    form_page.form.field(:initial_rate).fill('0.1')
+    form_page.form.field(:next_rate).fill('0.2')
+    form_page.form.field(:connect_fee).fill('0.3')
   end
 
   it 'creates record' do

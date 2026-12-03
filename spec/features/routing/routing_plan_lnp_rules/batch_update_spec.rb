@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::RoutingPlanLnpRule, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RoutingPlanLnpRulesIndexPage.new }
   let!(:_lnp_routing_plan_lnp_rules) { FactoryBot.create_list :lnp_routing_plan_lnp_rule, 3 }
   let(:success_message) { I18n.t 'flash.actions.batch_actions.batch_update.job_scheduled' }
   let!(:database) { FactoryBot.create :lnp_database, :thinq }
@@ -10,7 +11,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanLnpRule, :js do
   before do
     visit lnp_routing_plan_lnp_rules_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
   let(:assign_params) do
     {
@@ -58,7 +59,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanLnpRule, :js do
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   context 'should check validates for the field:' do
@@ -72,7 +73,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanLnpRule, :js do
       it 'should have success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Lnp::RoutingPlanLnpRule', be_present, assign_params, be_present
       end
     end
@@ -81,7 +82,7 @@ RSpec.describe BatchUpdateForm::RoutingPlanLnpRule, :js do
       it 'should have success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Lnp::RoutingPlanLnpRule', be_present, assign_params, be_present
       end
     end
