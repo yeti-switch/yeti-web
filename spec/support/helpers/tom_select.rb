@@ -42,14 +42,6 @@ module Helpers
       tom_select.select_by_value(pairs)
     end
 
-    def fill_in_filter_type_tom_select(label, with:, exact_label: false, parent: nil)
-      parent ||= Capybara.current_session
-      label = parent.find(:label, label, exact: exact_label)
-      root_element = label.ancestor('.select_and_search').find('.ts-wrapper')
-      tom_select = Section::TomSelect.new(parent, root_element)
-      tom_select.select(with, exact: true)
-    end
-
     def clear_tom_select(label, **)
       tom_select = find_tom_select(label)
       tom_select.clear

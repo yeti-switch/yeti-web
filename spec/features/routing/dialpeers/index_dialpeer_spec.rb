@@ -25,11 +25,8 @@ RSpec.describe 'Index Dialpeer', type: :feature, js: true do
 
   context 'with filter by ID in string' do
     let(:fill_filters!) do
-      within(index_page.filters.root_element) do # no page object for select_and_search filter
-        fill_in_filter_type_tom_select 'Id', with: 'In list'
-        fill_in 'Id', with: dialpeers.map(&:id).join(',')
-        click_button 'Filter'
-      end
+      index_page.filters.filter(:id).fill_in(with: dialpeers.map(&:id).join(','), predicate: 'In list')
+      index_page.filters.submit
     end
 
     before do
