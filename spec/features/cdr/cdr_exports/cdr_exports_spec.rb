@@ -8,6 +8,7 @@ RSpec.describe 'CDR exports', type: :feature do
       visit cdr_exports_path(q: { time_zone_name_eq: 'Europe/Kyiv' })
     end
 
+    let(:index_page) { ActiveAdminPages::CdrExportsIndexPage.new }
     let!(:account1) { create(:account, :with_customer) }
     let!(:account2) { create(:account, :with_customer) }
     let!(:cdr_exports) do
@@ -24,20 +25,19 @@ RSpec.describe 'CDR exports', type: :feature do
 
     it 'cdr export should be displayed' do
       subject
-      expect(page).to have_table_row count: cdr_exports.size
+      expect(index_page.table).to have_rows(count: cdr_exports.size)
 
       cdr_exports.each do |cdr_export|
-        within_table_row(id: cdr_export.id) do
-          expect(page).to have_table_cell column: 'ID', exact_text: cdr_export.id.to_s
-          expect(page).to have_table_cell column: 'Download'
-          expect(page).to have_table_cell column: 'Status', exact_text: cdr_export.status
-          expect(page).to have_table_cell column: 'Fields', exact_text: cdr_export.fields.join(', ')
-          expect(page).to have_table_cell column: 'Filters', exact_text: cdr_export.filters.as_json.to_s
-          expect(page).to have_table_cell column: 'Callback Url', exact_text: cdr_export.callback_url.to_s
-          expect(page).to have_table_cell column: 'Created At', exact_text: cdr_export.created_at.strftime('%F %T')
-          expect(page).to have_table_cell column: 'Updated At', exact_text: cdr_export.updated_at.strftime('%F %T')
-          expect(page).to have_table_cell column: 'UUID', exact_text: cdr_export.reload.uuid
-        end
+        row = index_page.table.row(cdr_export.id)
+        expect(row).to have_cell(:id, exact_text: cdr_export.id.to_s)
+        expect(row).to have_cell(:download)
+        expect(row).to have_cell(:status, exact_text: cdr_export.status)
+        expect(row).to have_cell(:fields, exact_text: cdr_export.fields.join(', '))
+        expect(row).to have_cell(:filters, exact_text: cdr_export.filters.as_json.to_s)
+        expect(row).to have_cell(:callback_url, exact_text: cdr_export.callback_url.to_s)
+        expect(row).to have_cell(:created_at, exact_text: cdr_export.created_at.strftime('%F %T'))
+        expect(row).to have_cell(:updated_at, exact_text: cdr_export.updated_at.strftime('%F %T'))
+        expect(row).to have_cell(:uuid, exact_text: cdr_export.reload.uuid)
       end
     end
   end
@@ -48,6 +48,7 @@ RSpec.describe 'CDR exports', type: :feature do
       click_on 'Download'
     end
 
+    let(:show_page) { ActiveAdminPages::CdrExportsShowPage.new }
     let(:cdr_export) { FactoryBot.create(:cdr_export, :completed, customer_account: account1, time_zone_name: 'Europe/Kyiv') }
     let!(:account1) { create(:account, :with_customer) }
 
@@ -89,7 +90,7 @@ RSpec.describe 'CDR exports', type: :feature do
       it 'shows an error message' do
         subject
 
-        expect(page).to have_flash_message('Cdr Export file not found', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'Cdr Export file not found')
       end
     end
 
@@ -101,7 +102,7 @@ RSpec.describe 'CDR exports', type: :feature do
       it 'shows an error message' do
         subject
 
-        expect(page).to have_flash_message('An unexpected error occurred: some error', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'An unexpected error occurred: some error')
       end
     end
 
@@ -113,7 +114,7 @@ RSpec.describe 'CDR exports', type: :feature do
       it 'shows an error message' do
         subject
 
-        expect(page).to have_flash_message('An unexpected error occurred: some error', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'An unexpected error occurred: some error')
       end
     end
   end

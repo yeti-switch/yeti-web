@@ -10,6 +10,8 @@ RSpec.describe 'CDRs index', type: :feature do
   include_context :clean_cdr_db
   include_context :init_routing_tag_collection
 
+  let(:index_page) { ActiveAdminPages::CdrsIndexPage.new }
+
   before do
     create(:lnp_database, :thinq)
   end
@@ -34,41 +36,34 @@ RSpec.describe 'CDRs index', type: :feature do
 
   it 'shows CDRs with correct routing tags and masked legb_ruri' do
     subject
-    expect(page).to have_table_row(count: 3)
+    expect(index_page.table).to have_rows(count: 3)
 
-    within_table_row(id: cdr_no_tags.id) do
-      expect(page).to have_table_cell(column: 'Id', exact_text: cdr_no_tags.id)
-      expect(page).to have_table_cell(column: 'Routing Tags', exact_text: '')
-      expect(page).to have_table_cell(column: 'Legb Ruri', exact_text: 'sip:+3809722334***@ims.example.com')
-    end
+    row = index_page.table.row(cdr_no_tags.id)
+    expect(row).to have_cell(:id, exact_text: cdr_no_tags.id.to_s)
+    expect(row).to have_cell(:routing_tags, exact_text: '')
+    expect(row).to have_cell(:legb_ruri, exact_text: 'sip:+3809722334***@ims.example.com')
 
-    within_table_row(id: cdrs.first.id) do
-      expect(page).to have_table_cell(column: 'Id', exact_text: cdr_no_tags.id)
-      expect(find(table_cell_selector('Routing Tags')).text.split).to match_array([tag_ua.name, '32321', tag_us.name])
-      within_table_cell('Routing Tags') do
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_ua.name)
-        expect(page).to have_selector('.status_tag.no', exact_text: '32321')
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_us.name)
-      end
-    end
+    row = index_page.table.row(cdrs.first.id)
+    expect(row).to have_cell(:id, exact_text: cdrs.first.id.to_s)
+    expect(row.cell(:routing_tags).text.split).to match_array([tag_ua.name, '32321', tag_us.name])
+    expect(row).to have_status_tag(:routing_tags, tag_ua.name, type: 'ok')
+    expect(row).to have_status_tag(:routing_tags, '32321', type: 'no')
+    expect(row).to have_status_tag(:routing_tags, tag_us.name, type: 'ok')
 
-    within_table_row(id: cdrs.second.id) do
-      expect(page).to have_table_cell(column: 'Id', exact_text: cdr_no_tags.id)
-      expect(find(table_cell_selector('Routing Tags')).text.split).to match_array([tag_ua.name, '32321', tag_us.name])
-      within_table_cell('Routing Tags') do
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_ua.name)
-        expect(page).to have_selector('.status_tag.no', exact_text: '32321')
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_us.name)
-      end
-    end
+    row = index_page.table.row(cdrs.second.id)
+    expect(row).to have_cell(:id, exact_text: cdrs.second.id.to_s)
+    expect(row.cell(:routing_tags).text.split).to match_array([tag_ua.name, '32321', tag_us.name])
+    expect(row).to have_status_tag(:routing_tags, tag_ua.name, type: 'ok')
+    expect(row).to have_status_tag(:routing_tags, '32321', type: 'no')
+    expect(row).to have_status_tag(:routing_tags, tag_us.name, type: 'ok')
   end
 
   context 'with filter by routing tags', js: true do
     let(:filter!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'WITH ROUTING TAG', with: routing_tag.name
-        click_button('Filter')
       end
+      index_page.filters.submit
     end
 
     let!(:cdr_with_one_tag) do
@@ -77,18 +72,16 @@ RSpec.describe 'CDRs index', type: :feature do
 
     it 'shows one CDR with correct routing tags' do
       subject
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell(column: 'ID', exact_text: cdr_with_one_tag.id)
-      expect(find(table_cell_selector('Routing Tags')).text.split).to match_array([routing_tag.name.upcase, tag_ua.name.upcase])
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table.row(cdr_with_one_tag.id)).to have_cell(:id, exact_text: cdr_with_one_tag.id.to_s)
+      expect(index_page.table.row(cdr_with_one_tag.id).cell(:routing_tags).text.split).to match_array([routing_tag.name.upcase, tag_ua.name.upcase])
     end
   end
 
   context 'with filter by customer auth external type', js: true do
     let(:filter!) do
-      within_filters do
-        fill_in 'CUSTOMER AUTH EXTERNAL TYPE', with: 'em'
-        click_button('Filter')
-      end
+      index_page.filters.filter(:customer_auth_external_type_eq).fill_in(with: 'em')
+      index_page.filters.submit
     end
 
     let!(:cdr) do
@@ -97,8 +90,8 @@ RSpec.describe 'CDRs index', type: :feature do
 
     it 'shows one CDR with correct routing tags' do
       subject
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell(column: 'ID', exact_text: cdr.id)
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table.row(cdr.id)).to have_cell(:id, exact_text: cdr.id.to_s)
     end
   end
 

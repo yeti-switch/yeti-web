@@ -17,6 +17,8 @@ RSpec.describe 'Sip Options Probers', js: true do
       visit sip_options_probers_path
     end
 
+    let(:index_page) { ActiveAdminPages::SipOptionsProbersIndexPage.new }
+
     before do
       stub_jrpc_request(nodes.first.rpc_endpoint, 'options_prober.show.probers', [])
         .and_return([record_attributes.first.stringify_keys])
@@ -27,13 +29,13 @@ RSpec.describe 'Sip Options Probers', js: true do
     it 'returns correct Sip Options Probers' do
       subject
 
-      expect(page).to have_table
-      expect(page).to have_table_row count: nodes.size
+      expect(index_page).to have_table
+      expect(index_page.table).to have_rows count: nodes.size
       nodes.each { |node| expect(page).to have_link(node.name, href: node_path(node.id)) }
       record_attributes.each do |record_attribute|
         expect(page).to have_link(record_attribute[:name], href: equipment_sip_options_prober_path(record_attribute[:id]))
       end
-      record_attributes.each { |record_attribute| expect(page).to have_table_cell column: 'Id', text: record_attribute[:id] }
+      record_attributes.each { |record_attribute| expect(index_page.table).to have_row_with(:id, record_attribute[:id].to_s) }
     end
   end
 

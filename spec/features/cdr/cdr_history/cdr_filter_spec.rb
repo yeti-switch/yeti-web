@@ -4,12 +4,13 @@ RSpec.describe 'Cdrs index page filtering', js: true do
   subject do
     visit cdrs_path
     filter_cdr_records
-    within_filters { click_submit('Filter') }
+    index_page.filters.submit
   end
 
   include_context :login_as_admin
   include_context :clean_cdr_db
 
+  let(:index_page) { ActiveAdminPages::CdrsIndexPage.new }
   let(:filter_value) { nil }
 
   let!(:tags) { create_list(:routing_tag, 4) }
@@ -29,7 +30,7 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
   describe 'filter by tagged' do
     let(:filter_cdr_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'TAGGED', with: filter_value
       end
     end
@@ -39,10 +40,10 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
       it 'shows filtered records with routing_tags' do
         subject
-        expect(page).to have_table
-        expect(page).to have_table_row count: cdrs_tagged.size
-        cdrs_tagged.each { |cdr| expect(page).to have_table_cell column: 'Id', text: cdr.id }
-        within_filters do
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows count: cdrs_tagged.size
+        cdrs_tagged.each { |cdr| expect(index_page.table.row(cdr.id)).to have_cell(:id, exact_text: cdr.id.to_s) }
+        within(index_page.filters.root_element) do
           expect(page).to have_field_tom_select('TAGGED', with: filter_value)
         end
       end
@@ -53,10 +54,10 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
       it 'shows filtered records without routing_tags' do
         subject
-        expect(page).to have_table
-        expect(page).to have_table_row count: cdrs_not_tagged.size
-        cdrs_not_tagged.each { |cdr| expect(page).to have_table_cell column: 'Id', text: cdr.id }
-        within_filters do
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows count: cdrs_not_tagged.size
+        cdrs_not_tagged.each { |cdr| expect(index_page.table.row(cdr.id)).to have_cell(:id, exact_text: cdr.id.to_s) }
+        within(index_page.filters.root_element) do
           expect(page).to have_field_tom_select('TAGGED', with: filter_value)
         end
       end
@@ -65,7 +66,7 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
   describe 'filter by routing tag ids contains' do
     let(:filter_cdr_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'ROUTING TAG IDS CONTAINS', with: filter_value, multiple: true
       end
     end
@@ -77,10 +78,10 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
       it 'shows filtered records with contains ids' do
         subject
-        expect(page).to have_table
-        expect(page).to have_table_row count: filtered_cdrs.size
-        filtered_cdrs.each { |cdr| expect(page).to have_table_cell column: 'Id', text: cdr.id }
-        within_filters do
+        expect(index_page).to have_table
+        expect(index_page.table).to have_rows count: filtered_cdrs.size
+        filtered_cdrs.each { |cdr| expect(index_page.table.row(cdr.id)).to have_cell(:id, exact_text: cdr.id.to_s) }
+        within(index_page.filters.root_element) do
           expect(page).to have_field_tom_select('ROUTING TAG IDS CONTAINS', with: filter_value)
         end
       end
@@ -92,7 +93,7 @@ RSpec.describe 'Cdrs index page filtering', js: true do
     let!(:cdrs) { gateways.map { |gw| create(:cdr, orig_gw_id: gw.id) } }
 
     let(:filter_cdr_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         select_tom_select_by_value 'ORIGINATION GATEWAY', {
           gateways[0].id => gateways[0].name,
           gateways[1].id => gateways[1].name
@@ -102,10 +103,10 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
     it 'shows only CDRs matching selected orig gateways' do
       subject
-      expect(page).to have_table
-      expect(page).to have_table_row(count: 2)
-      expect(page).to have_table_cell(column: 'Id', text: cdrs[0].id.to_s)
-      expect(page).to have_table_cell(column: 'Id', text: cdrs[1].id.to_s)
+      expect(index_page).to have_table
+      expect(index_page.table).to have_rows(count: 2)
+      expect(index_page.table.row(cdrs[0].id)).to have_cell(:id, exact_text: cdrs[0].id.to_s)
+      expect(index_page.table.row(cdrs[1].id)).to have_cell(:id, exact_text: cdrs[1].id.to_s)
     end
   end
 
@@ -114,7 +115,7 @@ RSpec.describe 'Cdrs index page filtering', js: true do
     let!(:cdrs) { disconnect_codes.map { |dc| create(:cdr, internal_disconnect_code_id: dc.id) } }
 
     let(:filter_cdr_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'INTERNAL DISCONNECT CODE',
                            with: disconnect_codes[0].display_name,
                            search: disconnect_codes[0].code.to_s
@@ -123,9 +124,9 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
     it 'shows only CDRs matching the selected internal disconnect code' do
       subject
-      expect(page).to have_table
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell(column: 'Id', text: cdrs[0].id.to_s)
+      expect(index_page).to have_table
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table.row(cdrs[0].id)).to have_cell(:id, exact_text: cdrs[0].id.to_s)
     end
   end
 
@@ -134,7 +135,7 @@ RSpec.describe 'Cdrs index page filtering', js: true do
     let!(:cdrs) { gateways.map { |gw| create(:cdr, term_gw_id: gw.id) } }
 
     let(:filter_cdr_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         select_tom_select_by_value 'TERMINATION GATEWAY', {
           gateways[0].id => gateways[0].name,
           gateways[1].id => gateways[1].name
@@ -144,16 +145,16 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
     it 'shows only CDRs matching selected term gateways' do
       subject
-      expect(page).to have_table
-      expect(page).to have_table_row(count: 2)
-      expect(page).to have_table_cell(column: 'Id', text: cdrs[0].id.to_s)
-      expect(page).to have_table_cell(column: 'Id', text: cdrs[1].id.to_s)
+      expect(index_page).to have_table
+      expect(index_page.table).to have_rows(count: 2)
+      expect(index_page.table.row(cdrs[0].id)).to have_cell(:id, exact_text: cdrs[0].id.to_s)
+      expect(index_page.table.row(cdrs[1].id)).to have_cell(:id, exact_text: cdrs[1].id.to_s)
     end
   end
 
   describe 'filter by customer auth' do
     let(:filter_cdr_records) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'CUSTOMER AUTH', with: customer_auths[0].name, search: true, exact_label: true
       end
     end
@@ -169,11 +170,11 @@ RSpec.describe 'Cdrs index page filtering', js: true do
 
     it 'shows filtered records with customer auth' do
       subject
-      expect(page).to have_table
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell(column: 'Id', exact_text: cdrs[0].id.to_s)
-      expect(page).to have_table_cell(column: 'Customer Auth', exact_text: cdrs[0].customer_auth.display_name)
-      within_filters do
+      expect(index_page).to have_table
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table.row(cdrs[0].id)).to have_cell(:id, exact_text: cdrs[0].id.to_s)
+      expect(index_page.table.row(cdrs[0].id)).to have_cell(:customer_auth, exact_text: cdrs[0].customer_auth.display_name)
+      within(index_page.filters.root_element) do
         expect(page).to have_field_tom_select('CUSTOMER AUTH', exact_label: true, with: customer_auths[0].display_name)
       end
     end

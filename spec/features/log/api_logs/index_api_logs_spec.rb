@@ -3,6 +3,8 @@
 RSpec.describe 'Index Log Api Logs', type: :feature do
   include_context :login_as_admin
 
+  let(:index_page) { ActiveAdminPages::ApiLogsIndexPage.new }
+
   before { Log::ApiLog.destroy_all }
 
   context 'when visit index page with two API Logs' do
@@ -12,12 +14,12 @@ RSpec.describe 'Index Log Api Logs', type: :feature do
     before { visit api_logs_path }
 
     it 'should render index page properly' do
-      expect(page).to have_table_row count: 2
-      expect(page).to have_table_cell column: 'Id', exact_text: api_log_first.id
-      expect(page).to have_table_cell column: 'Id', exact_text: api_log_second.id
-      expect(page).to have_table_cell column: 'Request Id', exact_text: api_log_first.request_id
-      expect(page).to have_table_cell column: 'Request Id', exact_text: api_log_second.request_id
-      expect(page).to have_table_cell column: 'Tags', exact_text: ''
+      expect(index_page.table).to have_rows count: 2
+      expect(index_page.table.row(api_log_first.id)).to have_cell(:id, exact_text: api_log_first.id.to_s)
+      expect(index_page.table.row(api_log_second.id)).to have_cell(:id, exact_text: api_log_second.id.to_s)
+      expect(index_page.table.row(api_log_first.id)).to have_cell(:request_id, exact_text: api_log_first.request_id)
+      expect(index_page.table.row(api_log_second.id)).to have_cell(:request_id, exact_text: api_log_second.request_id)
+      expect(index_page.table.row(api_log_first.id)).to have_cell(:tags, exact_text: '')
       expect(page).not_to have_link 'CSV'
     end
   end
@@ -40,8 +42,8 @@ RSpec.describe 'Index Log Api Logs', type: :feature do
         it 'should render filtered records only' do
           subject
 
-          expect(page).to have_table_row count: 1
-          expect(page).to have_table_cell column: 'Id', exact_text: record.id
+          expect(index_page.table).to have_rows count: 1
+          expect(index_page.table.row(record.id)).to have_cell(:id, exact_text: record.id.to_s)
           expect(page).to have_field 'Remote IP', with: '127.0.0.1'
         end
       end
@@ -58,8 +60,8 @@ RSpec.describe 'Index Log Api Logs', type: :feature do
       it 'should return filtered records only' do
         subject
 
-        expect(page).to have_table_row count: 1
-        expect(page).to have_table_cell column: 'Id', exact_text: record.id
+        expect(index_page.table).to have_rows count: 1
+        expect(index_page.table.row(record.id)).to have_cell(:id, exact_text: record.id.to_s)
       end
     end
 
@@ -77,8 +79,8 @@ RSpec.describe 'Index Log Api Logs', type: :feature do
         it 'should render filtered records only' do
           subject
 
-          expect(page).to have_table_row count: 1
-          expect(page).to have_table_cell column: 'Id', exact_text: record.id
+          expect(index_page.table).to have_rows count: 1
+          expect(index_page.table.row(record.id)).to have_cell(:id, exact_text: record.id.to_s)
         end
       end
 
@@ -89,7 +91,7 @@ RSpec.describe 'Index Log Api Logs', type: :feature do
         end
 
         it 'should render index page properly' do
-          expect(page).to have_page_title 'Api Logs'
+          expect(index_page).to have_page_title(text: 'Api Logs')
         end
       end
     end

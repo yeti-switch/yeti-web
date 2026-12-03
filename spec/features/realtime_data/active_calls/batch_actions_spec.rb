@@ -10,12 +10,13 @@ RSpec.describe 'Active Calls Batch actions', js: true do
   include_context :login_as_admin
   include_context :stub_parallel_map
 
+  let(:index_page) { ActiveAdminPages::ActiveCallsIndexPage.new }
   let!(:node) { FactoryBot.create(:node) }
   let(:visit_params) do
     { q: { node_id_eq: node.id } }
   end
   let(:select_records!) do
-    table_select_all
+    index_page.batch_actions.select_all
   end
   let(:click_batch_action!) { nil }
   let!(:jrpc_connection_stub) do
@@ -38,8 +39,7 @@ RSpec.describe 'Active Calls Batch actions', js: true do
 
   context 'Terminate Selected' do
     let(:click_batch_action!) do
-      click_batch_action('Terminate Selected')
-      confirm_modal_dialog
+      index_page.batch_actions.apply('Terminate Selected')
     end
     let(:calls_to_disconnect) { calls_attributes }
     let!(:stub_disconnect_calls) do
@@ -56,7 +56,7 @@ RSpec.describe 'Active Calls Batch actions', js: true do
 
     it 'terminates selected active calls' do
       subject
-      expect(page).to have_flash_message('Terminated!', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Terminated!')
     end
 
     context 'when select only 2 calls' do
@@ -65,7 +65,7 @@ RSpec.describe 'Active Calls Batch actions', js: true do
           "#{node.id}*#{calls_attributes.first[:local_tag]}",
           "#{node.id}*#{calls_attributes.last[:local_tag]}"
         ].each do |id|
-          within_table_row(id: id) { page.find('.resource_selection_cell').click }
+          index_page.table.row(id).select
         end
       end
       let(:calls_to_disconnect) do
@@ -74,7 +74,7 @@ RSpec.describe 'Active Calls Batch actions', js: true do
 
       it 'terminates selected active calls' do
         subject
-        expect(page).to have_flash_message('Terminated!', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Terminated!')
       end
     end
   end

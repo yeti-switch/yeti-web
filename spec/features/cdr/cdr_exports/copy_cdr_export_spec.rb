@@ -9,6 +9,7 @@ RSpec.describe 'Copy CDR Export', js: :true do
 
   include_context :login_as_admin
 
+  let(:show_page) { ActiveAdminPages::CdrExportsShowPage.new }
   let!(:account) { create(:account, :with_customer) }
   let!(:vendor) { create(:contractor, vendor: true) }
   let!(:vendor_acc) { create(:account, contractor: vendor) }
@@ -77,7 +78,7 @@ RSpec.describe 'Copy CDR Export', js: :true do
   it 'creates new cdr_export from current' do
     expect {
       subject
-      expect(page).to have_flash_message('Cdr export was successfully created.')
+      expect(show_page.flashes).to have_flash(:notice, 'Cdr export was successfully created.')
     }.to change { CdrExport.count }.by(1)
 
     new_cdr_export = CdrExport.last!
@@ -115,7 +116,7 @@ RSpec.describe 'Copy CDR Export', js: :true do
     it 'creates new cdr_export from current' do
       expect {
         subject
-        expect(page).to have_flash_message('Cdr export was successfully created.')
+        expect(show_page.flashes).to have_flash(:notice, 'Cdr export was successfully created.')
       }.to change { CdrExport.count }.by(1)
 
       new_cdr_export = CdrExport.last!

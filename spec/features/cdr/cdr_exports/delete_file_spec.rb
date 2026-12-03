@@ -5,8 +5,10 @@ RSpec.describe 'CDR exports', type: :feature, js: true do
 
   describe 'delete_file' do
     subject do
-      click_link('Delete File')
+      show_page.action_items.click('Delete File')
     end
+
+    let(:show_page) { ActiveAdminPages::CdrExportsShowPage.new }
 
     let!(:cdr_export) { create(:cdr_export, :completed) }
 

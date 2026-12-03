@@ -4,6 +4,7 @@ RSpec.describe 'Index Incoming Registrations', type: :feature do
   include_context :login_as_admin
   include_context :stub_parallel_map
 
+  let(:index_page) { ActiveAdminPages::IncomingRegistrationsIndexPage.new }
   let!(:node) { FactoryBot.create(:node) }
   let(:record_attributes) { FactoryBot.attributes_for(:incoming_registration, :filled) }
   before do
@@ -13,8 +14,8 @@ RSpec.describe 'Index Incoming Registrations', type: :feature do
   end
 
   it 'has record' do
-    expect(page).to have_css('.col-path', text: record_attributes[:path])
-    expect(page).to_not have_css('flash-warning')
-    expect(page).to_not have_css('flash-error')
+    expect(index_page.table).to have_row_with(:path, /#{Regexp.escape(record_attributes[:path])}/)
+    expect(index_page.flashes).to have_no_flash(:warning)
+    expect(index_page.flashes).to have_no_flash(:error)
   end
 end
