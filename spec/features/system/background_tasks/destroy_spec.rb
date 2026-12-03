@@ -2,6 +2,7 @@
 
 RSpec.describe 'Destroy System Background Task', type: :feature, js: true do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::BackgroundTasksIndexPage.new }
 
   let!(:record) { FactoryBot.create(:background_task) }
 
@@ -17,7 +18,7 @@ RSpec.describe 'Destroy System Background Task', type: :feature, js: true do
     expect do
       subject
 
-      expect(page).to have_flash_message('Background task was successfully destroyed.', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Background task was successfully destroyed.')
     end.to change { BackgroundTask.count }.by(-1)
   end
 end

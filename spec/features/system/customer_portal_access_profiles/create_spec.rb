@@ -2,6 +2,7 @@
 
 RSpec.describe 'Customer Portal Access Profile' do
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::CustomerPortalAccessProfilesFormPage.new }
 
   describe 'create' do
     subject { click_on('Create Customer portal access profile') }
@@ -12,7 +13,7 @@ RSpec.describe 'Customer Portal Access Profile' do
       it 'should return validation error' do
         subject
 
-        expect(page).to have_form_error("can't be blank", field: 'Name')
+        expect(form_page.form).to have_field_error(:name, "can't be blank")
       end
     end
   end

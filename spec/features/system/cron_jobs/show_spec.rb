@@ -6,6 +6,7 @@ RSpec.describe 'Cron Job show', js: true do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::CronJobsShowPage.new }
 
   let!(:record) do
     CronJobInfo.take!
@@ -14,14 +15,12 @@ RSpec.describe 'Cron Job show', js: true do
   context 'with empty cron job info' do
     it 'renders show page correctly' do
       subject
-      expect(page).to have_attribute_row('NAME', exact_text: record.name)
-      expect(page).to have_attribute_row('LAST SUCCESS', exact_text: 'EMPTY')
-      expect(page).to have_attribute_row('LAST RUN AT', exact_text: 'EMPTY') # last_run_at.strftime('%F %T')
-      expect(page).to have_attribute_row('LAST DURATION', exact_text: 'EMPTY')
-      expect(page).to have_attribute_row('CRON LINE', exact_text: record.handler_class.cron_line)
-      within_panel 'Last Exception' do
-        expect(page).to have_text('', exact: true)
-      end
+      expect(show_page.attributes_table).to have_row(:name, exact_text: record.name)
+      expect(show_page.attributes_table).to have_row(:last_success, exact_text: 'EMPTY')
+      expect(show_page.attributes_table).to have_row(:last_run_at, exact_text: 'EMPTY') # last_run_at.strftime('%F %T')
+      expect(show_page.attributes_table).to have_row(:last_duration, exact_text: 'EMPTY')
+      expect(show_page.attributes_table).to have_row(:cron_line, exact_text: record.handler_class.cron_line)
+      expect(show_page.panel('Last Exception').body).to have_text('', exact: true)
     end
   end
 
@@ -32,14 +31,12 @@ RSpec.describe 'Cron Job show', js: true do
 
     it 'renders show page correctly' do
       subject
-      expect(page).to have_attribute_row('NAME', exact_text: record.name)
-      expect(page).to have_attribute_row('LAST SUCCESS', exact_text: 'YES')
-      expect(page).to have_attribute_row('LAST RUN AT', exact_text: record.last_run_at.strftime('%F %T'))
-      expect(page).to have_attribute_row('LAST DURATION', exact_text: record.last_duration.to_s)
-      expect(page).to have_attribute_row('CRON LINE', exact_text: record.handler_class.cron_line)
-      within_panel 'Last Exception' do
-        expect(page).to have_text('', exact: true)
-      end
+      expect(show_page.attributes_table).to have_row(:name, exact_text: record.name)
+      expect(show_page.attributes_table).to have_row(:last_success, exact_text: 'YES')
+      expect(show_page.attributes_table).to have_row(:last_run_at, exact_text: record.last_run_at.strftime('%F %T'))
+      expect(show_page.attributes_table).to have_row(:last_duration, exact_text: record.last_duration.to_s)
+      expect(show_page.attributes_table).to have_row(:cron_line, exact_text: record.handler_class.cron_line)
+      expect(show_page.panel('Last Exception').body).to have_text('', exact: true)
     end
   end
 
@@ -50,14 +47,12 @@ RSpec.describe 'Cron Job show', js: true do
 
     it 'renders show page correctly' do
       subject
-      expect(page).to have_attribute_row('NAME', exact_text: record.name)
-      expect(page).to have_attribute_row('LAST SUCCESS', exact_text: 'NO')
-      expect(page).to have_attribute_row('LAST RUN AT', exact_text: record.last_run_at.strftime('%F %T'))
-      expect(page).to have_attribute_row('LAST DURATION', exact_text: record.last_duration.to_s)
-      expect(page).to have_attribute_row('CRON LINE', exact_text: record.handler_class.cron_line)
-      within_panel 'Last Exception' do
-        expect(page).to have_text('some error', exact: true)
-      end
+      expect(show_page.attributes_table).to have_row(:name, exact_text: record.name)
+      expect(show_page.attributes_table).to have_row(:last_success, exact_text: 'NO')
+      expect(show_page.attributes_table).to have_row(:last_run_at, exact_text: record.last_run_at.strftime('%F %T'))
+      expect(show_page.attributes_table).to have_row(:last_duration, exact_text: record.last_duration.to_s)
+      expect(show_page.attributes_table).to have_row(:cron_line, exact_text: record.handler_class.cron_line)
+      expect(show_page.panel('Last Exception').body).to have_text('some error', exact: true)
     end
   end
 
@@ -70,14 +65,12 @@ RSpec.describe 'Cron Job show', js: true do
 
     it 'renders show page correctly' do
       subject
-      expect(page).to have_attribute_row('NAME', exact_text: record.name)
-      expect(page).to have_attribute_row('LAST SUCCESS', exact_text: 'YES')
-      expect(page).to have_attribute_row('LAST RUN AT', exact_text: record.last_run_at.strftime('%F %T'))
-      expect(page).to have_attribute_row('LAST DURATION', exact_text: record.last_duration.to_s)
-      expect(page).to have_attribute_row('CRON LINE', exact_text: "every #{record.handler_class.every_interval}")
-      within_panel 'Last Exception' do
-        expect(page).to have_text('', exact: true)
-      end
+      expect(show_page.attributes_table).to have_row(:name, exact_text: record.name)
+      expect(show_page.attributes_table).to have_row(:last_success, exact_text: 'YES')
+      expect(show_page.attributes_table).to have_row(:last_run_at, exact_text: record.last_run_at.strftime('%F %T'))
+      expect(show_page.attributes_table).to have_row(:last_duration, exact_text: record.last_duration.to_s)
+      expect(show_page.attributes_table).to have_row(:cron_line, exact_text: "every #{record.handler_class.every_interval}")
+      expect(show_page.panel('Last Exception').body).to have_text('', exact: true)
     end
   end
 end

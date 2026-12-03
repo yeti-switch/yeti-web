@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 RSpec.describe 'Create new Network Type', type: :feature, js: true do
-  active_admin_form_for System::NetworkType, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::NetworkTypesFormPage.new }
 
   subject do
     visit new_system_network_type_path
 
-    aa_form.set_text('Name', 'test')
-    aa_form.set_text('Sorting priority', '30')
+    form_page.form.field(:name).fill('test')
+    form_page.form.field(:sorting_priority).fill('30')
 
-    aa_form.submit
+    form_page.form.submit
   end
 
   it 'creates record' do

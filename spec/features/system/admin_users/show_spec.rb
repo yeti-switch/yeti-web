@@ -6,13 +6,14 @@ RSpec.describe 'Admin User show', js: true do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::AdminUsersShowPage.new }
   let(:admin_user_id) { admin_user.id }
 
   it 'has Change Password link for myself' do
     subject
-    have_attribute_row('ID', exact_text: admin_user.id.to_s)
-    have_attribute_row('USERNAME', exact_text: admin_user.username)
-    have_attribute_row('EMAIL', exact_text: admin_user.email)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: admin_user.id.to_s)
+    expect(show_page.attributes_table).to have_row(:username, exact_text: admin_user.username)
+    expect(show_page.attributes_table).to have_row(:email, exact_text: admin_user.email)
     expect(page).not_to have_text(admin_user.encrypted_password)
 
     expect(page).to have_link 'Change Password', href: change_password_admin_users_path
@@ -24,9 +25,9 @@ RSpec.describe 'Admin User show', js: true do
 
     it 'does not have Change Password link' do
       subject
-      have_attribute_row('ID', exact_text: another_admin_user.id.to_s)
-      have_attribute_row('USERNAME', exact_text: another_admin_user.username)
-      have_attribute_row('EMAIL', exact_text: another_admin_user.email)
+      expect(show_page.attributes_table).to have_row(:id, exact_text: another_admin_user.id.to_s)
+      expect(show_page.attributes_table).to have_row(:username, exact_text: another_admin_user.username)
+      expect(show_page.attributes_table).to have_row(:email, exact_text: another_admin_user.email)
       expect(page).not_to have_text(another_admin_user.encrypted_password)
 
       expect(page).not_to have_link 'Change Password'

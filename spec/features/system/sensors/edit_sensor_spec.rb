@@ -2,10 +2,11 @@
 
 RSpec.describe 'Edit Sensor', js: true do
   subject do
-    click_submit 'Update Sensor'
+    click_button 'Update Sensor'
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::SensorsFormPage.new }
   let!(:sensor) { create(:sensor) }
 
   context 'with HEPv3 mode' do
@@ -23,7 +24,7 @@ RSpec.describe 'Edit Sensor', js: true do
 
     it 'should be edit' do
       subject
-      expect(page).to have_flash_message('Sensor was successfully updated.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Sensor was successfully updated.')
 
       expect(page).to have_current_path system_sensor_path(sensor)
 

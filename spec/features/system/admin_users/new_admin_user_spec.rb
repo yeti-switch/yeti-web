@@ -2,21 +2,21 @@
 
 RSpec.describe 'Create new Admin User', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for AdminUser, 'new'
   include_context :login_as_admin do
     let(:admin_user) { FactoryBot.create(:admin_user, roles: ['root']) }
   end
+  let(:form_page) { ActiveAdminPages::AdminUsersFormPage.new }
 
   before do
     visit new_admin_user_path
 
-    aa_form.set_text 'Email', 'test@example.com'
-    aa_form.set_text 'Password', 'thepassword', exact_field: true
-    aa_form.set_text 'Password confirmation', 'thepassword'
-    aa_form.fill_in_tom_select 'Roles', with: 'user'
+    form_page.form.field(:email).fill('test@example.com')
+    form_page.form.field(:password).fill('thepassword')
+    form_page.form.field(:password_confirmation).fill('thepassword')
+    form_page.form.field(:roles).fill('user')
   end
 
   it 'creates record' do

@@ -8,6 +8,7 @@ RSpec.describe 'Admin User change password', js: true do
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::AdminUsersChangePasswordPage.new }
   let(:admin_user_id) { admin_user.id }
 
   let(:fill_form!) do
@@ -35,13 +36,13 @@ RSpec.describe 'Admin User change password', js: true do
     it 'does not change admin_user password' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Password can't be blank",
-                          "Password confirmation can't be blank"
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          "Password can't be blank",
+          "Password confirmation can't be blank"
+        )
       }.not_to change { admin_user.reload.encrypted_password }
-      expect(page).to have_form_error("can't be blank", field: 'Password*')
-      expect(page).to have_form_error("can't be blank", field: 'Password confirmation')
+      expect(form_page.form).to have_field_error(:password, "can't be blank")
+      expect(form_page.form).to have_field_error(:password_confirmation, "can't be blank")
     end
   end
 
@@ -54,11 +55,11 @@ RSpec.describe 'Admin User change password', js: true do
     it 'does not change admin_user password' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Password confirmation doesn't match Password"
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          "Password confirmation doesn't match Password"
+        )
       }.not_to change { admin_user.reload.encrypted_password }
-      expect(page).to have_form_error("doesn't match Password", field: 'Password confirmation')
+      expect(form_page.form).to have_field_error(:password_confirmation, "doesn't match Password")
     end
   end
 
@@ -70,11 +71,11 @@ RSpec.describe 'Admin User change password', js: true do
     it 'does not change admin_user password' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Password confirmation doesn't match Password and can't be blank"
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          "Password confirmation doesn't match Password and can't be blank"
+        )
       }.not_to change { admin_user.reload.encrypted_password }
-      expect(page).to have_form_error("doesn't match Password and can't be blank", field: 'Password confirmation')
+      expect(form_page.form).to have_field_error(:password_confirmation, "doesn't match Password and can't be blank")
     end
   end
 
@@ -84,11 +85,11 @@ RSpec.describe 'Admin User change password', js: true do
     it 'does not change admin_user password' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          'Password is too short (minimum is 6 characters)'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          'Password is too short (minimum is 6 characters)'
+        )
       }.not_to change { admin_user.reload.encrypted_password }
-      expect(page).to have_form_error('is too short (minimum is 6 characters)', field: 'Password*')
+      expect(form_page.form).to have_field_error(:password, 'is too short (minimum is 6 characters)')
     end
   end
 end
