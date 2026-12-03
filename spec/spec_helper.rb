@@ -11,7 +11,6 @@ require File.expand_path('../config/environment', __dir__)
 require 'rspec/rails'
 require 'webmock/rspec'
 require 'pundit/rspec'
-require 'capybara/active_admin/rspec'
 require 'active_admin_page_objects'
 require 'active_admin_page_objects/rspec'
 WebMock.disable_net_connect!(
@@ -36,7 +35,7 @@ Warden.test_mode!
 RSpec::Matchers.define_negated_matcher :not_eq, :eq
 
 RSpec.configure do |config|
-  # Include it after capybara_active_admin's matchers, so its matchers take precedence.
+  # Failure messages that list what differs, for the page object matchers.
   config.include ActiveAdminPageObjects::RSpec::Matchers
   # Rails 8 loads routes lazily. A first request to a literal URL then loads them inside the
   # Capybara server thread, which breaks the Devise session lookup.
@@ -125,8 +124,6 @@ RSpec.configure do |config|
   config.include TravelMonotonicHelpers
   config.include RspecRequestHelper, type: :request
   config.include RspecRequestHelper, type: :controller
-  config.extend Helpers::ActiveAdminForms::ExampleGroups, type: :feature
-  config.include Helpers::ActiveAdminForms::Examples, type: :feature
   config.include FeatureTestHelper, type: :feature
   config.include Helpers::TomSelect, type: :feature
   config.include JRPCMockHelper
