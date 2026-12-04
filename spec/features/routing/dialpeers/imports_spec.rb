@@ -6,6 +6,7 @@ RSpec.describe 'Dialpeer Imports' do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::DialpeerImportsIndexPage.new }
   let!(:routing_group) { FactoryBot.create(:routing_group) }
   let!(:contractor) { FactoryBot.create(:vendor) }
   let!(:gateway) { FactoryBot.create(:gateway, contractor: contractor) }
@@ -36,39 +37,40 @@ RSpec.describe 'Dialpeer Imports' do
 
   it 'renders correct table row' do
     subject
-    expect(page).to have_table_row(count: 1)
-    expect(page).to have_table_cell column: 'Id', exact_text: import.id
-    expect(page).to have_table_cell column: 'O id', exact_text: dialpeer.id
-    expect(page).to have_table_cell column: 'Is changed', exact_text: 'No'
-    expect(page).to have_table_cell column: 'Prefix', exact_text: import.prefix
-    expect(page).to have_table_cell column: 'Enabled', exact_text: import.enabled
-    expect(page).to have_table_cell column: 'Priority', exact_text: import.priority
-    expect(page).to have_table_cell column: 'Force hit rate', exact_text: import.force_hit_rate
-    expect(page).to have_table_cell column: 'Initial interval', exact_text: import.initial_interval
-    expect(page).to have_table_cell column: 'Initial rate', exact_text: import.initial_rate
-    expect(page).to have_table_cell column: 'Next interval', exact_text: import.next_interval
-    expect(page).to have_table_cell column: 'Next rate', exact_text: import.next_rate
-    expect(page).to have_table_cell column: 'Connect fee', exact_text: import.connect_fee
-    expect(page).to have_table_cell column: 'Reverse billing', exact_text: import.reverse_billing
-    expect(page).to have_table_cell column: 'Lcr rate multiplier', exact_text: import.lcr_rate_multiplier
-    expect(page).to have_table_cell column: 'Gateway', exact_text: import.gateway.name
-    expect(page).to have_table_cell column: 'Gateway group', exact_text: 'Empty'
-    expect(page).to have_table_cell column: 'Routing group', exact_text: import.routing_group.name
-    expect(page).to have_table_cell column: 'Routing tag ids', exact_text: import.routing_tag_ids
-    expect(page).to have_table_cell column: 'Routing tag mode', exact_text: import.routing_tag_mode_name
-    expect(page).to have_table_cell column: 'Vendor', exact_text: import.vendor.name
-    expect(page).to have_table_cell column: 'Account', exact_text: import.account.name
-    expect(page).to have_table_cell column: 'Routeset discriminator', exact_text: import.routeset_discriminator.name
-    expect(page).to have_table_cell column: 'Valid from', exact_text: import.valid_from
-    expect(page).to have_table_cell column: 'Valid till', exact_text: import.valid_till
-    expect(page).to have_table_cell column: 'Acd limit', exact_text: import.acd_limit
-    expect(page).to have_table_cell column: 'Asr limit', exact_text: import.asr_limit
-    expect(page).to have_table_cell column: 'Short calls limit', exact_text: import.short_calls_limit
-    expect(page).to have_table_cell column: 'Capacity', exact_text: import.capacity
-    expect(page).to have_table_cell column: 'Src rewrite rule', exact_text: import.src_rewrite_rule
-    expect(page).to have_table_cell column: 'Src rewrite result', exact_text: import.src_rewrite_result
-    expect(page).to have_table_cell column: 'Dst rewrite rule', exact_text: import.dst_rewrite_rule
-    expect(page).to have_table_cell column: 'Dst rewrite result', exact_text: import.dst_rewrite_result
+    expect(index_page.table).to have_rows(count: 1)
+    row = index_page.table.row(import.id)
+    expect(row).to have_cell(:id, exact_text: import.id.to_s)
+    expect(row).to have_cell(:o_id, exact_text: dialpeer.id.to_s)
+    expect(row).to have_cell(:is_changed, exact_text: 'No')
+    expect(row).to have_cell(:prefix, exact_text: import.prefix)
+    expect(row).to have_cell(:enabled, exact_text: 'Yes')
+    expect(row).to have_cell(:priority, exact_text: import.priority.to_s)
+    expect(row).to have_cell(:force_hit_rate, exact_text: 'Empty')
+    expect(row).to have_cell(:initial_interval, exact_text: import.initial_interval.to_s)
+    expect(row).to have_cell(:initial_rate, exact_text: import.initial_rate.to_s)
+    expect(row).to have_cell(:next_interval, exact_text: import.next_interval.to_s)
+    expect(row).to have_cell(:next_rate, exact_text: import.next_rate.to_s)
+    expect(row).to have_cell(:connect_fee, exact_text: import.connect_fee.to_s)
+    expect(row).to have_cell(:reverse_billing, exact_text: 'No')
+    expect(row).to have_cell(:lcr_rate_multiplier, exact_text: import.lcr_rate_multiplier.to_s)
+    expect(row).to have_cell(:gateway, exact_text: import.gateway.name)
+    expect(row).to have_cell(:gateway_group, exact_text: 'Empty')
+    expect(row).to have_cell(:routing_group, exact_text: import.routing_group.name)
+    expect(row).to have_cell(:routing_tag_ids, exact_text: import.routing_tag_names)
+    expect(row).to have_cell(:routing_tag_mode, exact_text: import.routing_tag_mode_name)
+    expect(row).to have_cell(:vendor, exact_text: import.vendor.name)
+    expect(row).to have_cell(:account, exact_text: import.account.name)
+    expect(row).to have_cell(:routeset_discriminator, exact_text: import.routeset_discriminator.name)
+    expect(row).to have_cell(:valid_from, exact_text: import.valid_from.strftime('%F %T %Z'))
+    expect(row).to have_cell(:valid_till, exact_text: import.valid_till.strftime('%F %T %Z'))
+    expect(row).to have_cell(:acd_limit, exact_text: import.acd_limit.to_s)
+    expect(row).to have_cell(:asr_limit, exact_text: import.asr_limit.to_s)
+    expect(row).to have_cell(:short_calls_limit, exact_text: import.short_calls_limit.to_s)
+    expect(row).to have_cell(:capacity, exact_text: 'Empty')
+    expect(row).to have_cell(:src_rewrite_rule, exact_text: import.src_rewrite_rule)
+    expect(row).to have_cell(:src_rewrite_result, exact_text: import.src_rewrite_result)
+    expect(row).to have_cell(:dst_rewrite_rule, exact_text: import.dst_rewrite_rule)
+    expect(row).to have_cell(:dst_rewrite_result, exact_text: import.dst_rewrite_result)
   end
 
   context 'with gateway_group' do
@@ -80,39 +82,40 @@ RSpec.describe 'Dialpeer Imports' do
 
     it 'renders correct table row' do
       subject
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell column: 'Id', exact_text: import.id
-      expect(page).to have_table_cell column: 'O id', exact_text: dialpeer.id
-      expect(page).to have_table_cell column: 'Is changed', exact_text: 'No'
-      expect(page).to have_table_cell column: 'Prefix', exact_text: import.prefix
-      expect(page).to have_table_cell column: 'Enabled', exact_text: import.enabled
-      expect(page).to have_table_cell column: 'Priority', exact_text: import.priority
-      expect(page).to have_table_cell column: 'Force hit rate', exact_text: import.force_hit_rate
-      expect(page).to have_table_cell column: 'Initial interval', exact_text: import.initial_interval
-      expect(page).to have_table_cell column: 'Initial rate', exact_text: import.initial_rate
-      expect(page).to have_table_cell column: 'Next interval', exact_text: import.next_interval
-      expect(page).to have_table_cell column: 'Next rate', exact_text: import.next_rate
-      expect(page).to have_table_cell column: 'Connect fee', exact_text: import.connect_fee
-      expect(page).to have_table_cell column: 'Reverse billing', exact_text: import.reverse_billing
-      expect(page).to have_table_cell column: 'Lcr rate multiplier', exact_text: import.lcr_rate_multiplier
-      expect(page).to have_table_cell column: 'Gateway', exact_text: 'Empty'
-      expect(page).to have_table_cell column: 'Gateway group', exact_text: import.gateway_group.name
-      expect(page).to have_table_cell column: 'Routing group', exact_text: import.routing_group.name
-      expect(page).to have_table_cell column: 'Routing tag ids', exact_text: import.routing_tag_ids
-      expect(page).to have_table_cell column: 'Routing tag mode', exact_text: import.routing_tag_mode_name
-      expect(page).to have_table_cell column: 'Vendor', exact_text: import.vendor.name
-      expect(page).to have_table_cell column: 'Account', exact_text: import.account.name
-      expect(page).to have_table_cell column: 'Routeset discriminator', exact_text: import.routeset_discriminator.name
-      expect(page).to have_table_cell column: 'Valid from', exact_text: import.valid_from
-      expect(page).to have_table_cell column: 'Valid till', exact_text: import.valid_till
-      expect(page).to have_table_cell column: 'Acd limit', exact_text: import.acd_limit
-      expect(page).to have_table_cell column: 'Asr limit', exact_text: import.asr_limit
-      expect(page).to have_table_cell column: 'Short calls limit', exact_text: import.short_calls_limit
-      expect(page).to have_table_cell column: 'Capacity', exact_text: import.capacity
-      expect(page).to have_table_cell column: 'Src rewrite rule', exact_text: import.src_rewrite_rule
-      expect(page).to have_table_cell column: 'Src rewrite result', exact_text: import.src_rewrite_result
-      expect(page).to have_table_cell column: 'Dst rewrite rule', exact_text: import.dst_rewrite_rule
-      expect(page).to have_table_cell column: 'Dst rewrite result', exact_text: import.dst_rewrite_result
+      expect(index_page.table).to have_rows(count: 1)
+      row = index_page.table.row(import.id)
+      expect(row).to have_cell(:id, exact_text: import.id.to_s)
+      expect(row).to have_cell(:o_id, exact_text: dialpeer.id.to_s)
+      expect(row).to have_cell(:is_changed, exact_text: 'No')
+      expect(row).to have_cell(:prefix, exact_text: import.prefix)
+      expect(row).to have_cell(:enabled, exact_text: 'Yes')
+      expect(row).to have_cell(:priority, exact_text: import.priority.to_s)
+      expect(row).to have_cell(:force_hit_rate, exact_text: 'Empty')
+      expect(row).to have_cell(:initial_interval, exact_text: import.initial_interval.to_s)
+      expect(row).to have_cell(:initial_rate, exact_text: import.initial_rate.to_s)
+      expect(row).to have_cell(:next_interval, exact_text: import.next_interval.to_s)
+      expect(row).to have_cell(:next_rate, exact_text: import.next_rate.to_s)
+      expect(row).to have_cell(:connect_fee, exact_text: import.connect_fee.to_s)
+      expect(row).to have_cell(:reverse_billing, exact_text: 'No')
+      expect(row).to have_cell(:lcr_rate_multiplier, exact_text: import.lcr_rate_multiplier.to_s)
+      expect(row).to have_cell(:gateway, exact_text: 'Empty')
+      expect(row).to have_cell(:gateway_group, exact_text: import.gateway_group.name)
+      expect(row).to have_cell(:routing_group, exact_text: import.routing_group.name)
+      expect(row).to have_cell(:routing_tag_ids, exact_text: import.routing_tag_names)
+      expect(row).to have_cell(:routing_tag_mode, exact_text: import.routing_tag_mode_name)
+      expect(row).to have_cell(:vendor, exact_text: import.vendor.name)
+      expect(row).to have_cell(:account, exact_text: import.account.name)
+      expect(row).to have_cell(:routeset_discriminator, exact_text: import.routeset_discriminator.name)
+      expect(row).to have_cell(:valid_from, exact_text: import.valid_from.strftime('%F %T %Z'))
+      expect(row).to have_cell(:valid_till, exact_text: import.valid_till.strftime('%F %T %Z'))
+      expect(row).to have_cell(:acd_limit, exact_text: import.acd_limit.to_s)
+      expect(row).to have_cell(:asr_limit, exact_text: import.asr_limit.to_s)
+      expect(row).to have_cell(:short_calls_limit, exact_text: import.short_calls_limit.to_s)
+      expect(row).to have_cell(:capacity, exact_text: 'Empty')
+      expect(row).to have_cell(:src_rewrite_rule, exact_text: import.src_rewrite_rule)
+      expect(row).to have_cell(:src_rewrite_result, exact_text: import.src_rewrite_result)
+      expect(row).to have_cell(:dst_rewrite_rule, exact_text: import.dst_rewrite_rule)
+      expect(row).to have_cell(:dst_rewrite_result, exact_text: import.dst_rewrite_result)
     end
   end
 
@@ -133,7 +136,7 @@ RSpec.describe 'Dialpeer Imports' do
 
       it 'should successfully apply' do
         subject
-        expect(page).to have_flash_message('Unique columns applied!', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Unique columns applied!')
         expect(import.reload).to have_attributes(expected_import_attributes)
       end
     end

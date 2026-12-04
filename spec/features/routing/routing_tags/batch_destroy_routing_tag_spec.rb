@@ -2,6 +2,7 @@
 
 RSpec.describe 'Batch Destroy Routing Routing Tag', type: :feature, js: true do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RoutingTagsIndexPage.new }
 
   let!(:tags) { FactoryBot.create_list(:routing_tag, 3) }
 
@@ -10,23 +11,22 @@ RSpec.describe 'Batch Destroy Routing Routing Tag', type: :feature, js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message(message, type: :alert)
+        expect(index_page.flashes).to have_flash(:alert, message)
       end.not_to change { Routing::RoutingTag.count }
     end
   end
 
   subject do
     visit routing_routing_tags_path
-    table_select_all
-    click_batch_action('Delete Selected')
-    confirm_modal_dialog
+    index_page.batch_actions.select_all
+    index_page.batch_actions.apply('Delete Selected')
   end
 
   it 'record should be destroyed' do
     expect do
       subject
 
-      expect(page).to have_flash_message("Successfully deleted #{tags.size}/#{tags.size} routing routing tags", type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, "Successfully deleted #{tags.size}/#{tags.size} routing routing tags")
     end.to change { Routing::RoutingTag.count }.by(-tags.size)
   end
 
@@ -39,7 +39,7 @@ RSpec.describe 'Batch Destroy Routing Routing Tag', type: :feature, js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message("Successfully deleted #{tags.size - 1}/#{tags.size} routing routing tags", type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, "Successfully deleted #{tags.size - 1}/#{tags.size} routing routing tags")
       end.to change { Routing::RoutingTag.count }.by(-tags.size + 1)
     end
   end

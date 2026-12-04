@@ -17,7 +17,7 @@ RSpec.describe 'Incoming Registrations show', type: :feature, js: true do
 
     it 'shows json payload' do
       subject
-      expect(page).to have_css('pre code.json')
+      expect(page).to have_css('pre code.json') # no page object for the ajax-loaded JSON
       expect(page).to have_content(registration_data['contact'])
     end
   end
@@ -29,7 +29,7 @@ RSpec.describe 'Incoming Registrations show', type: :feature, js: true do
 
     it 'shows error in json' do
       subject
-      expect(page).to have_css('pre code.json')
+      expect(page).to have_css('pre code.json') # no page object for the ajax-loaded JSON
       expect(page).to have_content("can't connect to #{node.rpc_endpoint}")
     end
   end

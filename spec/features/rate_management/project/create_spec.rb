@@ -11,6 +11,8 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
     click_on 'Create Project'
   end
 
+  let(:form_page) { ActiveAdminPages::ProjectsFormPage.new }
+
   context 'with filled form' do
     let!(:vendor) { FactoryBot.create(:vendor) }
     let!(:account) { FactoryBot.create(:account, contractor: vendor) }
@@ -42,7 +44,7 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
     it 'should be successfully create project' do
       expect do
         subject
-        expect(page).to have_flash_message('Project was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Project was successfully created.')
       end.to change { RateManagement::Project.count }.by(1)
 
       project = RateManagement::Project.last
@@ -135,7 +137,7 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
       it 'should be successfully create project' do
         expect do
           subject
-          expect(page).to have_flash_message('Project was successfully created.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Project was successfully created.')
         end.to change { RateManagement::Project.count }.by(1)
 
         project = RateManagement::Project.last
@@ -202,7 +204,7 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
       it 'creates project' do
         expect do
           subject
-          expect(page).to have_flash_message('Project was successfully created.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Project was successfully created.')
         end.to change { RateManagement::Project.count }.by(1)
 
         project = RateManagement::Project.last
@@ -232,7 +234,7 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
       it 'does not create project' do
         expect do
           subject
-          expect(page).to have_semantic_error_texts(
+          expect(form_page.form).to have_exact_semantic_errors(
                             'Project with same scope attributes already exists'
                           )
         end.not_to change { RateManagement::Project.count }
@@ -286,7 +288,7 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
       it 'should be successfully create project' do
         expect do
           subject
-          expect(page).to have_flash_message('Project was successfully created.', type: :notice)
+          expect(form_page.flashes).to have_flash(:notice, 'Project was successfully created.')
         end.to change { RateManagement::Project.count }.by(1)
 
         project = RateManagement::Project.last
@@ -311,7 +313,7 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
     it 'does not create project' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
+        expect(form_page.form).to have_exact_semantic_errors(
                           'Account must exist',
                           'Vendor must exist',
                           "Name can't be blank",
@@ -338,7 +340,7 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
     it 'does not create project' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
+        expect(form_page.form).to have_exact_semantic_errors(
                           'Account must exist',
                           'Vendor must exist',
                           "Dst number max length can't be blank",

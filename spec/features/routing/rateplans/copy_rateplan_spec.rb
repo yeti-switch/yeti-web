@@ -3,7 +3,7 @@
 RSpec.describe 'Copy Rateplan action', js: true do
   subject do
     visit routing_rateplan_path(rateplan.id)
-    click_action_item 'Copy'
+    show_page.action_items.click('Copy')
     fill_form!
   end
 
@@ -11,7 +11,7 @@ RSpec.describe 'Copy Rateplan action', js: true do
     it 'creates new Rateplan with identical fields, except UUID' do
       expect {
         subject
-        expect(page).to have_page_title(new_name)
+        expect(show_page).to have_page_title(text: new_name)
       }.to change { Routing::Rateplan.count }.by(1)
                                              .and change { Routing::RateGroup.count }.by(0)
 
@@ -31,6 +31,7 @@ RSpec.describe 'Copy Rateplan action', js: true do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::RateplansShowPage.new }
 
   before do
     create :admin_user, username: 'test send_to_ids'

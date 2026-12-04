@@ -15,31 +15,32 @@ RSpec.describe 'Customer Auth Statistic', type: :feature, js: true do
     ]
   end
 
+  let(:index_page) { ActiveAdminPages::CustomerAuthStatisticsIndexPage.new }
+
   it 'should render correctly' do
     subject
 
-    expect(page).to have_table_row(count: customer_auth_stats.size)
+    expect(index_page.table).to have_rows(count: customer_auth_stats.size)
     customer_auth_stats.each do |cas|
-      within_table_row(id: cas.id) do
-        expect(page).to have_table_cell(column: 'ID', exact_text: cas.id.to_s)
-        expect(page).to have_table_cell(column: 'Timestamp', exact_text: cas.timestamp.to_fs(:db))
-        expect(page).to have_table_cell(column: 'Calls Count', exact_text: cas.calls_count.to_s)
-        expect(page).to have_table_cell(column: 'Customer Duration', exact_text: cas.customer_duration.to_s)
-        expect(page).to have_table_cell(column: 'Customer Price', exact_text: cas.customer_price.to_s)
-        expect(page).to have_table_cell(column: 'Customer Price No Vat', exact_text: cas.customer_price_no_vat.to_s)
-        expect(page).to have_table_cell(column: 'Duration', exact_text: cas.duration.to_s)
-        expect(page).to have_table_cell(column: 'Vendor Price', exact_text: cas.vendor_price.to_s)
+      row = index_page.table.row(cas.id)
+      expect(row).to have_cell(:id, exact_text: cas.id.to_s)
+      expect(row).to have_cell(:timestamp, exact_text: cas.timestamp.to_fs(:db))
+      expect(row).to have_cell(:calls_count, exact_text: cas.calls_count.to_s)
+      expect(row).to have_cell(:customer_duration, exact_text: cas.customer_duration.to_s)
+      expect(row).to have_cell(:customer_price, exact_text: cas.customer_price.to_s)
+      expect(row).to have_cell(:customer_price_no_vat, exact_text: cas.customer_price_no_vat.to_s)
+      expect(row).to have_cell(:duration, exact_text: cas.duration.to_s)
+      expect(row).to have_cell(:vendor_price, exact_text: cas.vendor_price.to_s)
 
-        customer_auth = cas.customer_auth ? cas.customer_auth.display_name : cas.customer_auth_id.to_s
-        expect(page).to have_table_cell(column: 'Customer Auth', exact_text: customer_auth)
-      end
+      customer_auth = cas.customer_auth ? cas.customer_auth.display_name : cas.customer_auth_id.to_s
+      expect(row).to have_cell(:customer_auth, exact_text: customer_auth)
     end
 
     # check correct link to customers_auth page
     customer_auth_stat = customer_auth_stats.last
-    within_table_row(id: customer_auth_stat.id) do
-      expect(page).to have_link(customer_auth_stat.customer_auth.display_name,
-                                href: customers_auth_path(customer_auth_stat.customer_auth))
-    end
+    expect(index_page.table.row(customer_auth_stat.id)).to have_link(
+      customer_auth_stat.customer_auth.display_name,
+      href: customers_auth_path(customer_auth_stat.customer_auth)
+    )
   end
 end

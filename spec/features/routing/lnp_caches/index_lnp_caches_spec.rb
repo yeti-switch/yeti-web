@@ -6,8 +6,9 @@ RSpec.describe 'Index Routing Lnp Caches', type: :feature do
   it 'n+1 checks' do
     lnp_caches = create_list(:lnp_cache, 2)
     visit lnp_caches_path
+    index_page = ActiveAdminPages::LnpCachesIndexPage.new
     lnp_caches.each do |lnp_cache|
-      expect(page).to have_css('.resource_id_link', text: lnp_cache.id)
+      expect(index_page.table.row(lnp_cache.id)).to have_cell(:id, exact_text: lnp_cache.id.to_s)
     end
   end
 end

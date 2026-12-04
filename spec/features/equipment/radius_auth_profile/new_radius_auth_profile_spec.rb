@@ -2,19 +2,19 @@
 
 RSpec.describe 'Create new Radius Auth Profile', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Equipment::Radius::AuthProfile, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RadiusAuthProfilesFormPage.new }
 
   before do
     visit new_equipment_radius_auth_profile_path
 
-    aa_form.set_text 'Name', 'test'
-    aa_form.set_text 'Server', 'example.com'
-    aa_form.set_text 'Port', '1234'
-    aa_form.set_text 'Secret', 'thesecret'
+    form_page.form.field(:name).fill('test')
+    form_page.form.field(:server).fill('example.com')
+    form_page.form.field(:port).fill('1234')
+    form_page.form.field(:secret).fill('thesecret')
   end
 
   it 'creates record' do

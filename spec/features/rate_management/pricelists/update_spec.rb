@@ -9,6 +9,7 @@ RSpec.describe 'Rate Management Pricelist Update', js: true do
     click_on 'Update Pricelist'
   end
 
+  let(:form_page) { ActiveAdminPages::PricelistsFormPage.new }
   let(:pricelist) { FactoryBot.create(:rate_management_pricelist, :with_project) }
 
   let(:new_name) { 'new_pricelist_name' }
@@ -20,7 +21,7 @@ RSpec.describe 'Rate Management Pricelist Update', js: true do
 
   it 'should be update pricelist' do
     subject
-    expect(page).to have_flash_message('Pricelist was successfully updated.', type: :notice)
+    expect(form_page.flashes).to have_flash(:notice, 'Pricelist was successfully updated.')
     expect(pricelist.reload).to have_attributes(
                             name: new_name,
                             filename: new_filename

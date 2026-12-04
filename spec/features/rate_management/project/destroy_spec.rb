@@ -12,13 +12,14 @@ RSpec.describe 'Rate Management Project Destroy', js: true, bullet: [:n] do
     end
   end
 
+  let(:index_page) { ActiveAdminPages::ProjectsIndexPage.new }
   let!(:record) { FactoryBot.create(:rate_management_project, :filled) }
 
   it 'project should be destroyed' do
     expect(RateManagement::DeleteProject).to receive(:call).with(project: record).and_call_original
     expect do
       subject
-      expect(page).to have_flash_message('Project was successfully destroyed.')
+      expect(index_page.flashes).to have_flash(:notice, 'Project was successfully destroyed.')
     end.to change { RateManagement::Project.count }.by(-1)
     expect(RateManagement::Project).not_to be_exists(record.id)
   end

@@ -4,11 +4,12 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
   subject do
     visit new_account_path
     fill_form!
-    click_submit('Create Account')
+    form_page.form.submit
   end
 
   include_context :login_as_admin
   include_context :timezone_helpers
+  let(:form_page) { ActiveAdminPages::AccountsFormPage.new }
   let!(:customer) { create(:customer) }
   let!(:contact) { create(:contact, contractor: customer) }
   let!(:vendor) { create(:vendor) }
@@ -53,7 +54,7 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
     it 'creates new account successfully' do
       expect do
         subject
-        expect(page).to have_flash_message('Account was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully created.')
       end.to change { Account.count }.by(1)
       account = Account.last!
       expect(page).to have_current_path account_path(account.id)
@@ -96,7 +97,7 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
     it 'creates new account successfully' do
       expect do
         subject
-        expect(page).to have_flash_message('Account was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully created.')
       end.to change { Account.count }.by(1)
       account = Account.last!
       expect(page).to have_current_path account_path(account.id)
@@ -138,7 +139,7 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
     it 'creates new account successfully' do
       expect do
         subject
-        expect(page).to have_flash_message('Account was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully created.')
       end.to change { Account.count }.by(1)
       account = Account.last!
       expect(page).to have_current_path account_path(account.id)
@@ -188,7 +189,7 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
     it 'creates new account successfully' do
       expect do
         subject
-        expect(page).to have_flash_message('Account was successfully created.', type: :notice)
+        expect(form_page.flashes).to have_flash(:notice, 'Account was successfully created.')
       end.to change { Account.count }.by(1)
       account = Account.last!
       expect(page).to have_current_path account_path(account.id)
@@ -225,10 +226,10 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
     it 'shows validation errors' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Name can't be blank",
-                          'Contractor must exist'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          "Name can't be blank",
+          'Contractor must exist'
+        )
       end.not_to change { Account.count }
     end
   end
@@ -242,9 +243,9 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
     it 'shows validation errors' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
-                          'Balance low threshold must be less than Balance high threshold'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          'Balance low threshold must be less than Balance high threshold'
+        )
       end.not_to change { Account.count }
     end
   end
@@ -258,9 +259,9 @@ RSpec.describe 'Create new Account', type: :feature, js: true do
     it 'shows validation errors' do
       expect do
         subject
-        expect(page).to have_semantic_error_texts(
-                          'Balance low threshold must be less than Balance high threshold'
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+          'Balance low threshold must be less than Balance high threshold'
+        )
       end.not_to change { Account.count }
     end
   end

@@ -9,6 +9,7 @@ RSpec.describe 'Create new Payment', type: :feature, js: true do
 
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::PaymentsFormPage.new }
   let!(:account) { create(:account) }
 
   let(:submit_form!) do
@@ -24,7 +25,7 @@ RSpec.describe 'Create new Payment', type: :feature, js: true do
   it 'creates new payment successfully' do
     expect {
       subject
-      expect(page).to have_flash_message('Payment was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Payment was successfully created.')
     }.to change { Payment.count }.by(1)
                                  .and change { account.reload.balance }.by(100_500)
 
@@ -51,7 +52,7 @@ RSpec.describe 'Create new Payment', type: :feature, js: true do
     it 'does not create payment' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts("Amount can't be blank")
+        expect(form_page.form).to have_exact_semantic_errors("Amount can't be blank")
       }.to change { Payment.count }.by(0)
                                    .and change { account.reload.balance }.by(0)
 
@@ -71,7 +72,7 @@ RSpec.describe 'Create new Payment', type: :feature, js: true do
     it 'does not create payment' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts('Amount must be other than 0')
+        expect(form_page.form).to have_exact_semantic_errors('Amount must be other than 0')
       }.to change { Payment.count }.by(0)
                                    .and change { account.reload.balance }.by(0)
 

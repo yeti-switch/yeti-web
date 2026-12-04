@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::Gateway, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::GatewaysIndexPage.new }
   let!(:_gateways) { FactoryBot.create_list :gateway, 3 }
   let!(:codec_group) { FactoryBot.create :codec_group }
   let(:pg_max_smallint) { ApplicationRecord::PG_MAX_SMALLINT }
@@ -10,13 +11,13 @@ RSpec.describe BatchUpdateForm::Gateway, :js do
   before do
     visit gateways_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
 
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   let(:assign_params) do
@@ -182,7 +183,7 @@ RSpec.describe BatchUpdateForm::Gateway, :js do
 
       it 'should have error: must be greater than zero' do
         subject
-        expect(page).to have_selector '.flash', text: 'must be greater than 0'
+        expect(index_page.flashes).to have_flash(:error, 'must be greater than 0')
       end
     end
 
@@ -190,7 +191,7 @@ RSpec.describe BatchUpdateForm::Gateway, :js do
       it 'should pass validations' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Gateway', be_present, assign_params, be_present
       end
     end

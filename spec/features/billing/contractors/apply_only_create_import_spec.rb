@@ -2,11 +2,12 @@
 
 RSpec.describe 'Apply Create new ones Import Contractor', type: :feature, js: true do
   subject do
-    within('#titlebar_right') { click_link 'Create new ones' }
+    index_page.action_items.click('Create new ones')
     expect(page).to have_current_path(importing_contractors_path)
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::ContractorImportsIndexPage.new }
   before { create_list(:vendor, 2) }
   let!(:smtp_connection) { create(:smtp_connection, name: 'test_smtp_conn') }
   let!(:contractor_1) do
@@ -43,9 +44,9 @@ RSpec.describe 'Apply Create new ones Import Contractor', type: :feature, js: tr
 
   it 'applies import' do
     subject
-    expect(page).to have_selector(
-      '.flashes .flash.flash_notice',
-      text: 'You have just run importing "Create new ones" in the background process, wait until it finishes'
+    expect(index_page.flashes).to have_flash(
+      :notice,
+      'You have just run importing "Create new ones" in the background process, wait until it finishes'
     )
   end
 
@@ -65,9 +66,9 @@ RSpec.describe 'Apply Create new ones Import Contractor', type: :feature, js: tr
     it 'shows error' do
       subject
 
-      expect(page).to have_selector(
-        '.flashes .flash.flash_error',
-        text: 'Apply Unique Columns must be executed before this action'
+      expect(index_page.flashes).to have_flash(
+        :error,
+        'Apply Unique Columns must be executed before this action'
       )
     end
   end

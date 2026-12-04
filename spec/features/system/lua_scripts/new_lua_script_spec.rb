@@ -2,17 +2,17 @@
 
 RSpec.describe 'Create new Lua Script', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for System::LuaScript, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::LuaScriptsFormPage.new }
 
   before do
     visit new_system_lua_script_path
 
-    aa_form.set_text 'Name', 'test'
-    aa_form.set_text 'Source', 'print("rspec")'
+    form_page.form.field(:name).fill('test')
+    form_page.form.field(:source).fill('print("rspec")')
   end
 
   it 'creates record' do

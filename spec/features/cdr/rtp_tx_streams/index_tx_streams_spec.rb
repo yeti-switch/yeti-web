@@ -3,13 +3,14 @@
 RSpec.describe 'TX stream index', type: :feature do
   include_context :login_as_admin
   let(:index_path) { rtp_tx_streams_path }
+  let(:index_page) { ActiveAdminPages::RtpTxStreamsIndexPage.new }
 
   describe 'index' do
     it 'n+1 checks' do
       st = create_list(:tx_stream, 2)
       visit rtp_tx_streams_path
       st.each do |s|
-        expect(page).to have_css('.resource_id_link', text: s.id)
+        expect(index_page.table.row(s.id)).to have_cell(:id, exact_text: s.id.to_s)
       end
     end
   end
@@ -32,10 +33,10 @@ RSpec.describe 'TX stream index', type: :feature do
           subject
 
           expect(page).to have_http_status :ok
-          expect(find('option[value="tx_ssrc_equals"]')).to be_selected
-          expect(find('option[value="tx_ssrc_hex"]')).not_to be_selected
-          expect(page).to have_table_row count: 1
-          expect(page).to have_table_cell column: 'Id', text: record.id
+          expect(index_page.filters.filter(:tx_ssrc)).to have_value(filter_value.to_s, predicate: :equals)
+          expect(index_page.filters.filter(:tx_ssrc)).to have_no_value(filter_value.to_s, predicate: :hex)
+          expect(index_page.table).to have_rows count: 1
+          expect(index_page.table.row(record.id)).to have_cell(:id, exact_text: record.id.to_s)
           expect(page).to have_field 'Tx ssrc', with: filter_value.to_s
           expect(record).to have_attributes tx_ssrc: filter_value
           expect(second_record).not_to have_attributes tx_ssrc: filter_value
@@ -53,10 +54,10 @@ RSpec.describe 'TX stream index', type: :feature do
           subject
 
           expect(page).to have_http_status :ok
-          expect(find('option[value="tx_ssrc_equals"]')).not_to be_selected
-          expect(find('option[value="tx_ssrc_hex"]')).to be_selected
-          expect(page).to have_table_row count: 1
-          expect(page).to have_table_cell column: 'Id', text: record.id
+          expect(index_page.filters.filter(:tx_ssrc)).to have_no_value(hex_filter_value, predicate: :equals)
+          expect(index_page.filters.filter(:tx_ssrc)).to have_value(hex_filter_value, predicate: :hex)
+          expect(index_page.table).to have_rows count: 1
+          expect(index_page.table.row(record.id)).to have_cell(:id, exact_text: record.id.to_s)
           expect(page).to have_field 'Tx ssrc', with: hex_filter_value
           expect(hex_filter_value.hex).to eq filter_value
           expect(record).to have_attributes tx_ssrc: filter_value

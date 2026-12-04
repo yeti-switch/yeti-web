@@ -8,6 +8,7 @@ RSpec.describe 'Index Customer Auths', type: :feature do
 
   include_context :login_as_admin
 
+  let(:index_page) { ActiveAdminPages::CustomersAuthsIndexPage.new }
   let(:index_params) { {} }
   let(:apply_filters!) { nil }
 
@@ -18,27 +19,25 @@ RSpec.describe 'Index Customer Auths', type: :feature do
   it 'shows correct table' do
     subject
 
-    expect(page).to have_table_row count: customer_auths.size
+    expect(index_page.table).to have_rows(count: customer_auths.size)
 
     customer_auths.each do |customer_auth|
-      within_table_row(id: customer_auth.id) do
-        within_table_cell('ID') do
-          expect(page).to have_link(
-                            customer_auth.id.to_s,
-                            exact: true,
-                            href: customers_auth_path(customer_auth.id)
-                          )
-        end
+      within(index_page.table.row(customer_auth.id).cell(:id)) do
+        expect(page).to have_link(
+                          customer_auth.id.to_s,
+                          exact: true,
+                          href: customers_auth_path(customer_auth.id)
+                        )
       end
     end
   end
 
   context 'with filter by customer only', js: true do
     let(:apply_filters!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'CUSTOMER', with: customer.name, exact_label: true, search: true
       end
-      click_submit('Filter')
+      index_page.filters.submit
     end
 
     let!(:customer) { create(:customer) }
@@ -49,20 +48,20 @@ RSpec.describe 'Index Customer Auths', type: :feature do
     it 'shows only filtered rows' do
       subject
 
-      expect(page).to have_table_row count: filtered_customer_auths.size
+      expect(index_page.table).to have_rows(count: filtered_customer_auths.size)
       filtered_customer_auths.each do |customer_auth|
-        expect(page).to have_table_cell(column: 'ID', exact_text: customer_auth.id.to_s)
+        expect(index_page.table).to have_row_with(:id, customer_auth.id.to_s)
       end
     end
   end
 
   context 'with filter by customer and account', js: true do
     let(:apply_filters!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'CUSTOMER', with: customer.name, exact_label: true, search: true
         fill_in_tom_select 'ACCOUNT', with: account.name, exact_label: true, search: true
       end
-      click_submit('Filter')
+      index_page.filters.submit
     end
 
     let!(:customer) { create(:customer) }
@@ -79,19 +78,19 @@ RSpec.describe 'Index Customer Auths', type: :feature do
     it 'shows only filtered rows' do
       subject
 
-      expect(page).to have_table_row count: filtered_customer_auths.size
+      expect(index_page.table).to have_rows(count: filtered_customer_auths.size)
       filtered_customer_auths.each do |customer_auth|
-        expect(page).to have_table_cell(column: 'ID', exact_text: customer_auth.id.to_s)
+        expect(index_page.table).to have_row_with(:id, customer_auth.id.to_s)
       end
     end
   end
 
   context 'with filter by account only', js: true do
     let(:apply_filters!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'ACCOUNT', with: account.name, exact_label: true, search: true
       end
-      click_submit('Filter')
+      index_page.filters.submit
     end
 
     let!(:customer) { create(:customer) }
@@ -108,20 +107,20 @@ RSpec.describe 'Index Customer Auths', type: :feature do
     it 'shows only filtered rows' do
       subject
 
-      expect(page).to have_table_row count: filtered_customer_auths.size
+      expect(index_page.table).to have_rows(count: filtered_customer_auths.size)
       filtered_customer_auths.each do |customer_auth|
-        expect(page).to have_table_cell(column: 'ID', exact_text: customer_auth.id.to_s)
+        expect(index_page.table).to have_row_with(:id, customer_auth.id.to_s)
       end
     end
   end
 
   context 'with filter by customer and gateway', js: true do
     let(:apply_filters!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'CUSTOMER', with: customer.name, exact_label: true, search: true
         fill_in_tom_select 'GATEWAY', with: gateway.name, exact_label: true, search: true
       end
-      click_submit('Filter')
+      index_page.filters.submit
     end
 
     let!(:customer) { create(:customer) }
@@ -138,19 +137,19 @@ RSpec.describe 'Index Customer Auths', type: :feature do
     it 'shows only filtered rows' do
       subject
 
-      expect(page).to have_table_row count: filtered_customer_auths.size
+      expect(index_page.table).to have_rows(count: filtered_customer_auths.size)
       filtered_customer_auths.each do |customer_auth|
-        expect(page).to have_table_cell(column: 'ID', exact_text: customer_auth.id.to_s)
+        expect(index_page.table).to have_row_with(:id, customer_auth.id.to_s)
       end
     end
   end
 
   context 'with filter by contractors gateway', js: true do
     let(:apply_filters!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'GATEWAY', with: gateway.name, exact_label: true, search: true
       end
-      click_submit('Filter')
+      index_page.filters.submit
     end
 
     let!(:customer) { create(:customer) }
@@ -167,19 +166,19 @@ RSpec.describe 'Index Customer Auths', type: :feature do
     it 'shows only filtered rows' do
       subject
 
-      expect(page).to have_table_row count: filtered_customer_auths.size
+      expect(index_page.table).to have_rows(count: filtered_customer_auths.size)
       filtered_customer_auths.each do |customer_auth|
-        expect(page).to have_table_cell(column: 'ID', exact_text: customer_auth.id.to_s)
+        expect(index_page.table).to have_row_with(:id, customer_auth.id.to_s)
       end
     end
   end
 
   context 'with filter by shared gateway', js: true do
     let(:apply_filters!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'GATEWAY', with: gateway.name, exact_label: true, search: true
       end
-      click_submit('Filter')
+      index_page.filters.submit
     end
 
     let!(:customer) { create(:customer) }
@@ -200,9 +199,9 @@ RSpec.describe 'Index Customer Auths', type: :feature do
     it 'shows only filtered rows' do
       subject
 
-      expect(page).to have_table_row count: filtered_customer_auths.size
+      expect(index_page.table).to have_rows(count: filtered_customer_auths.size)
       filtered_customer_auths.each do |customer_auth|
-        expect(page).to have_table_cell(column: 'ID', exact_text: customer_auth.id.to_s)
+        expect(index_page.table).to have_row_with(:id, customer_auth.id.to_s)
       end
     end
   end

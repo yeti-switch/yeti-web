@@ -2,10 +2,11 @@
 
 RSpec.describe 'Create new Routing Plan Static Route Batch Creator', type: :feature, js: true do
   subject do
-    click_submit('Create Routing plan static route batch creator')
+    form_page.form.submit
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingPlanStaticRouteBatchCreatorsFormPage.new }
 
   let!(:vendor_1) { FactoryBot.create(:vendor, name: 'Vendor 1') }
   let!(:vendor_2) { FactoryBot.create(:vendor, name: 'Vendor 2') }
@@ -31,7 +32,7 @@ RSpec.describe 'Create new Routing Plan Static Route Batch Creator', type: :feat
   it 'creates record' do
     expect {
       subject
-      expect(page).to have_flash_message('Routing plan static route batch creator was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Routing plan static route batch creator was successfully created.')
     }.to change { Routing::RoutingPlanStaticRoute.count }.by(4)
 
     records = Routing::RoutingPlanStaticRoute.last(4)

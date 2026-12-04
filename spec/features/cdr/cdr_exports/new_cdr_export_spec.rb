@@ -4,11 +4,12 @@ RSpec.describe 'Create new CDR export', js: true do
   subject do
     visit new_cdr_export_path
     fill_form!
-    click_submit 'Create Cdr export'
+    form_page.form.submit
   end
 
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::CdrExportsFormPage.new }
   let!(:customer) { create(:customer) }
   let!(:account) do
     create(:account, name: 'rspec', contractor: customer)
@@ -41,7 +42,7 @@ RSpec.describe 'Create new CDR export', js: true do
 
     it 'cdr export should be created' do
       subject
-      expect(page).to have_flash_message('Cdr export was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Cdr export was successfully created.')
 
       cdr_export = CdrExport.last!
       expect(page).to have_current_path cdr_export_path(cdr_export)
@@ -115,7 +116,7 @@ RSpec.describe 'Create new CDR export', js: true do
     let!(:gateway2) { create(:gateway) }
 
     let(:fill_form!) do
-      within_form_for do
+      within(form_page.form.root_element) do
         fill_in_tom_select 'Fields', with: 'success', multiple: true
         fill_in_tom_select 'Fields', with: 'id', multiple: true, exact: true
 
@@ -173,11 +174,11 @@ RSpec.describe 'Create new CDR export', js: true do
           dst_prefix_in_eq dst_prefix_routing_eq dst_prefix_out_eq
         ]
         (CdrExport::FiltersModel.attribute_types.keys - filters_without_form_input).each do |filter_key|
-          selector = "#cdr_export_filters_#{filter_key}"
-          field_node = page.find("input#{selector}, select#{selector}, textarea#{selector}", visible: :all)
+          field_id = "cdr_export_filters_#{filter_key}"
+          field_node = page.find_field(field_id, visible: :all, disabled: :all)
           expect(field_node.value).to(
             be_present,
-            -> { "expect #{field_node.tag_name}#{selector} to be present, but got #{field_node.value.inspect}" }
+            -> { "expect #{field_node.tag_name}##{field_id} to be present, but got #{field_node.value.inspect}" }
           )
         end
       end
@@ -248,7 +249,7 @@ RSpec.describe 'Create new CDR export', js: true do
 
   context 'with only required filters' do
     let(:fill_form!) do
-      within_form_for do
+      within(form_page.form.root_element) do
         fill_in_tom_select 'Fields', with: 'id', multiple: true, exact: true
         fill_in 'Time start gteq', with: '2018-01-01'
         fill_in 'Time start lteq', with: '2018-03-01'
@@ -311,8 +312,8 @@ RSpec.describe 'Create new CDR export', js: true do
 
     it 'should rise semantic error' do
       subject
-      expect(page).to have_semantic_errors(count: 1)
-      expect(page).to have_semantic_error "Filters can't be blank"
+      expect(form_page.form).to have_semantic_errors("Filters can't be blank")
+      expect(form_page.form.semantic_errors.size).to eq(1)
     end
   end
 
@@ -323,7 +324,8 @@ RSpec.describe 'Create new CDR export', js: true do
     it 'should render form with previously selected Customer Auth' do
       subject
 
-      expect(page).to have_semantic_errors count: 2
+      expect(form_page.form).to have_semantic_errors
+      expect(form_page.form.semantic_errors.size).to eq(2)
       expect(page).to have_field_tom_select 'Customer auth external id in', with: customer_auth.display_name
     end
   end
@@ -336,10 +338,8 @@ RSpec.describe 'Create new CDR export', js: true do
 
     it 'should rise semantic error' do
       subject
-      expect(page).to have_semantic_errors(count: 1)
-      expect(page).to have_semantic_error(
-                        'Fields can\'t be blank'
-                      )
+      expect(form_page.form).to have_semantic_errors("Fields can't be blank")
+      expect(form_page.form.semantic_errors.size).to eq(1)
     end
   end
 end

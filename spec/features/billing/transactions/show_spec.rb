@@ -7,6 +7,7 @@ RSpec.describe 'Billing Transactions Show', js: true, bullet: [:n] do
 
   include_context :login_as_admin
 
+  let(:show_page) { ActiveAdminPages::TransactionsShowPage.new }
   let!(:account) { create(:account) }
   let!(:service) { create(:service, account:) }
   let!(:record) { create(:billing_transaction, record_attrs) }
@@ -14,9 +15,9 @@ RSpec.describe 'Billing Transactions Show', js: true, bullet: [:n] do
 
   it 'displays correct attributes' do
     subject
-    expect(page).to have_attribute_row('ID', exact_text: record.id.to_s)
-    expect(page).to have_attribute_row('Account', exact_text: record.account.display_name)
-    expect(page).to have_attribute_row('Service', exact_text: record.service.display_name)
-    expect(page).to have_attribute_row('Amount', exact_text: record.amount.to_s)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: record.id.to_s)
+    expect(show_page.attributes_table).to have_row(:account, exact_text: record.account.display_name)
+    expect(show_page.attributes_table).to have_row(:service, exact_text: record.service.display_name)
+    expect(show_page.attributes_table).to have_row(:amount, exact_text: record.amount.to_s)
   end
 end

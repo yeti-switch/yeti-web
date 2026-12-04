@@ -11,6 +11,7 @@ RSpec.describe 'Copy Customers Auth', type: :feature do
   include_context :login_as_admin
   include_context :init_routing_tag_collection
 
+  let(:form_page) { ActiveAdminPages::CustomersAuthsFormPage.new }
   let(:record) { create(:customers_auth, attrs) }
 
   let(:attrs) do
@@ -30,12 +31,12 @@ RSpec.describe 'Copy Customers Auth', type: :feature do
   subject do
     visit customers_auth_path(record.id)
     click_link 'Copy'
-    find('#page_title', text: 'New Customers Auth') # wait page load
+    expect(form_page).to have_page_title(text: 'New Customers Auth') # wait page load
   end
 
   it 'check if every type of attribute cloned as expected' do
     subject
-    within 'form#new_customers_auth' do
+    within(form_page.form.root_element) do
       # String
       expect(page).to have_field('Name', with: attrs[:name])
       # Number

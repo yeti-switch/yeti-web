@@ -4,11 +4,13 @@ RSpec.describe 'Billing Service Types New', js: true, bullet: [:n] do
   subject do
     visit new_service_type_path
     fill_form!
-    click_submit('Create Service type')
+    form_page.form.submit
   end
 
   include_context :login_as_admin
 
+  let(:form_page) { ActiveAdminPages::ServiceTypesFormPage.new }
+  let(:show_page) { ActiveAdminPages::ServiceTypesShowPage.new }
   let(:fill_form!) do
     fill_in 'Name', with: attributes[:name]
     fill_in_tom_select 'Provisioning class', with: attributes[:provisioning_class]
@@ -29,7 +31,7 @@ RSpec.describe 'Billing Service Types New', js: true, bullet: [:n] do
   it 'creates service type' do
     expect {
       subject
-      expect(page).to have_flash_message('Service type was successfully created.', type: :notice, exact: true)
+      expect(form_page.flashes).to have_flash(:notice, exact_text: 'Service type was successfully created.')
     }.to change { Billing::ServiceType.count }.by(1)
     service_type = Billing::ServiceType.last
     expect(service_type).to have_attributes(
@@ -40,7 +42,7 @@ RSpec.describe 'Billing Service Types New', js: true, bullet: [:n] do
                               ui_type: attributes[:ui_type]
                             )
     expect(page).to have_current_path service_type_path(service_type)
-    expect(page).to have_attribute_row('ID', exact_text: service_type.id.to_s)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: service_type.id.to_s)
   end
 
   context 'without variables' do
@@ -51,7 +53,7 @@ RSpec.describe 'Billing Service Types New', js: true, bullet: [:n] do
     it 'creates service type' do
       expect {
         subject
-        expect(page).to have_flash_message('Service type was successfully created.', type: :notice, exact: true)
+        expect(form_page.flashes).to have_flash(:notice, exact_text: 'Service type was successfully created.')
       }.to change { Billing::ServiceType.count }.by(1)
       service_type = Billing::ServiceType.last
       expect(service_type).to have_attributes(
@@ -61,7 +63,7 @@ RSpec.describe 'Billing Service Types New', js: true, bullet: [:n] do
                                 variables: nil
                               )
       expect(page).to have_current_path service_type_path(service_type)
-      expect(page).to have_attribute_row('ID', exact_text: service_type.id.to_s)
+      expect(show_page.attributes_table).to have_row(:id, exact_text: service_type.id.to_s)
     end
   end
 
@@ -73,9 +75,7 @@ RSpec.describe 'Billing Service Types New', js: true, bullet: [:n] do
     it 'does not create service type' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                        'Variables must be a JSON object or empty'
-                      )
+        expect(form_page.form).to have_exact_semantic_errors('Variables must be a JSON object or empty')
       }.not_to change { Billing::ServiceType.count }
       expect(page).to have_current_path service_types_path
       expect(page).to have_field 'Name', with: attributes[:name]
@@ -88,10 +88,10 @@ RSpec.describe 'Billing Service Types New', js: true, bullet: [:n] do
     it 'does not create service type' do
       expect {
         subject
-        expect(page).to have_semantic_error_texts(
-                          "Name can't be blank",
-                          "Provisioning class can't be blank"
-                        )
+        expect(form_page.form).to have_exact_semantic_errors(
+                                    "Name can't be blank",
+                                    "Provisioning class can't be blank"
+                                  )
       }.not_to change { Billing::ServiceType.count }
       expect(page).to have_current_path service_types_path
       expect(page).to have_field 'Name', with: ''

@@ -2,17 +2,17 @@
 
 RSpec.describe 'Create new Network Prefix', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for System::NetworkPrefix, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::NetworkPrefixesFormPage.new }
 
   let!(:network) { System::Network.take! }
   before do
     visit new_system_network_prefix_path
 
-    aa_form.set_text 'Prefix', '123'
+    form_page.form.field(:prefix).fill('123')
     fill_in_tom_select 'Network', with: network.name, search: true
   end
 
@@ -33,8 +33,8 @@ RSpec.describe 'Create new Network Prefix', type: :feature, js: true do
 
   context 'with changed number_min_length and number_max_length' do
     before do
-      aa_form.set_text 'Number min length', '5'
-      aa_form.set_text 'Number max length', '49'
+      form_page.form.field(:number_min_length).fill('5')
+      form_page.form.field(:number_max_length).fill('49')
     end
 
     it 'creates record' do

@@ -6,8 +6,9 @@ RSpec.describe 'Index Routing Routing Tag', type: :feature do
   it 'n+1 checks' do
     routing_routing_tags = create_list(:routing_tag, 2)
     visit routing_routing_tags_path
+    index_page = ActiveAdminPages::RoutingTagsIndexPage.new
     routing_routing_tags.each do |routing_routing_tag|
-      expect(page).to have_css('.resource_id_link', text: routing_routing_tag.id)
+      expect(index_page.table.row(routing_routing_tag.id)).to have_cell(:id, exact_text: routing_routing_tag.id.to_s)
     end
   end
 end

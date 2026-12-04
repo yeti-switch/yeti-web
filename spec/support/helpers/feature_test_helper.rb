@@ -15,13 +15,6 @@ module FeatureTestHelper
     page.find(:xpath, "//*[text()='#{text}']").click
   end
 
-  # override Capybara::ActiveAdmin::Selectors::Form#has_many_fields_selector
-  # @param association_name [String]
-  # @return [String] selector.
-  def has_many_fields_selector(association_name)
-    ".has_many_container.#{association_name} > fieldset.inputs.has_many_fields"
-  end
-
   def response_csv
     CSV.parse(page.body)
   end
@@ -47,35 +40,5 @@ module FeatureTestHelper
     input = find_field(input_id)
     input.set(with)
     input.send_keys(:enter)
-  end
-
-  def have_semantic_error_texts(*texts)
-    satisfy do |actual|
-      expect(actual).to have_semantic_errors(count: texts.size)
-      texts.each do |text|
-        expect(actual).to have_semantic_error(text)
-      end
-    end
-  end
-
-  def table_select_all
-    page.find('.resource_selection_toggle_cell label').click
-  end
-
-  def table_select_row(id)
-    within_table_row(id:) do
-      find('.resource_selection_cell .collection_selection').set(true)
-    end
-  end
-
-  def within_main_content(&block)
-    within('#main_content_wrapper', &block)
-  end
-
-  # confirms "Update batch" dialog after it was submitted
-  def confirm_batch_update
-    within('.active_admin_dialog_confirm_submit') do
-      click_button 'OK'
-    end
   end
 end

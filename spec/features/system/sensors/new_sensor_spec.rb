@@ -2,21 +2,20 @@
 
 RSpec.describe 'Create new Sensor', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for System::Sensor, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::SensorsFormPage.new }
 
   let(:sensor_mode) { System::SensorMode.find(System::SensorMode::IP_IP) }
   before do
     visit new_system_sensor_path
 
-    aa_form.set_text 'Name', 'test'
-    aa_form.select_value 'Mode', sensor_mode.name
-    # expect(aa_form.form_node).to have_selector('label', text: 'Source ip', visible: true)
-    aa_form.set_text 'Target ip', '192.18.100.7', exact_field: true
-    aa_form.set_text 'Source ip', '192.18.100.6'
+    form_page.form.field(:name).fill('test')
+    form_page.form.field(:mode).fill(sensor_mode.name)
+    form_page.form.field(:target_ip).fill('192.18.100.7')
+    form_page.form.field(:source_ip).fill('192.18.100.6')
   end
 
   it 'creates record' do

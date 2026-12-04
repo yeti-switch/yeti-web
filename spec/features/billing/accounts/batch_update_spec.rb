@@ -2,6 +2,7 @@
 
 RSpec.describe BatchUpdateForm::Account, :js do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::AccountsIndexPage.new }
   let!(:_accounts) { FactoryBot.create_list :account, 3 }
   let!(:contractor) { FactoryBot.create :contractor, vendor: true }
   let!(:invoice_template) { FactoryBot.create :invoice_template }
@@ -11,7 +12,7 @@ RSpec.describe BatchUpdateForm::Account, :js do
   before do
     visit accounts_path
     click_button 'Update batch'
-    expect(page).to have_selector('.ui-dialog')
+    expect(index_page).to have_modal_dialog
   end
 
   let(:assign_params) do
@@ -96,7 +97,7 @@ RSpec.describe BatchUpdateForm::Account, :js do
   subject do
     fill_batch_form
     click_button 'OK'
-    confirm_batch_update
+    index_page.modal_dialog.confirm
   end
 
   context 'should check validates' do
@@ -105,7 +106,7 @@ RSpec.describe BatchUpdateForm::Account, :js do
 
       it 'should have error: must be an integer' do
         subject
-        expect(page).to have_selector '.flash', text: 'must be an integer'
+        expect(index_page.flashes).to have_flash(:error, 'must be an integer')
       end
     end
 
@@ -113,7 +114,7 @@ RSpec.describe BatchUpdateForm::Account, :js do
       it 'should have success message' do
         expect do
           subject
-          expect(page).to have_selector '.flash', text: success_message
+          expect(index_page.flashes).to have_flash(:notice, success_message)
         end.to have_enqueued_job(AsyncBatchUpdateJob).on_queue('batch_actions').with 'Account', be_present, assign_params, be_present
       end
     end

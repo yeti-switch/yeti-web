@@ -2,18 +2,18 @@
 
 RSpec.describe 'Create new Smtp Connection', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for System::SmtpConnection, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::SmtpConnectionsFormPage.new }
 
   before do
     visit new_system_smtp_connection_path
 
-    aa_form.set_text 'Name', 'test'
-    aa_form.set_text 'Host', 'test.example.com'
-    aa_form.set_text 'From address', 'rspec@example.com'
+    form_page.form.field(:name).fill('test')
+    form_page.form.field(:host).fill('test.example.com')
+    form_page.form.field(:from_address).fill('rspec@example.com')
   end
 
   it 'creates record' do
@@ -36,9 +36,9 @@ RSpec.describe 'Create new Smtp Connection', type: :feature, js: true do
 
   context 'with username, password and auth_type cram_md5' do
     before do
-      aa_form.set_text 'Auth user', 'qwe'
-      aa_form.set_text 'Auth password', 'asd'
-      aa_form.fill_in_tom_select 'Auth type', with: 'cram_md5'
+      form_page.form.field(:auth_user).fill('qwe')
+      form_page.form.field(:auth_password).fill('asd')
+      form_page.form.field(:auth_type).fill('cram_md5')
     end
 
     it 'creates record' do

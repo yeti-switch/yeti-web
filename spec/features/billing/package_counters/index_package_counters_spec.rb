@@ -7,6 +7,7 @@ RSpec.describe 'Index package counters', type: :feature, js: true do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::PackageCountersIndexPage.new }
   let(:filter_records!) { nil }
   let!(:counters) do
     [
@@ -18,15 +19,14 @@ RSpec.describe 'Index package counters', type: :feature, js: true do
 
   it 'displays correct table' do
     subject
-    expect(page).to have_table_row(count: counters.count)
+    expect(index_page.table).to have_rows(count: counters.count)
     counters.each do |c|
-      within_table_row(id: c.id) do
-        expect(page).to have_table_cell(column: 'ID', exact_text: c.id.to_s)
-        expect(page).to have_table_cell(column: 'Account', exact_text: c.account.display_name)
-        expect(page).to have_table_cell(column: 'Service', exact_text: c.service.display_name)
-        expect(page).to have_table_cell(column: 'Prefix', exact_text: c.prefix)
-        expect(page).to have_table_cell(column: 'Duration', exact_text: c.duration.to_s)
-      end
+      row = index_page.table.row(c.id)
+      expect(row).to have_cell(:id, exact_text: c.id.to_s)
+      expect(row).to have_cell(:account, exact_text: c.account.display_name)
+      expect(row).to have_cell(:service, exact_text: c.service.display_name)
+      expect(row).to have_cell(:prefix, exact_text: c.prefix.to_s)
+      expect(row).to have_cell(:duration, exact_text: c.duration.to_s)
     end
   end
 
@@ -34,10 +34,8 @@ RSpec.describe 'Index package counters', type: :feature, js: true do
     let!(:account) { FactoryBot.create(:account) }
     let!(:filtered_counters) { create_list(:billing_package_counter, 2, account:) }
     let(:filter_records!) do
-      within_filters do
-        fill_in_tom_select 'ACCOUNT', with: account.display_name, search: account.name
-      end
-      click_on 'Filter'
+      index_page.filters.filter(:account_id_eq).select_option(account.display_name, search: account.name)
+      index_page.filters.submit
     end
 
     before do
@@ -48,15 +46,14 @@ RSpec.describe 'Index package counters', type: :feature, js: true do
     it 'displays filtered records' do
       subject
 
-      expect(page).to have_table_row(count: filtered_counters.size)
+      expect(index_page.table).to have_rows(count: filtered_counters.size)
       filtered_counters.each do |c|
-        within_table_row(id: c.id) do
-          expect(page).to have_table_cell(column: 'ID', exact_text: c.id.to_s)
-          expect(page).to have_table_cell(column: 'Account', exact_text: account.display_name)
-        end
+        row = index_page.table.row(c.id)
+        expect(row).to have_cell(:id, exact_text: c.id.to_s)
+        expect(row).to have_cell(:account, exact_text: account.display_name)
       end
 
-      within_filters do
+      within(index_page.filters.root_element) do
         expect(page).to have_field_tom_select('ACCOUNT', with: account.display_name)
       end
     end

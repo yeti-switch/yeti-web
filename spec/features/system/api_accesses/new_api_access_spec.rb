@@ -2,6 +2,7 @@
 
 RSpec.describe 'Create new Api Access', type: :feature, js: true do
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::ApiAccessesFormPage.new }
 
   before do
     @customer = create(:customer)
@@ -11,25 +12,28 @@ RSpec.describe 'Create new Api Access', type: :feature, js: true do
   end
 
   context 'with pre-filled form' do
-    include_context :fill_form, 'new_system_api_access'
     let(:attributes) do
       {
         login: 'Account',
         password: 'Pass',
-        customer_id: lambda {
-          fill_in_tom_select('Customer*', with: @customer.display_name, search: true)
-        },
+        customer_id: @customer.display_name,
         formtastic_allowed_ips: '127.0.0.1,1.1.0.0/16',
-        customer_portal_access_profile_id: lambda {
-          fill_in_tom_select 'Customer portal access profile', with: 'Default | 1'
-        }
+        customer_portal_access_profile: 'Default | 1'
       }
     end
 
-    it 'creates new api access successfully' do
-      click_on_submit
+    before do
+      form_page.form.field(:login).fill(attributes[:login])
+      form_page.form.field(:password).fill(attributes[:password])
+      form_page.form.field(:customer_id).fill(attributes[:customer_id], search: attributes[:customer_id])
+      form_page.form.field(:formtastic_allowed_ips).fill(attributes[:formtastic_allowed_ips])
+      form_page.form.field(:customer_portal_access_profile).fill(attributes[:customer_portal_access_profile])
+    end
 
-      expect(page).to have_css('.flash_notice', text: 'Api access was successfully created.')
+    it 'creates new api access successfully' do
+      form_page.form.submit
+
+      expect(form_page.flashes).to have_flash(:notice, 'Api access was successfully created.')
 
       expect(System::ApiAccess.last).to have_attributes(
                                           login: attributes[:login],
@@ -40,8 +44,6 @@ RSpec.describe 'Create new Api Access', type: :feature, js: true do
   end
 
   context 'validate credentials generator' do
-    active_admin_form_for System::ApiAccess, 'new'
-
     context 'when credentials is empty' do
       it 'should generate new credential by click on the link in hint for :login with 20 chars' do
         click_link('Click to fill random login')
@@ -76,8 +78,8 @@ RSpec.describe 'Create new Api Access', type: :feature, js: true do
 
     context 'when credentials are present' do
       before do
-        aa_form.set_text 'system_api_access_login', 'TestCredential'
-        aa_form.set_text 'system_api_access_password', 'TestCredential'
+        form_page.form.field(:login).fill('TestCredential')
+        form_page.form.field(:password).fill('TestCredential')
       end
 
       it 'should generate new credential by click on the link in hint for :login with 20 chars' do

@@ -2,19 +2,20 @@
 
 RSpec.describe 'Create new Interval Cdr Scheduler', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Report::IntervalCdrScheduler, 'new'
   include_context :login_as_admin
+
+  let(:form_page) { ActiveAdminPages::IntervalCdrSchedulersFormPage.new }
 
   before do
     visit new_interval_cdr_scheduler_path
 
-    aa_form.fill_in_tom_select 'Period', with: 'Hourly'
-    aa_form.fill_in_tom_select 'Interval length', with: '10 Min'
-    aa_form.fill_in_tom_select 'Aggregation function', with: 'Count'
-    aa_form.fill_in_tom_select 'Aggregate by', with: 'destination_fee'
+    form_page.form.field(:period).fill('Hourly')
+    form_page.form.field(:interval_length).fill('10 Min')
+    form_page.form.field(:aggregation_function).fill('Count')
+    form_page.form.field(:aggregate_by).fill('destination_fee')
   end
 
   it 'creates record' do

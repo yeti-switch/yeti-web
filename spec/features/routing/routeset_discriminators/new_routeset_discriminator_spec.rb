@@ -2,25 +2,27 @@
 
 RSpec.describe 'Create new Routeset discriminators', type: :feature do
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutesetDiscriminatorsFormPage.new }
+
+  let(:attributes) do
+    {
+      name: 'test discriminator'
+    }
+  end
 
   before do
     visit new_routing_routeset_discriminator_path
+    attributes.each do |key, value|
+      form_page.form.field(key).fill(value)
+    end
   end
 
-  include_context :fill_form, 'new_routing_routeset_discriminator' do
-    let(:attributes) do
-      {
-        name: 'test discriminator'
-      }
-    end
+  it 'creates new discriminator succesfully' do
+    form_page.form.submit
+    expect(form_page.flashes).to have_flash(:notice, 'Routeset discriminator was successfully created.')
 
-    it 'creates new discriminator succesfully' do
-      click_on_submit
-      expect(page).to have_css('.flash_notice', text: 'Routeset discriminator was successfully created.')
-
-      expect(Routing::RoutesetDiscriminator.last).to have_attributes(
-        name: attributes[:name]
-      )
-    end
+    expect(Routing::RoutesetDiscriminator.last).to have_attributes(
+      name: attributes[:name]
+    )
   end
 end

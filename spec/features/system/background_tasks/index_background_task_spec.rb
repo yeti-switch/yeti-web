@@ -6,6 +6,7 @@ RSpec.describe 'Index System Background Tasks', type: :feature do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::BackgroundTasksIndexPage.new }
 
   let!(:importing_task) do
     allow(GuiConfig).to receive(:import_max_threads).and_return(1)
@@ -41,8 +42,8 @@ RSpec.describe 'Index System Background Tasks', type: :feature do
   it 'n+1 checks' do
     subject
     background_tasks.each do |background_task|
-      expect(page).to have_css('.resource_id_link', text: background_task.id)
+      expect(index_page.table.row(background_task.id)).to have_cell(:id, exact_text: background_task.id.to_s)
     end
-    expect(page).to have_css('.resource_id_link', text: importing_task.id)
+    expect(index_page.table.row(importing_task.id)).to have_cell(:id, exact_text: importing_task.id.to_s)
   end
 end

@@ -6,6 +6,7 @@ RSpec.describe 'Rateplan details' do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::RateplansShowPage.new }
 
   before do
     create :admin_user, username: 'test send_to_ids'
@@ -18,6 +19,6 @@ RSpec.describe 'Rateplan details' do
 
   it 'renders details page' do
     subject
-    expect(page).to have_attribute_row('ID', exact_text: rateplan.id.to_s)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: rateplan.id.to_s)
   end
 end

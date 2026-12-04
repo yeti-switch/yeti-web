@@ -4,6 +4,7 @@ RSpec.describe 'Index Outgoing Registrations', type: :feature do
   include_context :login_as_admin
   include_context :stub_parallel_map
 
+  let(:index_page) { ActiveAdminPages::OutgoingRegistrationsIndexPage.new }
   let!(:node) { FactoryBot.create(:node) }
   let!(:pop) { FactoryBot.create(:pop) }
   let(:record_attributes) do
@@ -16,26 +17,28 @@ RSpec.describe 'Index Outgoing Registrations', type: :feature do
   end
 
   it 'has record' do
-    expect(page).to have_css('.col-id', text: record_attributes[:id])
-    expect(page).to have_css('.col-pop a', text: pop.name)
-    expect(page).to have_css('.col-node a', text: node.name)
-    expect(page).to have_css('.col-last_reply_contacts', text: record_attributes[:last_reply_contacts])
-    expect(page).to have_css('.col-last_request_contact', text: record_attributes[:last_request_contact])
-    expect(page).to_not have_css('flash-warning')
-    expect(page).to_not have_css('flash-error')
+    expect(index_page.table).to have_row_with(:id, record_attributes[:id].to_s)
+    row = index_page.table.row_with(:id, record_attributes[:id].to_s)
+    expect(row.cell(:pop)).to have_link(pop.name)
+    expect(row.cell(:node)).to have_link(node.name)
+    expect(row).to have_cell(:last_reply_contacts, text: record_attributes[:last_reply_contacts])
+    expect(row).to have_cell(:last_request_contact, text: record_attributes[:last_request_contact])
+    expect(index_page.flashes).to have_no_flash(:warning)
+    expect(index_page.flashes).to have_no_flash(:error)
   end
 
   context 'when registration has no attributes' do
     let(:record_attributes) { { id: 123 } }
 
     it 'has record' do
-      expect(page).to have_css('.col-id', text: record_attributes[:id])
-      expect(page).to have_css('.col-pop', exact_text: '')
-      expect(page).to have_css('.col-node', exact_text: '')
-      expect(page).to have_css('.col-last_reply_contacts', exact_text: '')
-      expect(page).to have_css('.col-last_request_contact', exact_text: '')
-      expect(page).to_not have_css('flash-warning')
-      expect(page).to_not have_css('flash-error')
+      expect(index_page.table).to have_row_with(:id, record_attributes[:id].to_s)
+      row = index_page.table.row_with(:id, record_attributes[:id].to_s)
+      expect(row).to have_cell(:pop, exact_text: '')
+      expect(row).to have_cell(:node, exact_text: '')
+      expect(row).to have_cell(:last_reply_contacts, exact_text: '')
+      expect(row).to have_cell(:last_request_contact, exact_text: '')
+      expect(index_page.flashes).to have_no_flash(:warning)
+      expect(index_page.flashes).to have_no_flash(:error)
     end
   end
 end

@@ -4,6 +4,8 @@ RSpec.describe 'Report Realtime Termination Distribution', type: :feature do
   include_context :login_as_admin
   include_context :clean_cdr_db
 
+  let(:index_page) { ActiveAdminPages::RealtimeTerminationDistributionsIndexPage.new }
+
   describe 'index' do
     context 'when valid data' do
       let!(:vendor) { FactoryBot.create(:vendor) }
@@ -16,13 +18,13 @@ RSpec.describe 'Report Realtime Termination Distribution', type: :feature do
       end
 
       it 'should render index page properly' do
-        expect(page).to have_page_title 'Report Realtime Termination Distributions'
-        expect(page).to have_table_row count: 2
-        expect(page).to have_table_cell column: 'Vendor', exact_text: vendor.display_name
-        expect(page).to have_table_cell column: 'Vendor', exact_text: second_vendor.display_name
+        expect(index_page).to have_page_title(text: 'Report Realtime Termination Distributions')
+        expect(index_page.table).to have_rows(count: 2)
+        expect(index_page.table).to have_row_with(:vendor, vendor.display_name)
+        expect(index_page.table).to have_row_with(:vendor, second_vendor.display_name)
         expect(page).to have_select 'Time Interval', selected: '1 Day'
-        expect(page).to_not have_css('flash-warning')
-        expect(page).to_not have_css('flash-error')
+        expect(index_page.flashes).to have_no_flash(:warning)
+        expect(index_page.flashes).to have_no_flash(:error)
       end
     end
   end

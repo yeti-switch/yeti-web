@@ -2,6 +2,7 @@
 
 RSpec.describe 'Create new Routing Plan', type: :feature, js: true do
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingPlansFormPage.new }
 
   subject do
     visit new_routing_routing_plan_path
@@ -28,7 +29,7 @@ RSpec.describe 'Create new Routing Plan', type: :feature, js: true do
   it 'creates new routing plan succesfully' do
     subject
 
-    expect(page).to have_flash_message('Routing plan was successfully created.', type: :notice)
+    expect(form_page.flashes).to have_flash(:notice, 'Routing plan was successfully created.')
     expect(Routing::RoutingPlan.last).to have_attributes(
                                            name: 'test routing plan',
                                            use_lnp: true,

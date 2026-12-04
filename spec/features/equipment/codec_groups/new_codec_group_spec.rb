@@ -2,10 +2,11 @@
 
 RSpec.describe 'Create new Codec Group', type: :feature, js: true do
   subject do
-    click_submit 'Create Codec group'
+    form_page.form.submit
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::CodecGroupsFormPage.new }
   let(:codec) { Codec.find_by!(name: 'G723/8000') }
 
   before do
@@ -14,16 +15,13 @@ RSpec.describe 'Create new Codec Group', type: :feature, js: true do
     fill_in 'Name', with: 'test codec group'
     fill_in 'Ptime', with: '30'
 
-    click_link 'Add New Codec group codec'
-    within_form_has_many 'codec_group_codecs', index: 0 do
-      fill_in_tom_select 'Codec', with: codec.name
-    end
+    form_page.form.has_many(:codec_group_codecs).add.field(:codec_id).fill(codec.name)
   end
 
   it 'creates record' do
     expect {
       subject
-      expect(page).to have_flash_message('Codec group was successfully created.', type: :notice)
+      expect(form_page.flashes).to have_flash(:notice, 'Codec group was successfully created.')
     }.to change {
       CodecGroup.count
     }.by(1)
@@ -48,27 +46,23 @@ RSpec.describe 'Create new Codec Group', type: :feature, js: true do
     before do
       fill_in 'Name', with: 'c_group_with_two_codecs'
 
-      within_form_has_many 'codec_group_codecs', index: 0 do
-        fill_in 'Priority', with: '50'
-      end
+      form_page.form.has_many(:codec_group_codecs).fieldset(0).field(:priority).fill('50')
 
-      click_link 'Add New Codec group codec'
-      within_form_has_many 'codec_group_codecs', index: 1 do
-        fill_in_tom_select 'Codec', with: gsm_codec.name
-        fill_in 'Priority', with: '50'
-      end
+      second_codec = form_page.form.has_many(:codec_group_codecs).add
+      second_codec.field(:codec_id).fill(gsm_codec.name)
+      second_codec.field(:priority).fill('50')
     end
 
     it 'should have validations error and reload page' do
       expect {
         subject
-        expect(page).to have_semantic_error("Codec Group can't contain codecs with the same priority")
+        expect(form_page.form).to have_semantic_errors("Codec Group can't contain codecs with the same priority")
       }.to change {
         CodecGroup.count
       }.by(0)
         .and change { CodecGroupCodec.count }.by(0)
 
-      expect(page).to have_semantic_errors(count: 1)
+      expect(form_page.form.semantic_errors.size).to eq(1)
     end
   end
 end

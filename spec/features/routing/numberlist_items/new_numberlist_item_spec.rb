@@ -2,11 +2,11 @@
 
 RSpec.describe 'Create new Numberlist Item', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Routing::NumberlistItem, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::NumberlistItemsFormPage.new }
 
   let!(:numberlist) { FactoryBot.create(:numberlist) }
   before do

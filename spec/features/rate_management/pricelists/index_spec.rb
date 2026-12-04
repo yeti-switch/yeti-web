@@ -5,6 +5,8 @@ RSpec.describe 'Rate Management Pricelists', bullet: [:n], js: true do
 
   subject { visit rate_management_pricelists_path(scope: :all) }
 
+  let(:index_page) { ActiveAdminPages::PricelistsIndexPage.new }
+
   let!(:pricelists) do
     [
       FactoryBot.create(:rate_management_pricelist, :with_project, items_qty: 1, valid_from: 2.days.from_now),
@@ -17,24 +19,23 @@ RSpec.describe 'Rate Management Pricelists', bullet: [:n], js: true do
 
   it 'should render correct table' do
     subject
-    expect(page).to have_table_row(count: pricelists.size)
+    expect(index_page.table).to have_rows(count: pricelists.size)
     pricelists.each do |pricelist|
-      within_table_row(id: pricelist.id) do
-        expect(page).to have_table_cell(column: 'ID', exact_text: pricelist.id.to_s)
-        expect(page).to have_table_cell(column: 'Name', exact_text: pricelist.name)
-        expect(page).to have_table_cell(column: 'Project', exact_text: pricelist.project.display_name)
-        expect(page).to have_table_cell(column: 'State', exact_text: pricelist.state_name.upcase)
-        expect(page).to have_table_cell(column: 'Filename', exact_text: pricelist.filename)
-        expect(page).to have_table_cell(column: 'Retain Enabled', exact_text: pricelist.retain_enabled ? 'YES' : 'NO')
-        expect(page).to have_table_cell(column: 'Retain Priority', exact_text: pricelist.retain_priority ? 'YES' : 'NO')
-        expect(page).to have_table_cell(column: 'Filename', exact_text: pricelist.filename)
-        expect(page).to have_table_cell(column: 'Valid From', exact_text: pricelist.valid_from&.strftime('%F %T') || 'NOW')
-        expect(page).to have_table_cell(column: 'Valid Till', exact_text: pricelist.valid_till.strftime('%F %T'))
-        expect(page).to have_table_cell(column: 'Applied At', exact_text: pricelist.applied_at&.strftime('%F %T'))
-        expect(page).to have_link("items (#{pricelist.items.count})", href: rate_management_pricelist_pricelist_items_path(pricelist))
-      end
+      row = index_page.table.row(pricelist.id)
+      expect(row).to have_cell(:id, exact_text: pricelist.id.to_s)
+      expect(row).to have_cell(:name, exact_text: pricelist.name)
+      expect(row).to have_cell(:project, exact_text: pricelist.project.display_name)
+      expect(row).to have_cell(:state, exact_text: pricelist.state_name.upcase)
+      expect(row).to have_cell(:filename, exact_text: pricelist.filename)
+      expect(row).to have_cell(:retain_enabled, exact_text: pricelist.retain_enabled ? 'YES' : 'NO')
+      expect(row).to have_cell(:retain_priority, exact_text: pricelist.retain_priority ? 'YES' : 'NO')
+      expect(row).to have_cell(:filename, exact_text: pricelist.filename)
+      expect(row).to have_cell(:valid_from, exact_text: pricelist.valid_from&.strftime('%F %T') || 'NOW')
+      expect(row).to have_cell(:valid_till, exact_text: pricelist.valid_till.strftime('%F %T'))
+      expect(row).to have_cell(:applied_at, exact_text: pricelist.applied_at&.strftime('%F %T') || '')
+      expect(row).to have_link("items (#{pricelist.items.count})", href: rate_management_pricelist_pricelist_items_path(pricelist))
     end
 
-    expect(page).to have_selector('.batch_actions_selector')
+    expect(index_page.batch_actions).to have_action('Delete Selected')
   end
 end

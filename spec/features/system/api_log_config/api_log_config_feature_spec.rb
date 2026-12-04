@@ -2,6 +2,8 @@
 
 RSpec.describe 'Index System Api Log Configs' do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::ApiLogConfigsIndexPage.new }
+  let(:form_page) { ActiveAdminPages::ApiLogConfigsFormPage.new }
 
   let(:record_attrs) { {} }
   let!(:record) { FactoryBot.create(:api_log_config, record_attrs) }
@@ -14,9 +16,9 @@ RSpec.describe 'Index System Api Log Configs' do
       before { visit api_log_configs_path }
 
       it 'should render index page properly' do
-        expect(page).to have_table_row(count: 2)
-        expect(page).to have_table_cell(column: 'Controller', exact_text: 'API')
-        expect(page).to have_table_cell(column: 'Controller', exact_text: 'APIController')
+        expect(index_page.table).to have_rows(count: 2)
+        expect(index_page.table).to have_row_with(:controller, 'API')
+        expect(index_page.table).to have_row_with(:controller, 'APIController')
       end
     end
   end
@@ -34,21 +36,21 @@ RSpec.describe 'Index System Api Log Configs' do
       it 'should create record' do
         subject
 
-        expect(page).to have_flash_message 'Api log config was successfully created.'
+        expect(form_page.flashes).to have_flash(:notice, 'Api log config was successfully created.')
         expect(System::ApiLogConfig.last!).to have_attributes(controller: 'Api::Rest::Admin::AuthController')
       end
     end
   end
 
   describe 'destroy' do
-    subject { accept_confirm { within_table_row(id: record.id) { click_link 'Delete' } } }
+    subject { accept_confirm { within(index_page.table.row(record.id).root_element) { click_link 'Delete' } } }
 
     before { visit api_log_configs_path }
 
     it 'should destroy record', :js do
       subject
 
-      expect(page).to have_flash_message 'Api log config was successfully destroyed.'
+      expect(index_page.flashes).to have_flash(:notice, 'Api log config was successfully destroyed.')
       expect { record.reload }.to raise_error ActiveRecord::RecordNotFound
     end
   end

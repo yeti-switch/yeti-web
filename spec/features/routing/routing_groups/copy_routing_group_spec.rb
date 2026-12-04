@@ -2,6 +2,7 @@
 
 RSpec.describe 'Copy Routing group action', type: :feature do
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingGroupsFormPage.new }
 
   context 'success' do
     let!(:routing_group) do
@@ -14,14 +15,12 @@ RSpec.describe 'Copy Routing group action', type: :feature do
 
     before do
       click_link('Copy', exact_text: true)
-      within '#new_routing_routing_group' do
-        fill_in('routing_routing_group_name', with: new_name)
-      end
+      form_page.form.field(:name).fill(new_name)
     end
 
     subject do
-      find('input[type=submit]').click
-      find('h3', text: 'Routing Group Details') # wait page reload
+      form_page.form.submit
+      expect(page).to have_selector(:active_admin_panel, /Routing Group Details\z/) # wait page reload
     end
 
     it 'creates new Routing group with identical fields, except name' do

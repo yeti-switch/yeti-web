@@ -8,13 +8,15 @@ RSpec.describe 'Create new LNP Database', type: :feature, js: true do
   end
 
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::LnpDatabasesFormPage.new }
+  let(:index_page) { ActiveAdminPages::LnpDatabasesIndexPage.new }
 
   let(:index_params) do
     { lnp_database: { database_type: database_type } }
   end
   let(:fill_form!) { nil }
   let(:submit_form!) do
-    click_submit('Create Database')
+    form_page.form.submit
   end
 
   context 'with database type thinq' do
@@ -27,7 +29,7 @@ RSpec.describe 'Create new LNP Database', type: :feature, js: true do
     it 'creates record' do
       expect {
         subject
-        expect(page).to have_flash_message('Database was successfully created.', type: :notice, exact: true)
+        expect(form_page.flashes).to have_flash(:notice, exact_text: 'Database was successfully created.')
       }.to change { Lnp::Database.count }.by(1)
 
       record = Lnp::Database.last
@@ -53,7 +55,7 @@ RSpec.describe 'Create new LNP Database', type: :feature, js: true do
     it 'redirects to index with an error' do
       subject
       expect(page).to have_current_path lnp_databases_path
-      expect(page).to have_flash_message('invalid database type "foobar"', type: :error, exact: true)
+      expect(index_page.flashes).to have_flash(:error, exact_text: 'invalid database type "foobar"')
     end
   end
 
@@ -65,7 +67,7 @@ RSpec.describe 'Create new LNP Database', type: :feature, js: true do
     it 'redirects to index with an error' do
       subject
       expect(page).to have_current_path lnp_databases_path
-      expect(page).to have_flash_message('invalid database type nil', type: :error, exact: true)
+      expect(index_page.flashes).to have_flash(:error, exact_text: 'invalid database type nil')
     end
   end
 end

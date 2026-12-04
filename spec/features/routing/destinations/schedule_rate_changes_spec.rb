@@ -12,6 +12,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
 
   include_context :login_as_admin
 
+  let(:index_page) { ActiveAdminPages::DestinationsIndexPage.new }
   let!(:destinations) { FactoryBot.create_list(:destination, 5) }
   let(:affected_destinations) { destinations }
 
@@ -50,7 +51,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
     expect do
       subject
 
-      expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
     end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
       ids_sql,
       {
@@ -75,9 +76,8 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('At least one of the following fields must be filled: '\
-                                             'initial_interval, initial_rate, next_interval, next_rate, connect_fee',
-                                           type: :error)
+        expect(index_page.flashes).to have_flash(:error, 'At least one of the following fields must be filled: '\
+                                                         'initial_interval, initial_rate, next_interval, next_rate, connect_fee')
       end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
     end
   end
@@ -92,7 +92,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message("Apply time can't be blank", type: :error)
+        expect(index_page.flashes).to have_flash(:error, "Apply time can't be blank")
       end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
     end
   end
@@ -109,7 +109,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
       end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
         ids_sql,
         {
@@ -131,7 +131,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
         expect do
           subject
 
-          expect(page).to have_flash_message('Initial interval must be an integer', type: :error)
+          expect(index_page.flashes).to have_flash(:error, 'Initial interval must be an integer')
         end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
       end
     end
@@ -149,7 +149,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
       end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
         ids_sql,
         {
@@ -177,7 +177,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
       end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
         ids_sql,
         {
@@ -199,7 +199,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
         expect do
           subject
 
-          expect(page).to have_flash_message('Next interval must be an integer', type: :error)
+          expect(index_page.flashes).to have_flash(:error, 'Next interval must be an integer')
         end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
       end
     end
@@ -217,7 +217,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
       end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
         ids_sql,
         {
@@ -245,7 +245,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
       end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
         ids_sql,
         {
@@ -263,8 +263,8 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
 
   context 'when selected records' do
     let(:filter!) do
-      check "batch_action_item_#{destinations[0].id}"
-      check "batch_action_item_#{destinations[1].id}"
+      index_page.table.row(destinations[0].id).select
+      index_page.table.row(destinations[1].id).select
     end
 
     let(:affected_destinations) { [destinations[1], destinations[0]] }
@@ -278,7 +278,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
       end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
                 ids_sql,
                 {
@@ -296,10 +296,10 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
 
   context 'when filtered records' do
     let(:filter!) do
-      within_filters do
+      within(index_page.filters.root_element) do
         fill_in_tom_select 'RATE GROUP', with: rate_group.display_name
-        click_button :Filter
       end
+      index_page.filters.submit
     end
 
     let(:affected_destinations) { [destinations[0], destinations[1], destinations[2]] }
@@ -321,7 +321,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Rate changes are scheduled', type: :notice)
+        expect(index_page.flashes).to have_flash(:notice, 'Rate changes are scheduled')
       end.to have_enqueued_job(Worker::ScheduleRateChanges).on_queue('batch_actions').with(
                 ids_sql,
                 {
@@ -344,10 +344,9 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message("Validation Error: Apply time can't be blank and At least one of the "\
-                                             'following fields must be filled: initial_interval, initial_rate, '\
-                                             'next_interval, next_rate, connect_fee',
-                                           type: :error)
+        expect(index_page.flashes).to have_flash(:error, "Validation Error: Apply time can't be blank and At least one of the "\
+                                                         'following fields must be filled: initial_interval, initial_rate, '\
+                                                         'next_interval, next_rate, connect_fee')
       end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
     end
   end
@@ -364,11 +363,11 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message(
-                          'Validation Error: Initial rate is not a number, Next rate is not a number, Connect fee is not a number,'\
-                            " Initial interval is not a number, Next interval is not a number, and Apply time can't be blank",
-                          type: :error
-                        )
+        expect(index_page.flashes).to have_flash(
+                                        :error,
+                                        'Validation Error: Initial rate is not a number, Next rate is not a number, Connect fee is not a number,'\
+                                          " Initial interval is not a number, Next interval is not a number, and Apply time can't be blank"
+                                      )
       end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
     end
   end
@@ -385,11 +384,11 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message(
-                          'Validation Error: Initial rate is not a number, Next rate is not a number, Connect fee is not a number,'\
-                            " Initial interval is not a number, Next interval is not a number, and Apply time can't be blank",
-                          type: :error
-                        )
+        expect(index_page.flashes).to have_flash(
+                                        :error,
+                                        'Validation Error: Initial rate is not a number, Next rate is not a number, Connect fee is not a number,'\
+                                          " Initial interval is not a number, Next interval is not a number, and Apply time can't be blank"
+                                      )
       end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
     end
   end
@@ -402,11 +401,11 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
     it 'should show error message' do
       expect do
         subject
-        expect(page).to have_flash_message(
+        expect(index_page.flashes).to have_flash(
+          :error,
           'Validation Error: Initial rate must be greater than or equal to 0, '\
           'Next rate must be greater than or equal to 0, and '\
-          'Connect fee must be greater than or equal to 0',
-           type: :error
+          'Connect fee must be greater than or equal to 0'
         )
       end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
     end
@@ -419,7 +418,7 @@ RSpec.describe 'Routing Schedule Rate Changes', js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message('Validation Error: Apply time must be in the future', type: :error)
+        expect(index_page.flashes).to have_flash(:error, 'Validation Error: Apply time must be in the future')
       end.not_to have_enqueued_job(Worker::ScheduleRateChanges)
     end
   end

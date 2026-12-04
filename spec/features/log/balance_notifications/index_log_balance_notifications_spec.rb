@@ -7,6 +7,7 @@ RSpec.describe 'Index Log Balance Notifications' do
 
   include_context :login_as_admin
 
+  let(:index_page) { ActiveAdminPages::BalanceNotificationsIndexPage.new }
   let!(:balance_notifications) do
     create_list(:balance_notification, 5, :with_account)
   end
@@ -18,9 +19,9 @@ RSpec.describe 'Index Log Balance Notifications' do
 
   it 'shows correct rows' do
     subject
-    expect(page).to have_table_row(count: balance_notifications.size)
+    expect(index_page.table).to have_rows(count: balance_notifications.size)
     balance_notifications.each do |log_balance_notification|
-      expect(page).to have_table_cell(column: 'ID', exact_text: log_balance_notification.id.to_s)
+      expect(index_page.table.row(log_balance_notification.id)).to have_cell(:id, exact_text: log_balance_notification.id.to_s)
     end
   end
 end

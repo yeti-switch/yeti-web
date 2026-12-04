@@ -2,11 +2,11 @@
 
 RSpec.describe 'Create new Routing Plan Static Route', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Routing::RoutingPlanStaticRoute, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::RoutingPlanStaticRoutesFormPage.new }
 
   let!(:vendor) { FactoryBot.create(:vendor) }
   let!(:routing_plan) { FactoryBot.create(:routing_plan, :with_static_routes) }
@@ -17,8 +17,8 @@ RSpec.describe 'Create new Routing Plan Static Route', type: :feature, js: true 
 
     visit new_static_route_path
 
-    aa_form.fill_in_tom_select 'Vendor', with: vendor.name, search: true
-    aa_form.fill_in_tom_select 'Routing plan', with: routing_plan.display_name
+    form_page.form.field(:vendor_id).fill(vendor.display_name, search: vendor.name)
+    form_page.form.field(:routing_plan).fill(routing_plan.display_name)
   end
 
   it 'creates record' do

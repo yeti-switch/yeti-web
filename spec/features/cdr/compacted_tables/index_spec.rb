@@ -5,6 +5,8 @@ RSpec.describe 'Compacted Tables Index', :js do
 
   subject { visit compacted_tables_path }
 
+  let(:index_page) { ActiveAdminPages::CompactedTablesIndexPage.new }
+
   let!(:cdr_compacted_tables) do
     FactoryBot.create_list(:cdr_compacted_table, 3)
   end
@@ -13,8 +15,8 @@ RSpec.describe 'Compacted Tables Index', :js do
     subject
 
     cdr_compacted_tables.each do |table|
-      expect(page).to have_table_cell(column: 'Table Name', exact_text: table.table_name)
-      expect(page).to have_table_cell(column: 'Created At', exact_text: table.created_at.to_fs(:db))
+      expect(index_page.table.row(table.id)).to have_cell(:table_name, exact_text: table.table_name)
+      expect(index_page.table.row(table.id)).to have_cell(:created_at, exact_text: table.created_at.to_fs(:db))
     end
   end
 end

@@ -6,6 +6,7 @@ RSpec.describe 'Routing plan details' do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::RoutingPlansShowPage.new }
 
   let!(:routing_plan) do
     FactoryBot.create(:routing_plan, :filled)
@@ -13,6 +14,6 @@ RSpec.describe 'Routing plan details' do
 
   it 'renders details page' do
     subject
-    expect(page).to have_attribute_row('ID', exact_text: routing_plan.id.to_s)
+    expect(show_page.attributes_table).to have_row(:id, exact_text: routing_plan.id.to_s)
   end
 end

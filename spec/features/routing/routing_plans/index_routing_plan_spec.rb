@@ -7,6 +7,7 @@ RSpec.describe 'Index Routing Plans', type: :feature do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RoutingPlansIndexPage.new }
 
   let(:fill_in_filters!) { nil }
   let!(:routing_plans) do
@@ -15,18 +16,16 @@ RSpec.describe 'Index Routing Plans', type: :feature do
 
   it 'responds with correct records' do
     subject
-    expect(page).to have_table_row(count: routing_plans.count)
+    expect(index_page.table).to have_rows(count: routing_plans.count)
     routing_plans.each do |routing_plan|
-      expect(page).to have_table_cell(column: 'ID', exact_text: routing_plan.id.to_s)
+      expect(index_page.table).to have_row_with(:id, routing_plan.id.to_s)
     end
   end
 
   describe 'account filter', js: true do
     let(:fill_in_filters!) do
-      within_filters do
-        fill_in_tom_select 'ASSIGNED TO ACCOUNT', with: account_1.display_name, exact: true, search: true
-        click_on 'Filter'
-      end
+      index_page.filters.filter(:customers_auths_account_id_eq).select_option(account_1.display_name, search: account_1.display_name)
+      index_page.filters.submit
     end
 
     let!(:customer_auth_1) { FactoryBot.create(:customers_auth, account: account_1, routing_plan: routing_plan_1) }
@@ -42,11 +41,11 @@ RSpec.describe 'Index Routing Plans', type: :feature do
     it 'should be filtered by account' do
       subject
 
-      within_filters do
+      within(index_page.filters.root_element) do
         expect(page).to have_field_tom_select('ASSIGNED TO ACCOUNT', with: account_1.display_name)
       end
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell(text: routing_plan_1.id.to_s, column: 'ID', exact: true)
+      expect(index_page.table).to have_rows(count: 1)
+      expect(index_page.table).to have_row_with(:id, routing_plan_1.id.to_s)
     end
   end
 end

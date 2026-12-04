@@ -6,6 +6,7 @@ RSpec.describe 'Show System Background Task', type: :feature do
   end
 
   include_context :login_as_admin
+  let(:show_page) { ActiveAdminPages::BackgroundTasksShowPage.new }
 
   let!(:background_task) do
     active_job = with_dj_queue_adapter(active_job_class) do
@@ -18,8 +19,8 @@ RSpec.describe 'Show System Background Task', type: :feature do
   shared_examples :responds_successfully do
     it 'responds successfully' do
       subject
-      expect(page).to have_attribute_row('ID', exact_text: background_task.id)
-      expect(page).to have_attribute_row('name', exact_text: active_job_class.name)
+      expect(show_page.attributes_table).to have_row(:id, exact_text: background_task.id.to_s)
+      expect(show_page.attributes_table).to have_row(:name, exact_text: active_job_class.name)
     end
   end
 
@@ -81,9 +82,9 @@ RSpec.describe 'Show System Background Task', type: :feature do
 
     it 'responds successfully' do
       subject
-      expect(page).to have_attribute_row('ID', exact_text: background_task.id)
-      expect(page).to have_attribute_row('name', exact_text: 'Importing::ImportingDelayedJob')
-      expect(page).to have_attribute_row('args', exact_text: '-')
+      expect(show_page.attributes_table).to have_row(:id, exact_text: background_task.id.to_s)
+      expect(show_page.attributes_table).to have_row(:name, exact_text: 'Importing::ImportingDelayedJob')
+      expect(show_page.attributes_table).to have_row(:args, exact_text: '-')
     end
   end
 end

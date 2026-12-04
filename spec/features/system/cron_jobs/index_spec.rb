@@ -6,6 +6,7 @@ RSpec.describe 'Cron Jobs index', js: true do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::CronJobsIndexPage.new }
 
   let!(:jobs) do
     CronJobInfo.all.to_a
@@ -29,36 +30,32 @@ RSpec.describe 'Cron Jobs index', js: true do
 
   it 'renders index page correctly' do
     subject
-    expect(page).to have_table_row count: jobs.count
+    expect(index_page.table).to have_rows(count: jobs.count)
     empty_jobs.each do |job_info|
-      within_table_row(id: job_info.id) do
-        expect(page).to have_table_cell column: 'Name', exact_text: job_info.name
-        expect(page).to have_table_cell column: 'Last Success', exact_text: ''
-        expect(page).to have_table_cell column: 'Last Run At', exact_text: ''
-        expect(page).to have_table_cell column: 'Last Duration', exact_text: ''
-        expect(page).to have_table_cell column: 'Cron Line', exact_text: job_info.handler_class.cron_line
-      end
+      row = index_page.table.row(job_info.id)
+      expect(row).to have_cell(:name, exact_text: job_info.name)
+      expect(row).to have_cell(:last_success, exact_text: '')
+      expect(row).to have_cell(:last_run_at, exact_text: '')
+      expect(row).to have_cell(:last_duration, exact_text: '')
+      expect(row).to have_cell(:cron_line, exact_text: job_info.handler_class.cron_line)
     end
-    within_table_row(id: success_job.id) do
-      expect(page).to have_table_cell column: 'Name', exact_text: success_job.name
-      expect(page).to have_table_cell column: 'Last Success', exact_text: 'YES'
-      expect(page).to have_table_cell column: 'Last Run At', exact_text: success_job.last_run_at.strftime('%F %T')
-      expect(page).to have_table_cell column: 'Last Duration', exact_text: success_job.last_duration.to_s
-      expect(page).to have_table_cell column: 'Cron Line', exact_text: success_job.handler_class.cron_line
-    end
-    within_table_row(id: failed_job.id) do
-      expect(page).to have_table_cell column: 'Name', exact_text: failed_job.name
-      expect(page).to have_table_cell column: 'Last Success', exact_text: 'NO'
-      expect(page).to have_table_cell column: 'Last Run At', exact_text: failed_job.last_run_at.strftime('%F %T')
-      expect(page).to have_table_cell column: 'Last Duration', exact_text: failed_job.last_duration.to_s
-      expect(page).to have_table_cell column: 'Cron Line', exact_text: failed_job.handler_class.cron_line
-    end
-    within_table_row(id: every_job.id) do
-      expect(page).to have_table_cell column: 'Name', exact_text: every_job.name
-      expect(page).to have_table_cell column: 'Last Success', exact_text: ''
-      expect(page).to have_table_cell column: 'Last Run At', exact_text: ''
-      expect(page).to have_table_cell column: 'Last Duration', exact_text: ''
-      expect(page).to have_table_cell column: 'Cron Line', exact_text: "every #{every_job.handler_class.every_interval}"
-    end
+    row = index_page.table.row(success_job.id)
+    expect(row).to have_cell(:name, exact_text: success_job.name)
+    expect(row).to have_cell(:last_success, exact_text: 'YES')
+    expect(row).to have_cell(:last_run_at, exact_text: success_job.last_run_at.strftime('%F %T'))
+    expect(row).to have_cell(:last_duration, exact_text: success_job.last_duration.to_s)
+    expect(row).to have_cell(:cron_line, exact_text: success_job.handler_class.cron_line)
+    row = index_page.table.row(failed_job.id)
+    expect(row).to have_cell(:name, exact_text: failed_job.name)
+    expect(row).to have_cell(:last_success, exact_text: 'NO')
+    expect(row).to have_cell(:last_run_at, exact_text: failed_job.last_run_at.strftime('%F %T'))
+    expect(row).to have_cell(:last_duration, exact_text: failed_job.last_duration.to_s)
+    expect(row).to have_cell(:cron_line, exact_text: failed_job.handler_class.cron_line)
+    row = index_page.table.row(every_job.id)
+    expect(row).to have_cell(:name, exact_text: every_job.name)
+    expect(row).to have_cell(:last_success, exact_text: '')
+    expect(row).to have_cell(:last_run_at, exact_text: '')
+    expect(row).to have_cell(:last_duration, exact_text: '')
+    expect(row).to have_cell(:cron_line, exact_text: "every #{every_job.handler_class.every_interval}")
   end
 end

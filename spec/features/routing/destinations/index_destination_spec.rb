@@ -6,12 +6,13 @@ RSpec.describe 'Index Destinations', type: :feature, js: true do
   end
 
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::DestinationsIndexPage.new }
   let!(:destinations) { create_list(:destination, 2, :filled) }
 
   it 'n+1 checks' do
     subject
     destinations.each do |destination|
-      expect(page).to have_css('.resource_id_link', text: destination.id)
+      expect(index_page.table.row(destination.id)).to have_cell(:id, exact_text: destination.id.to_s)
     end
   end
 
@@ -30,9 +31,9 @@ RSpec.describe 'Index Destinations', type: :feature, js: true do
 
     it 'responds with correct rows' do
       subject
-      expect(page).to have_table_row(count: expired_destinations.size)
+      expect(index_page.table).to have_rows(count: expired_destinations.size)
       expired_destinations.each do |destination|
-        expect(page).to have_table_cell(column: 'ID', exact_text: destination.id.to_s)
+        expect(index_page.table).to have_row_with(:id, destination.id.to_s)
       end
     end
   end
@@ -51,15 +52,16 @@ RSpec.describe 'Index Destinations', type: :feature, js: true do
     it 'selects correct network' do
       subject
 
-      page.scroll_to('.filter_form input[type="submit"]')
-      page.within('.filter_form') do
+      page.scroll_to(index_page.filters_footer.root_element)
+      within(index_page.filters.root_element) do
         fill_in_tom_select('COUNTRY', with: country.display_name)
         fill_in_tom_select('NETWORK', with: network.name, search: true)
-        page.find('input[type="submit"]').click
       end
+      index_page.filters.submit
 
-      expect(page).to have_css('.resource_id_link', text: matched_record.id)
-      expect(page).to have_css('table.index_table tbody tr', count: 1)
+      expect(index_page.table).to have_row(matched_record.id)
+      expect(index_page.table.row(matched_record.id)).to have_cell(:id, exact_text: matched_record.id.to_s)
+      expect(index_page.table).to have_rows(count: 1)
     end
   end
 end

@@ -55,7 +55,7 @@ RSpec.describe 'Manage notification templates' do
     it 'renders the template against sample data inside a sandboxed frame' do
       visit preview_billing_notification_template_path(template)
 
-      iframe = page.first('iframe')
+      iframe = page.first('iframe') # no page object for the sandboxed preview iframe
       expect(iframe['sandbox']).to eq('')
       expect(page.body).to include('Low balance warning')
       expect(page.body).to include('Sample account')
@@ -68,7 +68,7 @@ RSpec.describe 'Manage notification templates' do
       end
 
       it 'renders the body in a script-less sandboxed iframe' do
-        expect(page.first('iframe')['sandbox']).to eq('')
+        expect(page.first('iframe')['sandbox']).to eq('') # no page object for the sandboxed preview iframe
       end
 
       it 'escapes the body into srcdoc rather than the page DOM' do

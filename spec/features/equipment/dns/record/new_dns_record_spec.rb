@@ -2,20 +2,20 @@
 
 RSpec.describe 'Create new Dns Record', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Equipment::Dns::Record, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::DnsRecordsFormPage.new }
   let!(:zone) { FactoryBot.create(:dns_zone) }
 
   before do
     visit new_equipment_dns_record_path
 
-    aa_form.set_text 'Name', 'test'
-    aa_form.fill_in_tom_select 'Zone', with: zone.name
-    aa_form.fill_in_tom_select 'Record type', with: Equipment::Dns::Record::RECORD_TYPES.values.first
-    aa_form.set_text 'Content', 'ns1.example.com.'
+    form_page.form.field(:name).fill('test')
+    form_page.form.field(:zone).fill(zone.display_name)
+    form_page.form.field(:record_type).fill(Equipment::Dns::Record::RECORD_TYPES.values.first)
+    form_page.form.field(:content).fill('ns1.example.com.')
   end
 
   it 'creates record' do

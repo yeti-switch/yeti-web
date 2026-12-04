@@ -2,19 +2,19 @@
 
 RSpec.describe 'Create new Disconnect Policy Code', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for DisconnectPolicyCode, 'new'
   include_context :login_as_admin
+  let(:form_page) { ActiveAdminPages::DisconnectPolicyCodesFormPage.new }
   let!(:disconnect_policy) { FactoryBot.create(:disconnect_policy) }
   let!(:disconnect_code) { DisconnectCode.find_by!(reason: 'Unauthorized') }
 
   before do
     visit new_disconnect_policy_code_path
 
-    aa_form.fill_in_tom_select 'Policy', with: disconnect_policy.name
-    aa_form.fill_in_tom_select 'Code', with: disconnect_code.display_name
+    form_page.form.field(:policy).fill(disconnect_policy.display_name)
+    form_page.form.field(:code).fill(disconnect_code.display_name)
   end
 
   it 'creates record' do

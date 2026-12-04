@@ -9,6 +9,7 @@ RSpec.describe 'CDR show', type: :feature do
   include_context :clean_cdr_db
   include_context :init_routing_tag_collection
 
+  let(:show_page) { ActiveAdminPages::CdrsShowPage.new }
   let!(:cdr) do
     create(:cdr, :with_id, cdr_attrs)
   end
@@ -21,30 +22,29 @@ RSpec.describe 'CDR show', type: :feature do
 
   it 'shows CDR with correct attributes' do
     subject
-    expect(page).to have_table_row(count: 1)
-    expect(page).to have_attribute_row('ID', exact_text: cdr.id)
-    expect(find(attributes_row_selector('Routing Tags')).text.split).to match_array([tag_ua.name, tag_us.name])
-    within_attribute_row('Routing Tags') do
-      expect(page).to have_selector('.status_tag.ok', text: tag_ua.name)
-      expect(page).to have_selector('.status_tag.ok', text: tag_us.name)
-    end
+    expect(show_page.attempts_table).to have_rows(count: 1)
+    expect(show_page.general_attributes_table).to have_row(:id, exact_text: cdr.id.to_s)
+    expect(show_page.routing_attributes_table.value(:routing_tags).split).to match_array([tag_ua.name, tag_us.name])
+    expect(show_page.routing_attributes_table).to have_status_tag(:routing_tags, tag_ua.name, type: 'ok')
+    expect(show_page.routing_attributes_table).to have_status_tag(:routing_tags, tag_us.name, type: 'ok')
   end
 
   it 'shows attempts table' do
     subject
-    expect(page).to have_table_row(count: 1)
-    expect(page).to have_table_cell(column: 'Id', exact_text: cdr.id)
-    expect(find(table_cell_selector('Routing Tags')).text.split).to match_array([tag_ua.name, tag_us.name])
-    within_table_cell('Routing Tags') do
-      expect(page).to have_selector('.status_tag.ok', exact_text: tag_ua.name)
-      expect(page).to have_selector('.status_tag.ok', exact_text: tag_us.name)
-    end
+    expect(show_page.attempts_table).to have_rows(count: 1)
+    row = show_page.attempts_table.rows.first
+    expect(row).to have_cell(:id, exact_text: cdr.id.to_s)
+    expect(row.cell(:routing_tags).text.split).to match_array([tag_ua.name, tag_us.name])
+    expect(row).to have_status_tag(:routing_tags, tag_ua.name, type: 'ok')
+    expect(row).to have_status_tag(:routing_tags, tag_us.name, type: 'ok')
   end
 
   it 'does not have link to create new cdr' do
     subject
-    expect(page).to have_selector('tr.row-routing_tags')
-    expect(page).to_not have_selector('.title_bar .action_items .action_item a[href="/cdrs/new"]')
+    expect(show_page.routing_attributes_table).to have_row(:routing_tags)
+    within(show_page.action_items.root_element) do
+      expect(page).to have_no_link(href: '/cdrs/new')
+    end
   end
 
   context 'when CDR has no routing tags' do
@@ -54,19 +54,20 @@ RSpec.describe 'CDR show', type: :feature do
 
     it 'shows CDR with correct attributes' do
       subject
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_attribute_row('ID', exact_text: cdr.id)
-      expect(page).to have_attribute_row('Routing Tags', exact_text: 'Empty')
-      within_attribute_row('Routing Tags') do
-        expect(page).to have_selector('.empty', exact_text: 'Empty')
+      expect(show_page.attempts_table).to have_rows(count: 1)
+      expect(show_page.general_attributes_table).to have_row(:id, exact_text: cdr.id.to_s)
+      expect(show_page.routing_attributes_table).to have_row(:routing_tags, exact_text: 'Empty')
+      within(show_page.routing_attributes_table.row(:routing_tags)) do
+        expect(page).to have_selector('.empty', exact_text: 'Empty') # no page object for the empty marker
       end
     end
 
     it 'shows attempts table' do
       subject
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell(column: 'Id', exact_text: cdr.id)
-      expect(page).to have_table_cell(column: 'Routing Tags', exact_text: '')
+      expect(show_page.attempts_table).to have_rows(count: 1)
+      row = show_page.attempts_table.rows.first
+      expect(row).to have_cell(:id, exact_text: cdr.id.to_s)
+      expect(row).to have_cell(:routing_tags, exact_text: '')
     end
   end
 
@@ -77,26 +78,23 @@ RSpec.describe 'CDR show', type: :feature do
 
     it 'shows CDR with correct attributes' do
       subject
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_attribute_row('ID', exact_text: cdr.id)
-      expect(find(attributes_row_selector('Routing Tags')).text.split).to match_array([tag_ua.name, '9454', tag_us.name])
-      within_attribute_row('Routing Tags') do
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_ua.name)
-        expect(page).to have_selector('.status_tag.no', exact_text: '9454')
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_us.name)
-      end
+      expect(show_page.attempts_table).to have_rows(count: 1)
+      expect(show_page.general_attributes_table).to have_row(:id, exact_text: cdr.id.to_s)
+      expect(show_page.routing_attributes_table.value(:routing_tags).split).to match_array([tag_ua.name, '9454', tag_us.name])
+      expect(show_page.routing_attributes_table).to have_status_tag(:routing_tags, tag_ua.name, type: 'ok')
+      expect(show_page.routing_attributes_table).to have_status_tag(:routing_tags, '9454', type: 'no')
+      expect(show_page.routing_attributes_table).to have_status_tag(:routing_tags, tag_us.name, type: 'ok')
     end
 
     it 'shows attempts table' do
       subject
-      expect(page).to have_table_row(count: 1)
-      expect(page).to have_table_cell(column: 'Id', exact_text: cdr.id)
-      expect(find(table_cell_selector('Routing Tags')).text.split).to match_array([tag_ua.name, '9454', tag_us.name])
-      within_table_cell('Routing Tags') do
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_ua.name)
-        expect(page).to have_selector('.status_tag.no', exact_text: '9454')
-        expect(page).to have_selector('.status_tag.ok', exact_text: tag_us.name)
-      end
+      expect(show_page.attempts_table).to have_rows(count: 1)
+      row = show_page.attempts_table.rows.first
+      expect(row).to have_cell(:id, exact_text: cdr.id.to_s)
+      expect(row.cell(:routing_tags).text.split).to match_array([tag_ua.name, '9454', tag_us.name])
+      expect(row).to have_status_tag(:routing_tags, tag_ua.name, type: 'ok')
+      expect(row).to have_status_tag(:routing_tags, '9454', type: 'no')
+      expect(row).to have_status_tag(:routing_tags, tag_us.name, type: 'ok')
     end
   end
 
@@ -114,19 +112,14 @@ RSpec.describe 'CDR show', type: :feature do
 
     it 'shows attempts table' do
       subject
-      expect(page).to have_table_row(count: 3)
-      within_table_row(index: 0) do
-        expect(page).to have_table_cell(column: 'Id', exact_text: cdr_attempts.first.id)
-        expect(page).to have_table_cell(column: 'Routing Tags', exact_text: '1234')
-      end
-      within_table_row(index: 1) do
-        expect(page).to have_table_cell(column: 'Id', exact_text: cdr_attempts.second.id)
-        expect(page).to have_table_cell(column: 'Routing Tags', exact_text: tag_us.name)
-      end
-      within_table_row(index: 2) do
-        expect(page).to have_table_cell(column: 'Id', exact_text: cdr_attempts.third.id)
-        expect(page).to have_table_cell(column: 'Routing Tags', exact_text: tag_ua.name)
-      end
+      expect(show_page.attempts_table).to have_rows(count: 3)
+      rows = show_page.attempts_table.rows
+      expect(rows[0]).to have_cell(:id, exact_text: cdr_attempts.first.id.to_s)
+      expect(rows[0]).to have_cell(:routing_tags, exact_text: '1234')
+      expect(rows[1]).to have_cell(:id, exact_text: cdr_attempts.second.id.to_s)
+      expect(rows[1]).to have_cell(:routing_tags, exact_text: tag_us.name)
+      expect(rows[2]).to have_cell(:id, exact_text: cdr_attempts.third.id.to_s)
+      expect(rows[2]).to have_cell(:routing_tags, exact_text: tag_ua.name)
     end
   end
 
@@ -180,7 +173,7 @@ RSpec.describe 'CDR show', type: :feature do
         subject
 
         click_on 'SIP trace'
-        expect(page).to have_flash_message('Some error occurred', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'Some error occurred')
       end
     end
 
@@ -193,7 +186,7 @@ RSpec.describe 'CDR show', type: :feature do
         subject
 
         click_on 'SIP trace'
-        expect(page).to have_flash_message('An unexpected error occurred: Some error occurred', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'An unexpected error occurred: Some error occurred')
       end
     end
   end
@@ -247,7 +240,7 @@ RSpec.describe 'CDR show', type: :feature do
         subject
 
         click_on 'Call record'
-        expect(page).to have_flash_message('Some error occurred', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'Some error occurred')
       end
     end
 
@@ -260,7 +253,7 @@ RSpec.describe 'CDR show', type: :feature do
         subject
 
         click_on 'Call record'
-        expect(page).to have_flash_message('An unexpected error occurred: Some error occurred', type: :error)
+        expect(show_page.flashes).to have_flash(:error, 'An unexpected error occurred: Some error occurred')
       end
     end
   end

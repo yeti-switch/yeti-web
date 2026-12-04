@@ -7,6 +7,8 @@ RSpec.describe 'Index Dashboard', type: :feature do
 
   include_context :login_as_admin
 
+  let(:login_page) { PageObjects::GenericPage.new }
+
   it 'renders dashboard' do
     subject
     expect(page).to have_current_path dashboard_path
@@ -31,7 +33,7 @@ RSpec.describe 'Index Dashboard', type: :feature do
     it 'does not sign in' do
       subject
       expect(page).to have_current_path new_admin_user_session_path
-      expect(page).to have_flash_message 'Your IP address is not allowed.', type: :alert
+      expect(login_page.flashes).to have_flash(:alert, 'Your IP address is not allowed.')
     end
   end
 end

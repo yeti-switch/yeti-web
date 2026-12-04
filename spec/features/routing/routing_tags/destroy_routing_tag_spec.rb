@@ -2,6 +2,7 @@
 
 RSpec.describe 'Destroy Routing Routing Tag', type: :feature, js: true do
   include_context :login_as_admin
+  let(:index_page) { ActiveAdminPages::RoutingTagsIndexPage.new }
 
   let!(:record) { FactoryBot.create(:routing_tag) }
 
@@ -10,7 +11,7 @@ RSpec.describe 'Destroy Routing Routing Tag', type: :feature, js: true do
       expect do
         subject
 
-        expect(page).to have_flash_message(message, type: :alert)
+        expect(index_page.flashes).to have_flash(:alert, message)
       end.not_to change { Routing::RoutingTag.count }
     end
   end
@@ -27,7 +28,7 @@ RSpec.describe 'Destroy Routing Routing Tag', type: :feature, js: true do
     expect do
       subject
 
-      expect(page).to have_flash_message('Routing tag was successfully destroyed.', type: :notice)
+      expect(index_page.flashes).to have_flash(:notice, 'Routing tag was successfully destroyed.')
     end.to change { Routing::RoutingTag.count }.by(-1)
   end
 

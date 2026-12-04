@@ -2,11 +2,12 @@
 
 RSpec.describe 'Create new Customer Traffic Scheduler', type: :feature, js: true do
   subject do
-    aa_form.submit
+    form_page.form.submit
   end
 
-  active_admin_form_for Report::CustomerTrafficScheduler, 'new'
   include_context :login_as_admin
+
+  let(:form_page) { ActiveAdminPages::CustomerTrafficSchedulersFormPage.new }
 
   let!(:customer) { FactoryBot.create(:customer, name: 'John Doe') }
   before do
@@ -14,8 +15,8 @@ RSpec.describe 'Create new Customer Traffic Scheduler', type: :feature, js: true
     FactoryBot.create(:vendor)
     visit new_customer_traffic_scheduler_path
 
-    aa_form.select_value 'Period', 'Hourly'
-    aa_form.fill_in_tom_select 'Customer', with: customer.name, search: true
+    form_page.form.field(:period).fill('Hourly')
+    form_page.form.field(:customer_id).fill(customer.display_name, search: customer.name)
   end
 
   it 'creates record' do
