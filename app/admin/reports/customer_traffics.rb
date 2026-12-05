@@ -2,7 +2,7 @@
 
 ActiveAdmin.register Report::CustomerTraffic, as: 'CustomerTraffic' do
   menu parent: 'Reports', label: 'Customer traffic', priority: 10
-  acts_as_async_report_destroy
+  config.batch_actions = true
   actions :index, :destroy, :create, :new
 
   controller do

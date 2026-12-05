@@ -17,8 +17,6 @@
 class Report::CustomerTraffic < Cdr::Base
   self.table_name = 'reports.customer_traffic_report'
 
-  include PreventReportDestroyDuringGeneration
-
   # *NOTE* Creation from user input should be performed only through Report::CustomerTrafficForm
   # *NOTE* Creation from business logic should be performed only through CreateReport::CustomerTraffic
 

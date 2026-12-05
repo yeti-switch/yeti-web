@@ -19,8 +19,6 @@
 class Report::CustomCdr < Cdr::Base
   self.table_name = 'reports.cdr_custom_report'
 
-  include PreventReportDestroyDuringGeneration
-
   # *NOTE* Creation from user input should be performed only through Report::CustomCdrForm
   # *NOTE* Creation from business logic should be performed only through CreateReport::CustomCdr
 
@@ -103,6 +101,7 @@ class Report::CustomCdr < Cdr::Base
     destination_rate_policy_id: %i[destination_rate_policy destination_rate_policy_name].freeze
   }.freeze
 
+  has_many :custom_data, class_name: 'Report::CustomData', foreign_key: :report_id, dependent: :delete_all
   belongs_to :customer, class_name: 'Contractor', foreign_key: :customer_id, optional: true
 
   validates :group_by, :date_start, :date_end, presence: true

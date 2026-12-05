@@ -25,8 +25,6 @@
 class Report::IntervalCdr < Cdr::Base
   self.table_name = 'reports.cdr_interval_report'
 
-  include PreventReportDestroyDuringGeneration
-
   # *NOTE* Creation from user input should be performed only through Report::IntervalCdrForm
   # *NOTE* Creation from business logic should be performed only through CreateReport::IntervalCdr
 
@@ -131,7 +129,7 @@ class Report::IntervalCdr < Cdr::Base
   ].freeze
 
   belongs_to :aggregation_function, class_name: 'Report::IntervalAggregator', foreign_key: :aggregator_id
-  # has_many :data, class_name: 'Report::IntervalData', foreign_key: :report_id, dependent: :delete_all
+  has_many :interval_data, class_name: 'Report::IntervalData', foreign_key: :report_id, dependent: :delete_all
 
   validates :date_start, :date_end, :interval_length, :aggregation_function, :aggregate_by, presence: true
 

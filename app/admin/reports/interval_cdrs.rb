@@ -2,7 +2,7 @@
 
 ActiveAdmin.register Report::IntervalCdr, as: 'ReportIntervalCdr' do
   menu parent: 'Reports', label: 'Interval Cdr report', priority: 20
-  acts_as_async_report_destroy
+  config.batch_actions = true
 
   actions :index, :destroy, :create, :new
 

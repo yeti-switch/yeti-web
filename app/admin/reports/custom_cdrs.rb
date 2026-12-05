@@ -2,7 +2,7 @@
 
 ActiveAdmin.register Report::CustomCdr, as: 'CustomCdr' do
   menu parent: 'Reports', label: 'Custom Cdr report', priority: 10
-  acts_as_async_report_destroy
+  config.batch_actions = true
   actions :index, :destroy, :create, :new
 
   controller do
