@@ -25,6 +25,8 @@
 class Report::IntervalCdr < Cdr::Base
   self.table_name = 'reports.cdr_interval_report'
 
+  include PreventReportDestroyDuringGeneration
+
   # *NOTE* Creation from user input should be performed only through Report::IntervalCdrForm
   # *NOTE* Creation from business logic should be performed only through CreateReport::IntervalCdr
 

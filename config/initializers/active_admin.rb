@@ -245,6 +245,7 @@ ActiveAdmin.before_load do
   ActiveAdmin::BaseController.include WithAdminUserPayload
   ActiveAdmin::ResourceDSL.include ResourceDSL::BatchActionUpdate
   ActiveAdmin::ResourceDSL.include ResourceDSL::ActsAsAsyncDestroy
+  ActiveAdmin::ResourceDSL.include ResourceDSL::ActsAsAsyncReportDestroy
   ActiveAdmin::ResourceDSL.include ResourceDSL::ActsAsAsyncUpdate
   ActiveAdmin::ResourceDSL.include ResourceDSL::ActsAsDelayedJobLock
   ActiveAdmin::ResourceDSL.include ResourceDSL::ActsAsFilterByRoutingTagIds
