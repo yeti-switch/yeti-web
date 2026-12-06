@@ -25,6 +25,7 @@ class RealtimeData::SipOptionsProber < YetiResource
   end
 
   attribute :append_headers, :string
+  attribute :auth_realm, :string
   attribute :contact, :string
   attribute :from, :string
   attribute :id, :integer

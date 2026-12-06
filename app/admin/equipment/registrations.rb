@@ -18,6 +18,7 @@ ActiveAdmin.register Equipment::Registration do
                  :username,
                  :display_username,
                  :auth_user,
+                 :auth_realm,
                  :route_set,
                  :contact,
                  :expire,
@@ -31,7 +32,7 @@ ActiveAdmin.register Equipment::Registration do
   acts_as_status
 
   permit_params :name, :enabled, :pop_id, :node_id, :domain, :username, :display_username,
-                :auth_user, :route_set, :contact,
+                :auth_user, :auth_realm, :route_set, :contact,
                 :auth_password,
                 :expire, :force_expire,
                 :retry_delay, :max_attempts, :transport_protocol_id, :sip_schema_id,
@@ -52,6 +53,7 @@ ActiveAdmin.register Equipment::Registration do
     column :username
     column :display_username
     column :auth_user
+    column :auth_realm
     column :route_set
     column :contact
     column :expire
@@ -72,6 +74,7 @@ ActiveAdmin.register Equipment::Registration do
   filter :username
   filter :auth_user
   filter :auth_password
+  filter :auth_realm
   filter :contact
 
   form do |f|
@@ -95,6 +98,7 @@ ActiveAdmin.register Equipment::Registration do
       if authorized?(:allow_auth_credentials)
         f.input :auth_password, as: :string
       end
+      f.input :auth_realm
 
       f.input :route_set, as: :newline_array_of_headers
 
@@ -124,6 +128,7 @@ ActiveAdmin.register Equipment::Registration do
       if authorized?(:allow_auth_credentials)
         row :auth_password
       end
+      row :auth_realm
       row :route_set
       row :contact
       row :expire

@@ -16,6 +16,7 @@
 #  auth_from_domain                 :string
 #  auth_from_user                   :string
 #  auth_password                    :string
+#  auth_realm                       :string
 #  auth_user                        :string
 #  codecs_payload_order             :string           default("")
 #  codecs_prefer_transcoding_for    :string           default("")
@@ -195,6 +196,28 @@ RSpec.describe Gateway, type: :model do
     is_expected.to validate_presence_of(:rtp_timeout)
     is_expected.to validate_numericality_of(:rtp_timeout).is_less_than_or_equal_to(Gateway::RTP_TIMEOUT_MAX)
     is_expected.to validate_numericality_of(:rtp_timeout).is_greater_than_or_equal_to(Gateway::RTP_TIMEOUT_MIN)
+  end
+
+  describe 'auth_realm normalization' do
+    subject { FactoryBot.build(:gateway, auth_realm: auth_realm).tap(&:valid?).auth_realm }
+
+    context 'when empty' do
+      let(:auth_realm) { '' }
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'when blank' do
+      let(:auth_realm) { '  ' }
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'with surrounding spaces' do
+      let(:auth_realm) { ' pbx.example.com ' }
+
+      it { is_expected.to eq('pbx.example.com') }
+    end
   end
 
   describe 'push_token validation' do

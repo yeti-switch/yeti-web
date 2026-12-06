@@ -8,6 +8,7 @@
 #  id                    :integer(4)       not null, primary key
 #  append_headers        :string
 #  auth_password         :string
+#  auth_realm            :string
 #  auth_username         :string
 #  contact_uri           :string
 #  enabled               :boolean          default(TRUE), not null
@@ -190,6 +191,28 @@ RSpec.describe Equipment::SipOptionsProber do
 
       include_examples :destroys_record
       include_examples :changes_records_qty_of, Equipment::SipOptionsProber, by: -1
+    end
+  end
+
+  describe 'auth_realm normalization' do
+    subject { FactoryBot.build(:sip_options_prober, auth_realm: auth_realm).tap(&:valid?).auth_realm }
+
+    context 'when empty' do
+      let(:auth_realm) { '' }
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'when blank' do
+      let(:auth_realm) { '  ' }
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'with surrounding spaces' do
+      let(:auth_realm) { ' pbx.example.com ' }
+
+      it { is_expected.to eq('pbx.example.com') }
     end
   end
 end

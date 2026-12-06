@@ -43,4 +43,26 @@ RSpec.describe Equipment::Registration, type: :model do
     is_expected.to validate_numericality_of(:retry_delay).is_less_than_or_equal_to(ApplicationRecord::PG_MAX_SMALLINT)
     is_expected.to validate_numericality_of(:max_attempts).is_less_than_or_equal_to(ApplicationRecord::PG_MAX_SMALLINT)
   end
+
+  describe 'auth_realm normalization' do
+    subject { FactoryBot.build(:registration, auth_realm: auth_realm).tap(&:valid?).auth_realm }
+
+    context 'when empty' do
+      let(:auth_realm) { '' }
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'when blank' do
+      let(:auth_realm) { '  ' }
+
+      it { is_expected.to be_nil }
+    end
+
+    context 'with surrounding spaces' do
+      let(:auth_realm) { ' pbx.example.com ' }
+
+      it { is_expected.to eq('pbx.example.com') }
+    end
+  end
 end

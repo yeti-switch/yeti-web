@@ -37,6 +37,7 @@ ActiveAdmin.register Importing::Registration do
     column :display_username
     column :auth_user
     column :auth_password
+    column :auth_realm
     column :proxy
     column :proxy_transport_protocol, sortable: :proxy_transport_protocol_name
     column :contact

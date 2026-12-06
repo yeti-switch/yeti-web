@@ -16,6 +16,7 @@
 #  auth_from_domain                 :string
 #  auth_from_user                   :string
 #  auth_password                    :string
+#  auth_realm                       :string
 #  auth_user                        :string
 #  codecs_payload_order             :string           default("")
 #  codecs_prefer_transcoding_for    :string           default("")
@@ -483,6 +484,7 @@ class Gateway < ApplicationRecord
     self.term_next_hop = nil if term_next_hop.blank?
     self.auth_from_user = nil if auth_from_user.blank?
     self.auth_from_domain = nil if auth_from_domain.blank?
+    self.auth_realm = auth_realm&.strip.presence
     self.push_token = nil if push_token.blank?
   end
 

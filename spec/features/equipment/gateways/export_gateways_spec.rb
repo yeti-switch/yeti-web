@@ -21,7 +21,8 @@ RSpec.describe 'Export Gateways', type: :feature do
            lua_script: create(:lua_script),
            stir_shaken_crt: create(:stir_shaken_signing_certificate),
            scheduler: create(:scheduler),
-           push_token: '3:sip-login'
+           push_token: '3:sip-login',
+           auth_realm: 'pbx.example.com'
   end
 
   before do
@@ -89,6 +90,7 @@ RSpec.describe 'Export Gateways', type: :feature do
         ['To rewrite rule',                    item.to_rewrite_rule.to_s],
         ['To rewrite result',                  item.to_rewrite_result.to_s],
         ['Auth enabled',                       item.auth_enabled.to_s],
+        ['Auth realm',                         item.auth_realm.to_s],
         ['Auth from user',                     item.auth_from_user.to_s],
         ['Auth from domain',                   item.auth_from_domain.to_s],
         ['Term route set',                     item.term_route_set.to_s],

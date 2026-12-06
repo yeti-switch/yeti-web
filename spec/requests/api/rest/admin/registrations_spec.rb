@@ -16,6 +16,7 @@ RSpec.describe Api::Rest::Admin::RegistrationsController do
       expect(response_json[:data]).to have_jsonapi_attributes(
                                         'auth-password': registration.auth_password,
                                         'auth-user': registration.auth_user,
+                                        'auth-realm': registration.auth_realm,
                                         contact: registration.contact,
                                         'display-username': registration.display_username,
                                         domain: registration.domain,
@@ -160,6 +161,7 @@ RSpec.describe Api::Rest::Admin::RegistrationsController do
         expect(registration).to have_attributes(
                                   auth_password: nil,
                                   auth_user: nil,
+                                  auth_realm: nil,
                                   contact: json_api_request_attributes[:contact],
                                   display_username: nil,
                                   domain: json_api_request_attributes[:domain],
@@ -191,6 +193,7 @@ RSpec.describe Api::Rest::Admin::RegistrationsController do
       let(:json_api_request_attributes) do
         super().merge 'auth-password': 'passwd',
                       'auth-user': 'reg_test',
+                      'auth-realm': 'pbx.example.com',
                       'display-username': 'test reg',
                       enabled: false,
                       expire: 789,
@@ -214,6 +217,7 @@ RSpec.describe Api::Rest::Admin::RegistrationsController do
         expect(registration).to have_attributes(
                                   auth_password: json_api_request_attributes[:'auth-password'],
                                   auth_user: json_api_request_attributes[:'auth-user'],
+                                  auth_realm: json_api_request_attributes[:'auth-realm'],
                                   contact: json_api_request_attributes[:contact],
                                   display_username: json_api_request_attributes[:'display-username'],
                                   domain: json_api_request_attributes[:domain],

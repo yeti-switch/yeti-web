@@ -483,7 +483,8 @@ CREATE TYPE switch22.callprofile_ty AS (
 	vendor_currency_rate double precision,
 	destination_attempt_fee numeric,
 	dialpeer_attempt_fee numeric,
-	pidflo_mode_id smallint
+	pidflo_mode_id smallint,
+	auth_realm character varying
 );
 
 
@@ -1982,7 +1983,7 @@ $$;
 -- Name: load_registrations_out(integer, integer, integer); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
-CREATE FUNCTION switch22.load_registrations_out(i_pop_id integer, i_node_id integer, i_registration_id integer DEFAULT NULL::integer) RETURNS TABLE(o_id integer, o_transport_protocol_id smallint, o_domain character varying, o_user character varying, o_display_name character varying, o_auth_user character varying, o_auth_password character varying, o_route_set character varying, o_contact character varying, o_expire integer, o_force_expire boolean, o_retry_delay smallint, o_max_attempts smallint, o_scheme_id smallint, o_sip_interface_name character varying)
+CREATE FUNCTION switch22.load_registrations_out(i_pop_id integer, i_node_id integer, i_registration_id integer DEFAULT NULL::integer) RETURNS TABLE(o_id integer, o_transport_protocol_id smallint, o_domain character varying, o_user character varying, o_display_name character varying, o_auth_user character varying, o_auth_password character varying, o_route_set character varying, o_contact character varying, o_expire integer, o_force_expire boolean, o_retry_delay smallint, o_max_attempts smallint, o_scheme_id smallint, o_sip_interface_name character varying, o_auth_realm character varying)
     LANGUAGE plpgsql COST 10 ROWS 100
     AS $$
 BEGIN
@@ -2002,7 +2003,8 @@ BEGIN
     r.retry_delay,
     r.max_attempts,
     r.sip_schema_id,
-    r.sip_interface_name
+    r.sip_interface_name,
+    r.auth_realm
   FROM class4.registrations r
   WHERE
     r.enabled and
@@ -2069,7 +2071,7 @@ $$;
 -- Name: load_sip_options_probers(integer, integer); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
-CREATE FUNCTION switch22.load_sip_options_probers(i_node_id integer, i_registration_id integer DEFAULT NULL::integer) RETURNS TABLE(id integer, name character varying, ruri_domain character varying, ruri_username character varying, transport_protocol_id smallint, sip_schema_id smallint, from_uri character varying, to_uri character varying, contact_uri character varying, route_set character varying, "interval" smallint, append_headers character varying, sip_interface_name character varying, auth_username character varying, auth_password character varying, created_at timestamp with time zone, updated_at timestamp with time zone)
+CREATE FUNCTION switch22.load_sip_options_probers(i_node_id integer, i_registration_id integer DEFAULT NULL::integer) RETURNS TABLE(id integer, name character varying, ruri_domain character varying, ruri_username character varying, transport_protocol_id smallint, sip_schema_id smallint, from_uri character varying, to_uri character varying, contact_uri character varying, route_set character varying, "interval" smallint, append_headers character varying, sip_interface_name character varying, auth_username character varying, auth_password character varying, auth_realm character varying, created_at timestamp with time zone, updated_at timestamp with time zone)
     LANGUAGE plpgsql COST 10 ROWS 100
     AS $$
 BEGIN
@@ -2090,6 +2092,7 @@ BEGIN
         o.sip_interface_name,
         o.auth_username,
         o.auth_password,
+        o.auth_realm,
         o.created_at,
         o.updated_at
   FROM
@@ -3069,7 +3072,8 @@ CREATE TABLE class4.gateways (
     term_route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     orig_route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     pidflo_mode_id smallint DEFAULT 0 NOT NULL,
-    push_token character varying
+    push_token character varying,
+    auth_realm character varying
 );
 
 
@@ -4062,6 +4066,7 @@ BEGIN
   i_profile.enable_auth:=i_vendor_gw.auth_enabled;
   i_profile.auth_pwd:=i_vendor_gw.auth_password;
   i_profile.auth_user:=i_vendor_gw.auth_user;
+  i_profile.auth_realm:=i_vendor_gw.auth_realm;
   i_profile.enable_aleg_auth:=false;
   i_profile.auth_aleg_pwd:='';
   i_profile.auth_aleg_user:='';
@@ -4889,6 +4894,7 @@ BEGIN
   i_profile.enable_auth:=i_vendor_gw.auth_enabled;
   i_profile.auth_pwd:=i_vendor_gw.auth_password;
   i_profile.auth_user:=i_vendor_gw.auth_user;
+  i_profile.auth_realm:=i_vendor_gw.auth_realm;
   i_profile.enable_aleg_auth:=false;
   i_profile.auth_aleg_pwd:='';
   i_profile.auth_aleg_user:='';
@@ -5639,6 +5645,7 @@ BEGIN
   i_profile.enable_auth:=i_vendor_gw.auth_enabled;
   i_profile.auth_pwd:=i_vendor_gw.auth_password;
   i_profile.auth_user:=i_vendor_gw.auth_user;
+  i_profile.auth_realm:=i_vendor_gw.auth_realm;
   i_profile.enable_aleg_auth:=false;
   i_profile.auth_aleg_pwd:='';
   i_profile.auth_aleg_user:='';
@@ -12962,7 +12969,8 @@ CREATE TABLE class4.registrations (
     transport_protocol_id smallint DEFAULT 1 NOT NULL,
     sip_schema_id smallint DEFAULT 1 NOT NULL,
     sip_interface_name character varying,
-    route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL
+    route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    auth_realm character varying
 );
 
 
@@ -13315,7 +13323,8 @@ CREATE TABLE class4.sip_options_probers (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     external_id bigint,
-    route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL
+    route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    auth_realm character varying
 );
 
 
@@ -14105,7 +14114,8 @@ CREATE TABLE data_import.import_gateways (
     orig_route_set character varying[],
     pidflo_mode_id smallint,
     pidflo_mode_name character varying,
-    push_token character varying
+    push_token character varying,
+    auth_realm character varying
 );
 
 
@@ -14333,7 +14343,8 @@ CREATE TABLE data_import.import_registrations (
     is_changed boolean,
     sip_schema_id smallint,
     sip_schema_name character varying,
-    route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL
+    route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    auth_realm character varying
 );
 
 
@@ -20846,6 +20857,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261206120000'),
 ('20261130120000'),
 ('20261006120000'),
 ('20260907120001'),

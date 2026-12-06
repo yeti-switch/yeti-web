@@ -47,6 +47,7 @@ RSpec.describe 'Equipment Registrations new', js: true do
                                 contact: 'sip:test.reg.com',
                                 username: 'test.reg',
                                 sip_interface_name: '',
+                                auth_realm: nil,
                                 pop: nil,
                                 node: nil,
                                 transport_protocol: Equipment::TransportProtocol.find_by!(name: 'UDP'),
@@ -74,6 +75,20 @@ RSpec.describe 'Equipment Registrations new', js: true do
                                 username: 'test.reg',
                                 sip_interface_name: 'sip.test'
                               )
+    end
+  end
+  context 'when fill auth_realm too' do
+    let(:fill_form!) do
+      super()
+      form_page.form.field(:auth_realm).fill('pbx.example.com')
+    end
+
+    it 'creates registration' do
+      expect {
+        subject
+        expect(form_page.flashes).to have_flash(:notice, 'Registration was successfully created.')
+      }.to change { Equipment::Registration.count }.by(1)
+      expect(Equipment::Registration.last!).to have_attributes(auth_realm: 'pbx.example.com')
     end
   end
 end

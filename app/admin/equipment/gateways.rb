@@ -64,7 +64,7 @@ ActiveAdmin.register Gateway do
                  :to_rewrite_rule, :to_rewrite_result,
                  [:lua_script_name, proc { |row| row.lua_script.try(:name) }],
                  :contact_user,
-                 :auth_enabled, :auth_from_user, :auth_from_domain,
+                 :auth_enabled, :auth_realm, :auth_from_user, :auth_from_domain,
                  :term_route_set,
                  :term_next_hop_for_replies, :term_next_hop,
                  [:term_disconnect_policy_name, proc { |row| row.term_disconnect_policy.try(:name) }],
@@ -308,6 +308,7 @@ ActiveAdmin.register Gateway do
   boolean_filter :auth_enabled
   filter :auth_user
   filter :auth_password
+  filter :auth_realm
   filter :incoming_auth_username
   filter :incoming_auth_password
   filter :incoming_auth_allow_jwt
@@ -440,6 +441,7 @@ ActiveAdmin.register Gateway do
               f.input :auth_enabled
               f.input :auth_user
               f.input :auth_password, as: :string, input_html: { autocomplete: 'off' }
+              f.input :auth_realm
               f.input :auth_from_user
               f.input :auth_from_domain
 
@@ -660,6 +662,7 @@ ActiveAdmin.register Gateway do
             row :auth_enabled
             row :auth_user
             row :auth_password
+            row :auth_realm
             row :auth_from_user
             row :auth_from_domain
 

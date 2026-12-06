@@ -525,7 +525,11 @@ RSpec.describe '#routing logic' do
                stir_shaken_crt_id: vendor_gw_stir_shaken_crt_id,
                send_lnp_information: vendor_gw_send_lnp_information,
                privacy_mode_id: vendor_gw_privacy_mode_id,
-               contact_user: vendor_gw_contact_user)
+               contact_user: vendor_gw_contact_user,
+               auth_enabled: vendor_gw_auth_enabled,
+               auth_user: vendor_gw_auth_user,
+               auth_password: vendor_gw_auth_password,
+               auth_realm: vendor_gw_auth_realm)
       }
       let(:vendor_gw_privacy_mode_id) { Gateway::PRIVACY_MODE_SKIP }
       let(:vendor_gw_sip_schema_id) { Gateway::SIP_SCHEMA_SIP }
@@ -561,6 +565,10 @@ RSpec.describe '#routing logic' do
       let(:vendor_gw_src_numberlist_id) { nil }
       let(:vendor_gw_dst_numberlist_id) { nil }
       let(:vendor_gw_contact_user) { nil }
+      let(:vendor_gw_auth_enabled) { false }
+      let(:vendor_gw_auth_user) { nil }
+      let(:vendor_gw_auth_password) { nil }
+      let(:vendor_gw_auth_realm) { nil }
 
       let!(:customer) { create(:contractor, customer: true, enabled: true) }
       let!(:customer_account) {
@@ -4103,6 +4111,34 @@ RSpec.describe '#routing logic' do
               expect(subject.first[:ruri]).to eq('sip:uri-name@1.1.2.3:50061;user=phone')
               expect(subject.second[:disconnect_code_id]).to eq(113) # last profile with route not found error
             end
+          end
+        end
+      end
+
+      context 'Authorized, termination auth' do
+        let(:vendor_gw_auth_enabled) { true }
+        let(:vendor_gw_auth_user) { 'term-user' }
+        let(:vendor_gw_auth_password) { 'term-pwd' }
+
+        context 'without auth_realm' do
+          it 'responds with empty auth_realm' do
+            expect(subject.size).to eq(2)
+            expect(subject.first[:disconnect_code_id]).to eq(nil)
+            expect(subject.first[:auth_user]).to eq('term-user')
+            expect(subject.first[:auth_pwd]).to eq('term-pwd')
+            expect(subject.first[:auth_realm]).to eq(nil)
+          end
+        end
+
+        context 'with auth_realm' do
+          let(:vendor_gw_auth_realm) { 'pbx.example.com' }
+
+          it 'responds with auth_realm from vendor gateway' do
+            expect(subject.size).to eq(2)
+            expect(subject.first[:disconnect_code_id]).to eq(nil)
+            expect(subject.first[:auth_user]).to eq('term-user')
+            expect(subject.first[:auth_pwd]).to eq('term-pwd')
+            expect(subject.first[:auth_realm]).to eq('pbx.example.com')
           end
         end
       end

@@ -16,6 +16,7 @@
 #  auth_from_domain                 :string
 #  auth_from_user                   :string
 #  auth_password                    :string
+#  auth_realm                       :string
 #  auth_user                        :string
 #  codecs_payload_order             :string           default("")
 #  codecs_prefer_transcoding_for    :string           default("")

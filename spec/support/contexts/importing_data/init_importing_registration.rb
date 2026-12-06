@@ -18,6 +18,7 @@ shared_context :init_importing_registration do |args|
       contact: 'sip:576567576576@10.9.0.82:5060',
       route_set: ['sip:user@proxy-domain6', 'sip:user@proxy-domain5'],
       auth_password: '6897878968',
+      auth_realm: 'pbx.example.com',
       force_expire: false,
       retry_delay: 123,
       max_attempts: 123,

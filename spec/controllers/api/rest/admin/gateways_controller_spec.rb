@@ -22,6 +22,7 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :controller do
     it_behaves_like :jsonapi_filters_by_boolean_field, :auth_enabled
     it_behaves_like :jsonapi_filters_by_string_field, :auth_user
     it_behaves_like :jsonapi_filters_by_string_field, :auth_password
+    it_behaves_like :jsonapi_filters_by_string_field, :auth_realm
     it_behaves_like :jsonapi_filters_by_boolean_field, :term_next_hop_for_replies
     it_behaves_like :jsonapi_filters_by_boolean_field, :allow_termination
     it_behaves_like :jsonapi_filters_by_boolean_field, :allow_origination

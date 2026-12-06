@@ -239,6 +239,7 @@ INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_rad
 INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1051, 'aleg_contact_user', 'varchar', false, 1990, false);
 INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1052, 'bleg_contact_user', 'varchar', false, 1991, false);
 INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1061, 'pidflo_mode_id', 'smallint', false, 1998, false);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1062, 'auth_realm', 'varchar', false, 1999, false);
 
 
 

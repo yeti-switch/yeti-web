@@ -8,6 +8,7 @@
 #  id                    :integer(4)       not null, primary key
 #  append_headers        :string
 #  auth_password         :string
+#  auth_realm            :string
 #  auth_username         :string
 #  contact_uri           :string
 #  enabled               :boolean          default(TRUE), not null
@@ -62,6 +63,10 @@ class Equipment::SipOptionsProber < ApplicationRecord
   #  validates :contact_uri, format: URI::DEFAULT_PARSER.make_regexp(%w[sip])
   #  validates :from_uri, format: URI::DEFAULT_PARSER.make_regexp(%w[sip])
   #  validates :to_uri, format: URI::DEFAULT_PARSER.make_regexp(%w[sip])
+
+  before_validation do
+    self.auth_realm = auth_realm&.strip.presence
+  end
 
   include WithPaperTrail
 

@@ -49,7 +49,8 @@ RSpec.describe 'switch22.load_registrations_out' do
                              o_retry_delay: registration.retry_delay,
                              o_max_attempts: registration.max_attempts,
                              o_scheme_id: registration.sip_schema_id,
-                             o_sip_interface_name: registration.sip_interface_name
+                             o_sip_interface_name: registration.sip_interface_name,
+                             o_auth_realm: registration.auth_realm
                            }
                          end
                        )
@@ -82,7 +83,8 @@ RSpec.describe 'switch22.load_registrations_out' do
                                  o_retry_delay: registration.retry_delay,
                                  o_max_attempts: registration.max_attempts,
                                  o_scheme_id: registration.sip_schema_id,
-                                 o_sip_interface_name: registration.sip_interface_name
+                                 o_sip_interface_name: registration.sip_interface_name,
+                                 o_auth_realm: registration.auth_realm
                                }
                              ]
                            )
@@ -136,7 +138,8 @@ RSpec.describe 'switch22.load_registrations_out' do
                                  o_retry_delay: registration.retry_delay,
                                  o_max_attempts: registration.max_attempts,
                                  o_scheme_id: registration.sip_schema_id,
-                                 o_sip_interface_name: registration.sip_interface_name
+                                 o_sip_interface_name: registration.sip_interface_name,
+                                 o_auth_realm: registration.auth_realm
                                }
                              end
                            )

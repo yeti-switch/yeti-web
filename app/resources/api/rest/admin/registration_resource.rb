@@ -6,6 +6,7 @@ class Api::Rest::Admin::RegistrationResource < ::BaseResource
 
   attributes :auth_password,
              :auth_user,
+             :auth_realm,
              :contact,
              :display_username,
              :domain,

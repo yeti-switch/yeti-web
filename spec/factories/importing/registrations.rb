@@ -7,6 +7,7 @@
 #
 #  id                      :bigint(8)        not null, primary key
 #  auth_password           :string
+#  auth_realm              :string
 #  auth_user               :string
 #  contact                 :string
 #  display_username        :string
@@ -47,6 +48,7 @@ FactoryBot.define do
     route_set { [] }
     contact { nil }
     auth_password { nil }
+    auth_realm { nil }
     expire { nil }
     force_expire { false }
     error_string { nil }

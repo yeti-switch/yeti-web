@@ -457,6 +457,7 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'auth-enabled': gateway.auth_enabled,
         'auth-user': gateway.auth_user,
         'auth-password': gateway.auth_password,
+        'auth-realm': gateway.auth_realm,
         'auth-from-user': gateway.auth_from_user,
         'auth-from-domain': gateway.auth_from_domain,
         'term-route-set': gateway.term_route_set,
