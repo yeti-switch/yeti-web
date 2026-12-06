@@ -907,7 +907,9 @@ BEGIN
 END;
 $_$;
 
-SELECT * from switch22.preprocess('switch22', 'process_gw', false);
+set search_path TO switch22;
+SELECT * from switch22.preprocess_all();
+set search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
     }
   end
 
@@ -1735,7 +1737,9 @@ BEGIN
 END;
 $_$;
 
-SELECT * from switch22.preprocess('switch22', 'process_gw', false);
+set search_path TO switch22;
+SELECT * from switch22.preprocess_all();
+set search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 DROP FUNCTION switch22.load_sip_options_probers(i_node_id integer, i_registration_id integer);
 CREATE OR REPLACE FUNCTION switch22.load_sip_options_probers(i_node_id integer, i_registration_id integer DEFAULT NULL::integer) RETURNS TABLE(id integer, name character varying, ruri_domain character varying, ruri_username character varying, transport_protocol_id smallint, sip_schema_id smallint, from_uri character varying, to_uri character varying, contact_uri character varying, route_set character varying, "interval" smallint, append_headers character varying, sip_interface_name character varying, auth_username character varying, auth_password character varying, created_at timestamp with time zone, updated_at timestamp with time zone)
