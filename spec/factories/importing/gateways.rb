@@ -15,6 +15,7 @@
 #  auth_from_domain                   :string
 #  auth_from_user                     :string
 #  auth_password                      :string
+#  auth_realm                         :string
 #  auth_user                          :string
 #  codec_group_name                   :string
 #  codecs_payload_order               :string
@@ -157,6 +158,7 @@ FactoryBot.define do
     auth_enabled { false }
     auth_user { nil }
     auth_password { nil }
+    auth_realm { nil }
     term_route_set { [] }
     term_next_hop_for_replies { false }
     contractor_id { nil }

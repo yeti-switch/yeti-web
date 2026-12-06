@@ -7,6 +7,7 @@
 #
 #  id                    :integer(4)       not null, primary key
 #  auth_password         :string
+#  auth_realm            :string
 #  auth_user             :string
 #  contact               :string
 #  display_username      :string
@@ -49,6 +50,7 @@ FactoryBot.define do
       pop
       transport_protocol { Equipment::TransportProtocol.take }
       sequence(:sip_interface_name) { |n| "interface_#{n}" }
+      sequence(:auth_realm) { |n| "realm#{n}.example.com" }
     end
   end
 end

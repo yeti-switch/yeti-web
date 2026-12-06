@@ -7,6 +7,7 @@
 #
 #  id                      :bigint(8)        not null, primary key
 #  auth_password           :string
+#  auth_realm              :string
 #  auth_user               :string
 #  contact                 :string
 #  display_username        :string
@@ -44,7 +45,7 @@ class Importing::Registration < Importing::Base
   self.import_attributes = %w[name enabled
                               pop_id node_id domain
                               username display_username
-                              auth_user auth_password route_set contact
+                              auth_user auth_password auth_realm route_set contact
                               expire force_expire retry_delay max_attempts
                               transport_protocol_id sip_schema_id]
 

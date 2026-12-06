@@ -89,6 +89,7 @@ ActiveAdmin.register Importing::Gateway do
     column :auth_enabled
     column :auth_user
     column :auth_password
+    column :auth_realm
     column :auth_from_user
     column :auth_from_domain
 

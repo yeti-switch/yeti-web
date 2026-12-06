@@ -15,6 +15,7 @@
 #  auth_from_domain                   :string
 #  auth_from_user                     :string
 #  auth_password                      :string
+#  auth_realm                         :string
 #  auth_user                          :string
 #  codec_group_name                   :string
 #  codecs_payload_order               :string
@@ -193,7 +194,7 @@ class Importing::Gateway < Importing::Base
     acd_limit asr_limit short_calls_limit
     allow_termination allow_origination
     proxy_media
-    auth_enabled auth_user auth_password
+    auth_enabled auth_user auth_password auth_realm
     term_route_set
     term_next_hop orig_next_hop
     sdp_alines_filter_type_id

@@ -36,6 +36,7 @@ ActiveAdmin.register RealtimeData::SipOptionsProber, as: 'Sip Options Probers' d
     column :node, :node_link
     column 'SIP Options prober', :equipment_sip_options_prober_link
     column :append_headers
+    column :auth_realm
     column :contact
     column :from
     column :interval

@@ -50,6 +50,7 @@ RSpec.describe 'switch22.load_sip_options_probers' do
                              sip_interface_name: p.sip_interface_name,
                              auth_username: p.auth_username,
                              auth_password: p.auth_password,
+                             auth_realm: p.auth_realm,
                              created_at: anything,
                              updated_at: anything
                            }
@@ -85,6 +86,7 @@ RSpec.describe 'switch22.load_sip_options_probers' do
                                  sip_interface_name: p.sip_interface_name,
                                  auth_username: p.auth_username,
                                  auth_password: p.auth_password,
+                                 auth_realm: p.auth_realm,
                                  created_at: anything,
                                  updated_at: anything
                                }
@@ -133,6 +135,7 @@ RSpec.describe 'switch22.load_sip_options_probers' do
                                  sip_interface_name: p.sip_interface_name,
                                  auth_username: p.auth_username,
                                  auth_password: p.auth_password,
+                                 auth_realm: p.auth_realm,
                                  created_at: anything,
                                  updated_at: anything
                                }

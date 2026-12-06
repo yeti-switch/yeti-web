@@ -7,6 +7,7 @@
 #
 #  id                    :integer(4)       not null, primary key
 #  auth_password         :string
+#  auth_realm            :string
 #  auth_user             :string
 #  contact               :string
 #  display_username      :string
@@ -59,6 +60,10 @@ class Equipment::Registration < ApplicationRecord
   validates :retry_delay, numericality: { greater_than: 0, less_than_or_equal_to: PG_MAX_SMALLINT, allow_nil: false, only_integer: true }
   validates :max_attempts, numericality: { greater_than: 0, less_than_or_equal_to: PG_MAX_SMALLINT, allow_nil: true, only_integer: true }
   validates :sip_schema_id, inclusion: { in: SIP_SCHEMAS.keys }, allow_nil: false
+
+  before_validation do
+    self.auth_realm = auth_realm&.strip.presence
+  end
 
   include WithPaperTrail
 

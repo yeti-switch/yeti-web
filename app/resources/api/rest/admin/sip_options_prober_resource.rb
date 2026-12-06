@@ -6,6 +6,7 @@ class Api::Rest::Admin::SipOptionsProberResource < ::BaseResource
 
   attributes :append_headers,
              :auth_password,
+             :auth_realm,
              :auth_username,
              :contact_uri,
              :enabled,

@@ -17,6 +17,7 @@ ActiveAdmin.register Equipment::SipOptionsProber do
                  :from_uri,
                  :to_uri,
                  :auth_username,
+                 :auth_realm,
                  :route_set,
                  :contact_uri,
                  :interval,
@@ -30,7 +31,7 @@ ActiveAdmin.register Equipment::SipOptionsProber do
 
   permit_params :name, :enabled, :pop_id, :node_id,
                 :ruri_domain, :ruri_username, :from_uri, :to_uri, :contact_uri,
-                :auth_username, :route_set, :auth_password,
+                :auth_username, :route_set, :auth_password, :auth_realm,
                 :transport_protocol_id, :sip_schema_id, :append_headers,
                 :interval, :sip_interface_name
 
@@ -49,6 +50,7 @@ ActiveAdmin.register Equipment::SipOptionsProber do
     column :from_uri
     column :to_uri
     column :auth_username
+    column :auth_realm
     column :route_set
     column :contact_uri
     column :interval
@@ -86,6 +88,7 @@ ActiveAdmin.register Equipment::SipOptionsProber do
       if authorized?(:allow_auth_credentials)
         f.input :auth_password, as: :string
       end
+      f.input :auth_realm, hint: 'Leave empty to accept any realm'
       f.input :route_set, as: :newline_array_of_headers
       f.input :contact_uri
       f.input :interval
@@ -111,6 +114,7 @@ ActiveAdmin.register Equipment::SipOptionsProber do
       if authorized?(:allow_auth_credentials)
         row :auth_password
       end
+      row :auth_realm
       row :route_set
       row :contact_uri
       row :interval

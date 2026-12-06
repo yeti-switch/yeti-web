@@ -31,6 +31,7 @@ RSpec.describe 'Equipment Registrations export' do
         'Username' => registration.username,
         'Display username' => registration.display_username.to_s,
         'Auth user' => registration.auth_user.to_s,
+        'Auth realm' => registration.auth_realm.to_s,
         'Route set' => registration.route_set.to_s,
         'Contact' => registration.contact,
         'Expire' => registration.expire.to_s,

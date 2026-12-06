@@ -6,7 +6,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :host, :port, :resolve_ruri,
              :diversion_domain, :diversion_rewrite_rule, :diversion_rewrite_result,
              :src_name_rewrite_rule, :src_name_rewrite_result, :src_rewrite_rule, :src_rewrite_result,
-             :dst_rewrite_rule, :dst_rewrite_result, :auth_enabled, :auth_user, :auth_password, :auth_from_user,
+             :dst_rewrite_rule, :dst_rewrite_result, :auth_enabled, :auth_user, :auth_password, :auth_realm, :auth_from_user,
              :auth_from_domain, :term_route_set,
              :term_next_hop_for_replies, :term_next_hop, :term_append_headers_req,
              :orig_append_headers_req, :orig_append_headers_reply,
@@ -85,6 +85,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :auth_enabled, type: :boolean
   ransack_filter :auth_user, type: :string
   ransack_filter :auth_password, type: :string
+  ransack_filter :auth_realm, type: :string
   ransack_filter :term_next_hop_for_replies, type: :boolean
   ransack_filter :allow_termination, type: :boolean
   ransack_filter :allow_origination, type: :boolean
@@ -208,6 +209,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       auth_enabled
       auth_user
       auth_password
+      auth_realm
       auth_from_user
       auth_from_domain
       term_route_set

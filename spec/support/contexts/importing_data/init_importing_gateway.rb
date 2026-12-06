@@ -16,6 +16,7 @@ shared_context :init_importing_gateway do |args|
       auth_enabled: false,
       auth_user: '',
       auth_password: '',
+      auth_realm: nil,
       term_route_set: [],
       term_next_hop_for_replies: false,
       contractor_name: @contractor.name,
