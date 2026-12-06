@@ -93,6 +93,7 @@ en:
         transit_headers_from_termination: "Use comma as delimiter"
         contact_user: "Contact header userpart"
         incoming_auth_username: "Will be used for authentication of incoming INVITE and REGISTER requests"
+        auth_realm: "Digest authentication realm expected in 401/407 challenge. Leave empty to accept any realm"
         push_token: "Format <type>:<value>, type 0 - FCM, 1 - APNS, 2 - APNS Sandbox, 3 - Webhook"
         fake_180_timer: "Timeout in sec."
         rtp_timeout: "Timeout in sec., 0 - do not check RTP timeout, 1-600 - valid range"
@@ -116,6 +117,7 @@ en:
         from_uri: "From header URI in format sip:userpart@domain. Leave empty to generate automatically"
         to_uri: "From header URI in format sip:userpart@domain. Leave empty to use same value as R-URI"
         auth_username: "Username/password to use in case of 401/407 response"
+        auth_realm: "Digest authentication realm expected in 401/407 challenge. Leave empty to accept any realm"
         contact_uri: "From header URI in format sip:userpart@domain"
         interval: "OPTIONS sending interval in seconds"
         append_headers: "Custom headers to send in OPTIONS, separated by \\r\\n"
@@ -163,6 +165,7 @@ en:
         reverse_billing: "If enabled, vendor account balance is lowered"
       equipment_registration:
         contact: "Must be in URI format (sip:user@domain or sip:domain)"
+        auth_realm: "Digest authentication realm expected in 401/407 challenge. Leave empty to accept any realm"
         route_set: "Newline separated array of SIP Proxies URI. Example: <sip:sip-proxy.example.com;lr;transport=udp>"
       routing_numberlist_item:
         batch_key: "Enter multiple values separated by commas to create several objects"

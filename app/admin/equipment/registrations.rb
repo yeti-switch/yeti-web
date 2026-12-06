@@ -98,7 +98,7 @@ ActiveAdmin.register Equipment::Registration do
       if authorized?(:allow_auth_credentials)
         f.input :auth_password, as: :string
       end
-      f.input :auth_realm, hint: 'Leave empty to accept any realm'
+      f.input :auth_realm
 
       f.input :route_set, as: :newline_array_of_headers
 

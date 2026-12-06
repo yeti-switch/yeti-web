@@ -441,7 +441,7 @@ ActiveAdmin.register Gateway do
               f.input :auth_enabled
               f.input :auth_user
               f.input :auth_password, as: :string, input_html: { autocomplete: 'off' }
-              f.input :auth_realm, hint: 'Leave empty to accept any realm'
+              f.input :auth_realm
               f.input :auth_from_user
               f.input :auth_from_domain
 
