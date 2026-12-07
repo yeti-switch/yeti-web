@@ -12,7 +12,7 @@
 #  rows_count          :integer(4)
 #  status              :string           not null
 #  time_format         :string           default("with_timezone"), not null
-#  time_zone_name      :string
+#  time_zone_name      :string           not null
 #  type                :string           not null
 #  uuid                :uuid             not null
 #  created_at          :datetime
@@ -54,7 +54,8 @@ RSpec.describe CdrExport do
         uuid: be_present,
         created_at: be_within(1).of(Time.current),
         updated_at: be_within(1).of(Time.current),
-        customer_account_id: nil
+        customer_account_id: nil,
+        time_zone_name: 'UTC'
       }
     end
     let(:expected_cdr_export_attrs) do
@@ -84,9 +85,38 @@ RSpec.describe CdrExport do
       let(:create_params) do
         super().merge customer_account_id: account.id
       end
-      let!(:account) { FactoryBot.create(:account, :with_customer) }
+      let!(:account) { FactoryBot.create(:account, :with_customer, timezone: 'Europe/Kyiv') }
 
       include_examples :creates_cdr_export
+    end
+
+    context 'with time_zone_name' do
+      let(:create_params) do
+        super().merge time_zone_name: 'America/New_York'
+      end
+
+      include_examples :creates_cdr_export
+    end
+
+    context 'with empty time_zone_name' do
+      let(:create_params) do
+        super().merge time_zone_name: ''
+      end
+      let(:expected_cdr_export_attrs) do
+        super().merge time_zone_name: 'UTC'
+      end
+
+      include_examples :creates_cdr_export
+    end
+
+    context 'with invalid time_zone_name' do
+      let(:create_params) do
+        super().merge time_zone_name: 'invalid value'
+      end
+
+      include_examples :does_not_create_record, errors: {
+        time_zone_name: 'is not included in the list'
+      }
     end
 
     context 'with invalid customer_account_id' do
@@ -204,6 +234,18 @@ RSpec.describe CdrExport do
         fields: "can't be blank",
         filters: "can't be blank"
       }
+    end
+  end
+
+  describe '#update' do
+    subject { cdr_export.update(time_zone_name: '') }
+
+    let!(:cdr_export) { FactoryBot.create(:cdr_export, time_zone_name: 'Europe/Kyiv') }
+
+    it 'does not allow empty time_zone_name' do
+      expect(subject).to be(false)
+      expect(cdr_export.errors[:time_zone_name]).to include("can't be blank")
+      expect(cdr_export.reload.time_zone_name).to eq('Europe/Kyiv')
     end
   end
 

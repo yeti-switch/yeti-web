@@ -15523,7 +15523,7 @@ CREATE TABLE sys.cdr_exports (
     customer_account_id integer,
     uuid uuid DEFAULT public.uuid_generate_v1() NOT NULL,
     time_format character varying DEFAULT 'with_timezone'::character varying NOT NULL,
-    time_zone_name character varying
+    time_zone_name character varying NOT NULL
 );
 
 
@@ -20857,6 +20857,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261206130000'),
 ('20261206120000'),
 ('20261130120000'),
 ('20261006120000'),
