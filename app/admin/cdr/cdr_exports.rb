@@ -6,7 +6,10 @@ ActiveAdmin.register CdrExport, as: 'CDR Export' do
   actions :index, :show, :create, :new
   decorate_with CdrExportDecorator
 
-  acts_as_clone
+  acts_as_clone wrap_resource: lambda { |record|
+    record.fields = CdrExport.normalize_fields(record.fields)
+    record
+  }
   acts_as_audit
 
   controller do
@@ -19,7 +22,7 @@ ActiveAdmin.register CdrExport, as: 'CDR Export' do
     def build_new_resource
       record = super
       if params[:action] == 'new'
-        record.fields = CdrExport.where(type: CdrExport::TYPE_BASE).last&.fields || []
+        record.fields = CdrExport.normalize_fields(CdrExport.where(type: CdrExport::TYPE_BASE).last&.fields || [])
         record.time_zone_name ||= CdrExport::DEFAULT_TIME_ZONE_NAME
       end
       record
@@ -191,7 +194,7 @@ ActiveAdmin.register CdrExport, as: 'CDR Export' do
       f.input :fields,
               as: :select,
               multiple: true,
-              collection: (f.object.fields | CdrExport.allowed_fields.sort),
+              collection: CdrExport.fields_collection(f.object.fields),
               input_html: { class: 'tom-select-sortable' },
               required: true
 
