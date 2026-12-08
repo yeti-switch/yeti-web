@@ -15,6 +15,12 @@ function tomSelectRenderItemFunc(data, escape) {
     return '<div><span class="item-text">' + escape(data.text) + '</span></div>'
 }
 
+// <option data-hint="..."> shows the hint in the dropdown only, not on the selected item
+function tomSelectRenderOptionFunc(data, escape) {
+    var hint = data.hint ? ' <span class="option-hint">' + escape(data.hint) + '</span>' : ''
+    return '<div>' + escape(data.text) + hint + '</div>'
+}
+
 function tomSelectRenderNoResultsFunc() {
     return '<div class="no-results">No results matched</div>'
 }
@@ -100,7 +106,8 @@ function initTomSelect(parent, options = {}) {
                 }
             },
             render: {
-                item: tomSelectRenderItemFunc
+                item: tomSelectRenderItemFunc,
+                option: tomSelectRenderOptionFunc
             },
             ...options
         })

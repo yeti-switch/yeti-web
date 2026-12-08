@@ -183,7 +183,7 @@ class CdrExport < ApplicationRecord
 
   validates :status, :fields, :filters, presence: true
   validate :validate_filters
-  validate :validate_fields
+  validate :validate_fields, if: :will_save_change_to_fields?
   validate :validate_customer_account
 
   validates :time_zone_name, presence: true, inclusion: { in: proc { Yeti::TimeZoneHelper.all }, allow_blank: true }
@@ -224,14 +224,52 @@ class CdrExport < ApplicationRecord
     FiltersModel.attribute_types.keys.map(&:to_s)
   end
 
-  # any cdr columns
+  JOIN_NAME_FIELDS = {
+    'customer_name' => { column: 'customer_id', model: 'Contractor', filter: :customer_id_eq },
+    'vendor_name' => { column: 'vendor_id', model: 'Contractor', filter: :vendor_id_eq },
+    'customer_acc_name' => { column: 'customer_acc_id', model: 'Account', filter: :customer_acc_id_eq },
+    'vendor_acc_name' => { column: 'vendor_acc_id', model: 'Account', filter: :vendor_acc_id_eq },
+    'orig_gw_name' => { column: 'orig_gw_id', model: 'Gateway', filter: :orig_gw_id_eq },
+    'term_gw_name' => { column: 'term_gw_id', model: 'Gateway', filter: :term_gw_id_eq }
+  }.freeze
+
+  CASE_NAME_FIELDS = {
+    'disconnect_initiator' => { column: 'disconnect_initiator_id', names: -> { Cdr::Cdr::DISCONNECT_INITIATORS } },
+    'customer_currency' => { column: 'customer_currency_id', names: -> { Billing::Currency.pluck(:id, :name).to_h } },
+    'vendor_currency' => { column: 'vendor_currency_id', names: -> { Billing::Currency.pluck(:id, :name).to_h } },
+    'auth_orig_transport_protocol' => {
+      column: 'auth_orig_transport_protocol_id', names: -> { Equipment::TransportProtocol.pluck(:id, :name).to_h }
+    },
+    'sign_orig_transport_protocol' => {
+      column: 'sign_orig_transport_protocol_id', names: -> { Equipment::TransportProtocol.pluck(:id, :name).to_h }
+    },
+    'sign_term_transport_protocol' => {
+      column: 'sign_term_transport_protocol_id', names: -> { Equipment::TransportProtocol.pluck(:id, :name).to_h }
+    },
+    'lega_ss_status' => { column: 'lega_ss_status_id', names: -> { Cdr::Cdr::SS_STATUSES } },
+    'legb_ss_status' => { column: 'legb_ss_status_id', names: -> { Cdr::Cdr::SS_STATUSES } }
+  }.freeze
+
+  # replaces id fields with the name fields that superseded them and drops fields that are no longer allowed
+  def self.normalize_fields(fields)
+    replacements = CASE_NAME_FIELDS.to_h { |name, opts| [opts[:column], name] }
+    fields.map { |f| replacements.fetch(f, f) }.uniq & allowed_fields
+  end
+
+  def self.fields_collection(selected = [])
+    (selected | allowed_fields.sort).map do |f|
+      opts = JOIN_NAME_FIELDS[f]
+      opts ? [f, f, { 'data-hint' => "resolved from #{opts[:column]}" }] : [f, f]
+    end
+  end
+
   def self.allowed_fields
-    Cdr::Cdr.column_names + %w[
+    Cdr::Cdr.column_names - CASE_NAME_FIELDS.values.pluck(:column) + %w[
       src_country_name
       dst_country_name
       src_network_name
       dst_network_name
-    ]
+    ] + JOIN_NAME_FIELDS.keys + CASE_NAME_FIELDS.keys
   end
 
   define_memoizable :filters_json, apply: -> { filters.as_json.symbolize_keys }
@@ -307,6 +345,10 @@ class CdrExport < ApplicationRecord
         'src_n.name AS "Src Network Name"'
       when 'dst_network_name'
         'dst_n.name AS "Dst Network Name"'
+      when *JOIN_NAME_FIELDS.keys
+        "#{f}.name AS \"#{f.titleize}\""
+      when *CASE_NAME_FIELDS.keys
+        "#{case_name_sql(f)} AS \"#{f.titleize}\""
       when *Cdr::Cdr::TIME_SPECIFIC_FIELDS
         format_time_field(f)
       else
@@ -349,7 +391,33 @@ class CdrExport < ApplicationRecord
       scope = scope.joins('LEFT JOIN external_data.networks as dst_n ON cdr.cdr.dst_network_id = dst_n.id')
     end
 
+    (fields & JOIN_NAME_FIELDS.keys).each do |f|
+      column = JOIN_NAME_FIELDS[f][:column]
+      scope = scope.joins("LEFT JOIN (#{join_names_sql(f)}) AS #{f}(id, name) ON cdr.cdr.#{column} = #{f}.id")
+    end
+
     scope
+  end
+
+  def join_names_sql(field)
+    opts = JOIN_NAME_FIELDS[field]
+    records = opts[:model].constantize.all
+    records = records.where(id: filters_json[opts[:filter]]) if filters_json[opts[:filter]].present?
+    rows = records.pluck(:id, :name)
+    return 'SELECT NULL::integer, NULL::varchar WHERE false' if rows.empty?
+
+    conn = Cdr::Cdr.connection
+    "VALUES #{rows.map { |id, name| "(#{id.to_i}, #{conn.quote(name)})" }.join(', ')}"
+  end
+
+  def case_name_sql(field)
+    opts = CASE_NAME_FIELDS[field]
+    names = opts[:names].call
+    return "cdr.cdr.#{opts[:column]}::varchar" if names.empty?
+
+    conn = Cdr::Cdr.connection
+    whens = names.sort.map { |id, name| "WHEN #{id.to_i} THEN #{conn.quote(name)}" }.join(' ')
+    "CASE cdr.cdr.#{opts[:column]} #{whens} ELSE cdr.cdr.#{opts[:column]}::varchar END"
   end
 
   def join_type_for(filter)

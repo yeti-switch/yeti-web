@@ -249,6 +249,51 @@ RSpec.describe CdrExport do
     end
   end
 
+  describe '#update with fields that are no longer allowed' do
+    let!(:cdr_export) { FactoryBot.create(:cdr_export, :completed) }
+
+    before { cdr_export.update_columns(fields: %w[id disconnect_initiator_id]) }
+
+    it 'saves when fields are not changed' do
+      expect(cdr_export.reload.update(status: CdrExport::STATUS_DELETED)).to be(true)
+    end
+
+    it 'validates fields when they are changed' do
+      expect(cdr_export.reload.update(fields: %w[id customer_currency_id])).to be(false)
+      expect(cdr_export.errors[:fields]).to include('customer_currency_id not allowed')
+    end
+  end
+
+  describe '.normalize_fields' do
+    subject { described_class.normalize_fields(fields) }
+
+    let(:fields) { %w[time_start disconnect_initiator_id duration disconnect_initiator lega_ss_status_id unknown_field] }
+
+    it 'replaces id fields with their name fields and drops unknown ones' do
+      expect(subject).to eq(%w[time_start disconnect_initiator duration lega_ss_status])
+    end
+  end
+
+  describe '.fields_collection' do
+    subject { described_class.fields_collection(selected) }
+
+    let(:selected) { %w[disconnect_initiator_id] }
+
+    it 'adds a source column hint to fields resolved from the primary DB' do
+      expect(subject).to include(
+        %w[id id],
+        ['customer_name', 'customer_name', { 'data-hint' => 'resolved from customer_id' }],
+        ['orig_gw_name', 'orig_gw_name', { 'data-hint' => 'resolved from orig_gw_id' }],
+        %w[disconnect_initiator disconnect_initiator],
+        %w[src_country_name src_country_name]
+      )
+    end
+
+    it 'keeps already selected fields first' do
+      expect(subject.first).to eq(%w[disconnect_initiator_id disconnect_initiator_id])
+    end
+  end
+
   describe '#export_sql' do
     subject do
       cdr_export.export_sql
@@ -313,6 +358,108 @@ RSpec.describe CdrExport do
       end
 
       include_examples :returns_correct_sql
+    end
+
+    context 'with customer_name field' do
+      let(:fields) { %w[id customer_name] }
+      let(:filters) { super().merge customer_id_eq: customer.id }
+      let!(:customer) { FactoryBot.create(:customer, name: "O'Customer") }
+      let!(:other_customer) { FactoryBot.create(:customer) }
+      let(:expected_sql) do
+        [
+          'SELECT cdr.cdr.id AS "ID", customer_name.name AS "Customer Name"',
+          'FROM "cdr"."cdr"',
+          "LEFT JOIN (VALUES (#{customer.id}, 'O''Customer')) AS customer_name(id, name) ON cdr.cdr.customer_id = customer_name.id",
+          'WHERE',
+          "(\"cdr\".\"cdr\".\"time_start\" >= '2018-01-01 00:00:00'",
+          'AND',
+          "\"cdr\".\"cdr\".\"time_start\" <= '2018-03-01 00:00:00'",
+          'AND',
+          "\"cdr\".\"cdr\".\"customer_id\" = #{customer.id})",
+          'ORDER BY cdr.cdr.time_start DESC'
+        ].join(' ')
+      end
+
+      include_examples :returns_correct_sql
+
+      it 'exports the customer name' do
+        cdr = FactoryBot.create(:cdr, customer_id: customer.id, time_start: Time.zone.parse('2018-02-01'))
+        rows = Cdr::Cdr.connection.select_rows(subject)
+        expect(rows).to eq([[cdr.id, "O'Customer"]])
+      end
+
+      context 'when customer does not exist' do
+        let(:filters) { super().merge customer_id_eq: 999_999 }
+        let(:expected_sql) do
+          [
+            'SELECT cdr.cdr.id AS "ID", customer_name.name AS "Customer Name"',
+            'FROM "cdr"."cdr"',
+            'LEFT JOIN (SELECT NULL::integer, NULL::varchar WHERE false) AS customer_name(id, name) ON cdr.cdr.customer_id = customer_name.id',
+            'WHERE',
+            "(\"cdr\".\"cdr\".\"time_start\" >= '2018-01-01 00:00:00'",
+            'AND',
+            "\"cdr\".\"cdr\".\"time_start\" <= '2018-03-01 00:00:00'",
+            'AND',
+            '"cdr"."cdr"."customer_id" = 999999)',
+            'ORDER BY cdr.cdr.time_start DESC'
+          ].join(' ')
+        end
+
+        include_examples :returns_correct_sql
+      end
+    end
+
+    context 'with all name lookup fields' do
+      let(:fields) { %w[id] + described_class::JOIN_NAME_FIELDS.keys + described_class::CASE_NAME_FIELDS.keys }
+      let!(:customer) { FactoryBot.create(:customer) }
+      let!(:customer_acc) { FactoryBot.create(:account, contractor: customer) }
+      let!(:vendor) { FactoryBot.create(:vendor) }
+      let!(:vendor_acc) { FactoryBot.create(:account, contractor: vendor) }
+      let!(:orig_gw) { FactoryBot.create(:gateway, contractor: customer) }
+      let!(:term_gw) { FactoryBot.create(:gateway, contractor: vendor) }
+      let!(:cdr) do
+        FactoryBot.create(
+          :cdr,
+          time_start: Time.zone.parse('2018-02-01'),
+          customer_id: customer.id,
+          customer_acc_id: customer_acc.id,
+          vendor_id: vendor.id,
+          vendor_acc_id: vendor_acc.id,
+          orig_gw_id: orig_gw.id,
+          term_gw_id: term_gw.id,
+          disconnect_initiator_id: Cdr::Cdr::DISCONNECT_INITIATOR_DEST,
+          customer_currency_id: 0,
+          vendor_currency_id: 0,
+          auth_orig_transport_protocol_id: 1,
+          sign_orig_transport_protocol_id: 2,
+          sign_term_transport_protocol_id: 3,
+          lega_ss_status_id: Cdr::Cdr::SS_STATUS_INVALID,
+          legb_ss_status_id: Cdr::Cdr::SS_STATUS_A
+        )
+      end
+
+      it 'exports raw id when there is no name for it' do
+        cdr.update_columns(sign_orig_transport_protocol_id: 6, disconnect_initiator_id: 4)
+        row = Cdr::Cdr.connection.select_rows(subject).first
+        expect(row[fields.index('sign_orig_transport_protocol')]).to eq('6')
+        expect(row[fields.index('disconnect_initiator')]).to eq('4')
+      end
+
+      it 'does not allow replaced id fields' do
+        expect(described_class.allowed_fields).not_to include(*described_class::CASE_NAME_FIELDS.values.pluck(:column))
+      end
+
+      it 'exports names' do
+        rows = Cdr::Cdr.connection.select_rows(subject)
+        expect(rows).to eq(
+          [[
+            cdr.id,
+            customer.name, vendor.name, customer_acc.name, vendor_acc.name, orig_gw.name, term_gw.name,
+            'Destination', Billing::Currency.find(0).name, Billing::Currency.find(0).name,
+            'UDP', 'TCP', 'TLS', 'Invalid', 'A'
+          ]]
+        )
+      end
     end
 
     context 'when time-format = "round_to_seconds"' do
