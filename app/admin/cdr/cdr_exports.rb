@@ -20,6 +20,7 @@ ActiveAdmin.register CdrExport, as: 'CDR Export' do
       record = super
       if params[:action] == 'new'
         record.fields = CdrExport.where(type: CdrExport::TYPE_BASE).last&.fields || []
+        record.time_zone_name ||= CdrExport::DEFAULT_TIME_ZONE_NAME
       end
       record
     end
@@ -204,8 +205,9 @@ ActiveAdmin.register CdrExport, as: 'CDR Export' do
 
       f.input :time_zone_name,
              as: :select,
+             include_blank: false,
              input_html: { class: 'tom-select' },
-             collection: Yeti::TimeZoneHelper.all
+             collection: Yeti::TimeZoneHelper.all | [f.object.time_zone_name.presence].compact
     end
     f.inputs 'Filters', for: [:filters, f.object.filters] do |ff|
       # accounts = Account.order(:name)

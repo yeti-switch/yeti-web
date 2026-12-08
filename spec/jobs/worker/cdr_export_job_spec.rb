@@ -53,6 +53,8 @@ RSpec.describe Worker::CdrExportJob, type: :job do
 
   shared_context :performs_cdr_export_to_storage do
     it 'SQL request copy to STDOUT should be performed' do
+      allow(Cdr::Cdr.connection).to receive(:execute).and_call_original
+      expect(Cdr::Base.connection).to receive(:execute).with("SET LOCAL timezone TO 'UTC'").and_call_original
       expect(Cdr::Cdr.connection).to receive(:execute).with("COPY (#{export_sql}) TO STDOUT WITH (FORMAT CSV, HEADER, FORCE_QUOTE *);").and_call_original
       subject
     end

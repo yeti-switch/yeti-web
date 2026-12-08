@@ -10,10 +10,9 @@ module Worker
       Cdr::Base.transaction do
         @cdr_export = CdrExport.find(cdr_export_id)
 
-        if cdr_export.time_zone_name.present?
-          sanitized_time_zone = Cdr::Base.sanitize_sql(['SET LOCAL timezone TO ?', cdr_export.time_zone_name])
-          Cdr::Base.connection.execute(sanitized_time_zone)
-        end
+        time_zone_name = cdr_export.time_zone_name.presence || CdrExport::DEFAULT_TIME_ZONE_NAME
+        sanitized_time_zone = Cdr::Base.sanitize_sql(['SET LOCAL timezone TO ?', time_zone_name])
+        Cdr::Base.connection.execute(sanitized_time_zone)
 
         rows_count = if CdrExport.s3_storage_configured?
                        export_to_storage!
@@ -31,7 +30,7 @@ module Worker
       logger.error { e.message }
       logger.error { e.backtrace.join("\n") }
       capture_error(e)
-      cdr_export.update!(status: CdrExport::STATUS_FAILED)
+      cdr_export.update_columns(status: CdrExport::STATUS_FAILED, updated_at: Time.current)
     ensure
       # ping callback_url
       if cdr_export.callback_url.present?

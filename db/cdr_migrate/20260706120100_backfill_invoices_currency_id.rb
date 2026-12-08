@@ -19,6 +19,11 @@ class BackfillInvoicesCurrencyId < ActiveRecord::Migration[7.2]
         execute("UPDATE billing.invoices SET currency_id = #{currency_id} WHERE account_id = #{account_id}")
       end
     end
+    orphan_account_ids = select_values('SELECT DISTINCT account_id FROM billing.invoices WHERE currency_id IS NULL')
+    unless orphan_account_ids.empty?
+      updated = exec_update('UPDATE billing.invoices SET currency_id = 0 WHERE currency_id IS NULL')
+      say "#{updated} invoices of missing accounts #{orphan_account_ids.sort.join(', ')} fall back to currency_id 0"
+    end
     change_column_null 'billing.invoices', :currency_id, false
   end
 

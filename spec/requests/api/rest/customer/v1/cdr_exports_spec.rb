@@ -52,7 +52,8 @@ RSpec.describe Api::Rest::Customer::V1::CdrExportsController, type: :request do
         uuid: be_present,
         created_at: be_within(1).of(Time.current),
         updated_at: be_within(1).of(Time.current),
-        customer_account_id: account.id
+        customer_account_id: account.id,
+        time_zone_name: 'UTC'
       }
     end
     let(:expected_cdr_export_filters) do
@@ -87,7 +88,7 @@ RSpec.describe Api::Rest::Customer::V1::CdrExportsController, type: :request do
         }
       }
     end
-    let!(:account) { FactoryBot.create(:account, contractor: customer).reload }
+    let!(:account) { FactoryBot.create(:account, contractor: customer, timezone: 'America/New_York').reload }
     let(:cdr_export) { CdrExport.last! }
 
     include_examples :creates_cdr_export
@@ -116,9 +117,8 @@ RSpec.describe Api::Rest::Customer::V1::CdrExportsController, type: :request do
 
       context 'is empty' do
         let(:json_api_attributes) { super().merge 'time-zone-name': '' }
-        let(:expected_cdr_export_attrs) { super().merge time_zone_name: '' }
 
-        it 'should create CDR export' do
+        it 'should create CDR export with UTC' do
           subject
           expect(response_json[:errors]).to eq nil
 

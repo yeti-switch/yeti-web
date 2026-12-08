@@ -51,6 +51,7 @@ RSpec.describe 'Create new CDR export', js: true do
         callback_url: '',
         fields: %w[success id],
         status: 'Pending',
+        time_zone_name: 'UTC',
         filters: a_kind_of(CdrExport::FiltersModel)
       )
       expect(cdr_export.filters_json).to match(

@@ -12,7 +12,7 @@
 #  rows_count          :integer(4)
 #  status              :string           not null
 #  time_format         :string           default("with_timezone"), not null
-#  time_zone_name      :string
+#  time_zone_name      :string           not null
 #  type                :string           not null
 #  uuid                :uuid             not null
 #  created_at          :datetime
@@ -162,6 +162,8 @@ class CdrExport < ApplicationRecord
   WITHOUT_TIMEZONE_TIME_FORMAT = 'without_timezone'
   ROUND_TO_SECONDS_TIME_FORMAT = 'round_to_seconds'
 
+  DEFAULT_TIME_ZONE_NAME = 'UTC'
+
   ALLOWED_TIME_FORMATS = [
     WITH_TIMEZONE_TIME_FORMAT,
     WITHOUT_TIMEZONE_TIME_FORMAT,
@@ -184,11 +186,12 @@ class CdrExport < ApplicationRecord
   validate :validate_fields
   validate :validate_customer_account
 
-  validates :time_zone_name, inclusion: { in: proc { Yeti::TimeZoneHelper.all } }, allow_nil: true, allow_blank: true
+  validates :time_zone_name, presence: true, inclusion: { in: proc { Yeti::TimeZoneHelper.all }, allow_blank: true }
 
   before_validation(on: :create) do
     self.status ||= STATUS_PENDING
     self.type ||= TYPE_BASE
+    self.time_zone_name = time_zone_name.presence || DEFAULT_TIME_ZONE_NAME
   end
 
   after_create :enqueue_export_job
