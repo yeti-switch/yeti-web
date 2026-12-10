@@ -323,8 +323,10 @@ RSpec.describe 'MCP cdr_report tool', type: :request do
 
       expect(result['isError']).to be_falsey
       expect(captured[:sql]).to include('customer_id AS customer_uuid')
-      expect(rows.first).to eq('customer_uuid' => customer.uuid, 'calls' => 10)
-      expect(error_text).not_to include(customer.id.to_s)
+      expect(JSON.parse(error_text)).to eq(
+        'rows' => 1,
+        'data' => [{ 'customer_uuid' => customer.uuid, 'calls' => 10 }]
+      )
     end
 
     it 'has no dimension or filter for the raw contractor id' do
