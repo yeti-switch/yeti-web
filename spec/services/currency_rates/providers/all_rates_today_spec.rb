@@ -142,6 +142,24 @@ RSpec.describe CurrencyRates::Providers::AllRatesToday, '#rates' do
     end
   end
 
+  context 'when one side of a buy and sell pair is unusable' do
+    let(:base) { 'BRL' }
+    let(:table) do
+      [
+        { base: 'USD', quote: 'BRL', type: 'buy', value: nil },
+        { base: 'USD', quote: 'BRL', type: 'sell', value: 5.0 },
+        { base: 'EUR', quote: 'BRL', type: 'buy', value: 0 },
+        { base: 'EUR', quote: 'BRL', type: 'sell', value: 10.0 },
+        { base: 'EUR', quote: 'BRL', type: 'tt_buy', value: 6.0 },
+        { base: 'EUR', quote: 'BRL', type: 'tt_sell', value: 10.0 }
+      ]
+    end
+
+    it 'skips the pair or uses its telegraphic transfer quotes' do
+      expect(subject).to eq('BRL' => 1.0, 'EUR' => 8.0)
+    end
+  end
+
   context 'when a row has an unusable type or value' do
     let(:table) do
       [

@@ -35,8 +35,8 @@ module CurrencyRates
       def home_quotes(data)
         raise Error, "#{label} table for #{bank_code} is stale, last published #{data['rate_date']}" if data['stale']
 
-        pairs = data.fetch('rates').group_by { |row| row.values_at('base', 'quote') }
-                    .transform_values { |rows| mid_rate(rows) }.compact
+        rows_by_pair = data.fetch('rates').group_by { |row| row.values_at('base', 'quote') }
+        pairs = rows_by_pair.transform_values { |rows| mid_rate(rows) }.compact
         home = pairs.keys.flatten.tally.max_by(&:last)&.first
         raise Error, "#{label} table for #{bank_code} has no usable rates" if home.nil?
 
@@ -48,9 +48,8 @@ module CurrencyRates
 
       def mid_rate(rows)
         values = rows.to_h { |row| [row.fetch('type'), row.fetch('value').to_f] }
-        rate = values.values_at(*MID_RATE_TYPES).compact.first
-        rate ||= buy_sell_mean(values)
-        rate if rate&.positive?
+        values = values.select { |_type, value| value.positive? && value.finite? }
+        values.values_at(*MID_RATE_TYPES).compact.first || buy_sell_mean(values)
       end
 
       def buy_sell_mean(values)
