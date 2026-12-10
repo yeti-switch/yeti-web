@@ -68,7 +68,6 @@
 #  customer_acc_id              :integer(4)
 #  customer_auth_id             :integer(4)
 #  customer_id                  :integer(4)
-#  customer_invoice_id          :integer(4)
 #  destination_id               :integer(4)
 #  destination_rate_policy_id   :integer(4)
 #  dialpeer_id                  :integer(4)
@@ -88,7 +87,6 @@
 #  term_gw_id                   :integer(4)
 #  vendor_acc_id                :integer(4)
 #  vendor_id                    :integer(4)
-#  vendor_invoice_id            :integer(4)
 #
 # Indexes
 #
@@ -116,8 +114,6 @@ class Report::CustomData < Cdr::Base
   belongs_to :customer_acc, class_name: 'Account', foreign_key: :customer_acc_id, optional: true
   belongs_to :vendor, class_name: 'Contractor', foreign_key: :vendor_id, optional: true # ,:conditions => {:vendor => true}
   belongs_to :customer, class_name: 'Contractor', foreign_key: :customer_id, optional: true # ,  :conditions => {:customer => true}
-  belongs_to :vendor_invoice, class_name: 'Billing::Invoice', foreign_key: :vendor_invoice_id, optional: true
-  belongs_to :customer_invoice, class_name: 'Billing::Invoice', foreign_key: :customer_invoice_id, optional: true
   belongs_to :node, class_name: 'Node', foreign_key: :node_id, optional: true
   belongs_to :pop, class_name: 'Pop', foreign_key: :pop_id, optional: true
   belongs_to :dst_country, class_name: 'System::Country', foreign_key: :dst_country_id, optional: true

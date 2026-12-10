@@ -118,7 +118,6 @@
 #  customer_currency_id            :integer(2)
 #  customer_external_id            :bigint(8)
 #  customer_id                     :integer(4)
-#  customer_invoice_id             :integer(4)
 #  destination_id                  :integer(4)
 #  destination_rate_policy_id      :integer(4)
 #  dialpeer_id                     :integer(4)
@@ -157,7 +156,6 @@
 #  vendor_currency_id              :integer(2)
 #  vendor_external_id              :bigint(8)
 #  vendor_id                       :integer(4)
-#  vendor_invoice_id               :integer(4)
 #
 # Indexes
 #

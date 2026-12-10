@@ -55,8 +55,6 @@ ActiveAdmin.register Report::IntervalData, as: 'IntervalItem' do
     f.filter :customer_auth_id, if: proc { parent.group_by.include?('customer_auth_id') }
     f.account_filter :vendor_acc_id, label: 'Vendor acc', if: proc { parent.group_by.include?('vendor_acc_id') }
     f.account_filter :customer_acc_id, label: 'Customer acc', if: proc { parent.group_by.include?('customer_acc_id') }
-    f.filter :vendor_invoice_id, if: proc { parent.group_by.include?('vendor_invoice_id') }
-    f.filter :customer_invoice_id, if: proc { parent.group_by.include?('customer_invoice_id') }
     f.filter :node_id, if: proc { parent.group_by.include?('node_id') }
     f.filter :pop_id, if: proc { parent.group_by.include?('pop_id') }
     f.filter :dst_country_id, if: proc { parent.group_by.include?('dst_country_id') }

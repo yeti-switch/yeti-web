@@ -41,8 +41,6 @@ class Api::Rest::Admin::CdrResource < BaseResource
              :sign_term_local_port,
              :orig_call_id,
              :term_call_id,
-             :vendor_invoice_id,
-             :customer_invoice_id,
              :local_tag,
              :destination_initial_rate,
              :dialpeer_initial_rate,
@@ -275,8 +273,6 @@ class Api::Rest::Admin::CdrResource < BaseResource
   ransack_filter :sign_term_local_port, type: :number
   ransack_filter :orig_call_id, type: :string
   ransack_filter :term_call_id, type: :string
-  ransack_filter :vendor_invoice_id, type: :number
-  ransack_filter :customer_invoice_id, type: :number
   ransack_filter :local_tag, type: :string
   ransack_filter :destination_initial_rate, type: :number
   ransack_filter :dialpeer_initial_rate, type: :number

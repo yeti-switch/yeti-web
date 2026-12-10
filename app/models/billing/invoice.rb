@@ -125,9 +125,6 @@ class Billing::Invoice < Cdr::Base
               mapping: { type_id: :id },
               constructor: ->(type_id) { Billing::InvoiceType.find(type_id) }
 
-  has_many :vendor_cdrs, class_name: 'Cdr::Cdr', foreign_key: 'vendor_invoice_id'
-  has_many :customer_cdrs, class_name: 'Cdr::Cdr', foreign_key: 'customer_invoice_id'
-
   belongs_to :account, class_name: 'Account', foreign_key: 'account_id'
   belongs_to :contractor, class_name: 'Contractor', foreign_key: :contractor_id, optional: true # , :conditions => {:customer => true}act
   # Currencies live in the primary DB while invoices live in the CDR DB, so this

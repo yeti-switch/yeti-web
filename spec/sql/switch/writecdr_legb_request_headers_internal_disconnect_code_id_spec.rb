@@ -465,8 +465,6 @@ RSpec.describe 'switch.writecdr()' do
                      sign_term_local_port: legb_local_port,
                      orig_call_id: 'dhgxlgaifhhmovy@elo',
                      term_call_id: '08889A81-5ABE27EE000480C0-EE666700',
-                     vendor_invoice_id: nil,
-                     customer_invoice_id: nil,
                      local_tag: '73F4856A-5ABE27EE00047ECE-CD83B700',
                      legb_local_tag: '99F4856A-5ABE27EE00047ECE-CD83B711',
                      legb_ruri: 'sip:ruri@example.com:8090;transport=TCP',
