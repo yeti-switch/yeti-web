@@ -472,8 +472,6 @@ CREATE TABLE cdr.cdr (
     sign_term_local_port integer,
     orig_call_id character varying,
     term_call_id character varying,
-    vendor_invoice_id integer,
-    customer_invoice_id integer,
     local_tag character varying,
     destination_initial_rate numeric,
     dialpeer_initial_rate numeric,
@@ -2561,8 +2559,6 @@ CREATE TABLE reports.cdr_custom_report_data (
     sign_term_port integer,
     sign_term_local_ip character varying,
     sign_term_local_port integer,
-    vendor_invoice_id integer,
-    customer_invoice_id integer,
     destination_initial_rate numeric,
     dialpeer_initial_rate numeric,
     destination_initial_interval integer,
@@ -2761,8 +2757,6 @@ CREATE TABLE reports.cdr_interval_report_data (
     sign_term_local_port integer,
     orig_call_id character varying,
     term_call_id character varying,
-    vendor_invoice_id integer,
-    customer_invoice_id integer,
     local_tag character varying,
     log_sip boolean,
     log_rtp boolean,
@@ -4626,6 +4620,7 @@ ALTER TABLE ONLY sys.config
 SET search_path TO cdr, reports, billing, public;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261209120000'),
 ('20260706120100'),
 ('20260706120000'),
 ('20260705140100'),

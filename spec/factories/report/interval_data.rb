@@ -60,7 +60,6 @@
 #  customer_acc_id              :integer(4)
 #  customer_auth_id             :integer(4)
 #  customer_id                  :integer(4)
-#  customer_invoice_id          :integer(4)
 #  destination_id               :integer(4)
 #  destination_rate_policy_id   :integer(4)
 #  dialpeer_id                  :integer(4)
@@ -78,7 +77,6 @@
 #  term_gw_id                   :integer(4)
 #  vendor_acc_id                :integer(4)
 #  vendor_id                    :integer(4)
-#  vendor_invoice_id            :integer(4)
 #
 # Indexes
 #

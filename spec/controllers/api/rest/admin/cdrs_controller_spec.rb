@@ -469,8 +469,6 @@ RSpec.describe Api::Rest::Admin::CdrsController, type: :controller do
     it_behaves_like :jsonapi_filters_by_number_field, :sign_term_local_port
     it_behaves_like :jsonapi_filters_by_string_field, :orig_call_id
     it_behaves_like :jsonapi_filters_by_string_field, :term_call_id
-    it_behaves_like :jsonapi_filters_by_number_field, :vendor_invoice_id
-    it_behaves_like :jsonapi_filters_by_number_field, :customer_invoice_id
     it_behaves_like :jsonapi_filters_by_string_field, :local_tag
     it_behaves_like :jsonapi_filters_by_number_field, :destination_initial_rate
     it_behaves_like :jsonapi_filters_by_number_field, :dialpeer_initial_rate
@@ -601,8 +599,6 @@ RSpec.describe Api::Rest::Admin::CdrsController, type: :controller do
             'sign-term-local-port' => cdr.sign_term_local_port,
             'orig-call-id' => cdr.orig_call_id,
             'term-call-id' => cdr.term_call_id,
-            'vendor-invoice-id' => cdr.vendor_invoice_id,
-            'customer-invoice-id' => cdr.customer_invoice_id,
             'local-tag' => cdr.local_tag,
             'destination-initial-rate' => cdr.destination_initial_rate.to_s,
             'dialpeer-initial-rate' => cdr.dialpeer_initial_rate,

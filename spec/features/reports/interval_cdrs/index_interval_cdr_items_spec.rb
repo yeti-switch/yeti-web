@@ -27,8 +27,6 @@ RSpec.describe 'Index interval cdr interval items', js: true do
                       customer_auth: customer_auth,
                       vendor_acc: vendor_acc,
                       customer_acc: customer_acc,
-                      vendor_invoice: vendor_invoice,
-                      customer_invoice: customer_invoice,
                       node: node,
                       pop: pop,
                       dst_country: dst_country,
@@ -50,8 +48,6 @@ RSpec.describe 'Index interval cdr interval items', js: true do
       customer_acc_id
       vendor_id
       customer_id
-      vendor_invoice_id
-      customer_invoice_id
       node_id
       pop_id
       dst_country_id
@@ -73,8 +69,6 @@ RSpec.describe 'Index interval cdr interval items', js: true do
   let(:customer_auth) { FactoryBot.create(:customers_auth) }
   let(:vendor_acc) { FactoryBot.create(:account) }
   let(:customer_acc) { FactoryBot.create(:account, :with_customer) }
-  let(:vendor_invoice) { FactoryBot.create(:invoice, :approved, :auto_full, account: vendor_acc) }
-  let(:customer_invoice) { FactoryBot.create(:invoice, :approved, :auto_full, account: customer_acc) }
   let(:node) { FactoryBot.create(:node) }
   let(:pop) { FactoryBot.create(:pop) }
   let(:dst_country) { System::Country.take }
@@ -97,8 +91,6 @@ RSpec.describe 'Index interval cdr interval items', js: true do
     expect(row).to have_cell(:customer_auth, text: customer_auth.display_name)
     expect(row).to have_cell(:vendor_acc, text: vendor_acc.display_name)
     expect(row).to have_cell(:customer_acc, text: customer_acc.display_name)
-    expect(row).to have_cell(:vendor_invoice, text: vendor_invoice.display_name)
-    expect(row).to have_cell(:customer_invoice, text: customer_invoice.display_name)
     expect(row).to have_cell(:node, text: node.display_name)
     expect(row).to have_cell(:pop, text: pop.display_name)
     expect(row).to have_cell(:dst_country, text: dst_country.display_name)
@@ -128,8 +120,6 @@ RSpec.describe 'Index interval cdr interval items', js: true do
         'Customer acc',
         'Vendor',
         'Customer',
-        'Vendor invoice',
-        'Customer invoice',
         'Node',
         'Pop',
         'Dst country',
@@ -152,8 +142,6 @@ RSpec.describe 'Index interval cdr interval items', js: true do
           customer_acc.display_name,
           vendor.display_name,
           customer.display_name,
-          vendor_invoice.display_name,
-          customer_invoice.display_name,
           node.display_name,
           pop.display_name,
           dst_country.display_name,

@@ -33,8 +33,6 @@ class Report::CustomCdr < Cdr::Base
     vendor_acc_id
     customer_acc_id
     disconnect_initiator_id
-    vendor_invoice_id
-    customer_invoice_id
     destination_rate_policy_id
     node_id
     pop_id

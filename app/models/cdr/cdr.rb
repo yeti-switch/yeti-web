@@ -118,7 +118,6 @@
 #  customer_currency_id            :integer(2)
 #  customer_external_id            :bigint(8)
 #  customer_id                     :integer(4)
-#  customer_invoice_id             :integer(4)
 #  destination_id                  :integer(4)
 #  destination_rate_policy_id      :integer(4)
 #  dialpeer_id                     :integer(4)
@@ -157,7 +156,6 @@
 #  vendor_currency_id              :integer(2)
 #  vendor_external_id              :bigint(8)
 #  vendor_id                       :integer(4)
-#  vendor_invoice_id               :integer(4)
 #
 # Indexes
 #
@@ -246,8 +244,6 @@ class Cdr::Cdr < Cdr::Base
   belongs_to :customer_acc, class_name: 'Account', foreign_key: :customer_acc_id, optional: true
   belongs_to :vendor, class_name: 'Contractor', foreign_key: :vendor_id, optional: true # ,:conditions => {:vendor => true}
   belongs_to :customer, class_name: 'Contractor', foreign_key: :customer_id, optional: true # ,  :conditions => {:customer => true}
-  belongs_to :vendor_invoice, class_name: 'Billing::Invoice', foreign_key: :vendor_invoice_id, optional: true
-  belongs_to :customer_invoice, class_name: 'Billing::Invoice', foreign_key: :customer_invoice_id, optional: true
   belongs_to :node, class_name: 'Node', foreign_key: :node_id, optional: true
   belongs_to :pop, class_name: 'Pop', foreign_key: :pop_id, optional: true
   belongs_to :pop, class_name: 'Pop', foreign_key: :pop_id, optional: true
