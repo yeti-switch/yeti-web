@@ -11,9 +11,9 @@
 #  name              :string           not null
 #  created_at        :timestamptz
 #
-# Indexes
+# Unique Constraints
 #
-#  invoices_templates_name_key  (name) UNIQUE
+#  invoices_templates_name_key  (name)
 #
 FactoryBot.define do
   factory :invoice_template, class: 'Billing::InvoiceTemplate' do

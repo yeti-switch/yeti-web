@@ -10,14 +10,14 @@
 #  rpc_endpoint :string
 #  pop_id       :integer(4)       not null
 #
-# Indexes
-#
-#  node_name_key           (name) UNIQUE
-#  nodes_rpc_endpoint_key  (rpc_endpoint) UNIQUE
-#
 # Foreign Keys
 #
 #  node_pop_id_fkey  (pop_id => pops.id)
+#
+# Unique Constraints
+#
+#  node_name_key           (name)
+#  nodes_rpc_endpoint_key  (rpc_endpoint)
 #
 
 class RealtimeData::ActiveNode < Node

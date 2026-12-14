@@ -18,12 +18,15 @@
 #  network_prefixes_network_id_idx    (network_id)
 #  network_prefixes_prefix_key        (prefix,number_min_length,number_max_length) UNIQUE
 #  network_prefixes_prefix_range_idx  (((prefix)::prefix_range)) USING gist
-#  network_prefixes_uuid_key          (uuid) UNIQUE
 #
 # Foreign Keys
 #
 #  network_prefixes_country_id_fkey  (country_id => countries.id)
 #  network_prefixes_network_id_fkey  (network_id => networks.id)
+#
+# Unique Constraints
+#
+#  network_prefixes_uuid_key  (uuid)
 #
 RSpec.describe System::NetworkPrefix, type: :model do
   describe '#validate_prefix_uniqueness' do

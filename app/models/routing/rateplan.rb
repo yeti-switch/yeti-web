@@ -12,11 +12,11 @@
 #  external_id            :bigint(8)
 #  profit_control_mode_id :integer(2)       default(1), not null
 #
-# Indexes
+# Unique Constraints
 #
-#  rateplans_external_id_key  (external_id) UNIQUE
-#  rateplans_name_unique      (name) UNIQUE
-#  rateplans_uuid_key         (uuid) UNIQUE
+#  rateplans_external_id_key  (external_id)
+#  rateplans_name_unique      (name)
+#  rateplans_uuid_key         (uuid)
 #
 
 class Routing::Rateplan < ApplicationRecord

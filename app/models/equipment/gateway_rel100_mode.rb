@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  gateway_rel100_modes_name_key  (name) UNIQUE
+#  gateway_rel100_modes_name_key  (name)
 #
 
 class Equipment::GatewayRel100Mode < ApplicationRecord

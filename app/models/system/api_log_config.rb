@@ -8,9 +8,9 @@
 #  id         :integer(4)       not null, primary key
 #  controller :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  api_log_config_controller_key  (controller) UNIQUE
+#  api_log_config_controller_key  (controller)
 #
 
 class System::ApiLogConfig < ApplicationRecord

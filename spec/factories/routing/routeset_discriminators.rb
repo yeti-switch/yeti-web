@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  routeset_discriminators_name_key  (name) UNIQUE
+#  routeset_discriminators_name_key  (name)
 #
 FactoryBot.define do
   factory :routeset_discriminator, class: 'Routing::RoutesetDiscriminator' do

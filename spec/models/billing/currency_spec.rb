@@ -10,9 +10,9 @@
 #  rate             :float            not null
 #  rate_provider_id :integer(2)
 #
-# Indexes
+# Unique Constraints
 #
-#  currencies_name_key  (name) UNIQUE
+#  currencies_name_key  (name)
 #
 RSpec.describe Billing::Currency do
   describe 'validations' do

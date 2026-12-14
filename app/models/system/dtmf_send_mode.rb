@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  dtmf_send_modes_name_key  (name) UNIQUE
+#  dtmf_send_modes_name_key  (name)
 #
 
 class System::DtmfSendMode < ApplicationRecord

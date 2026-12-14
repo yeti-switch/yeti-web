@@ -10,14 +10,14 @@
 #  uuid    :uuid             not null
 #  type_id :integer(2)       not null
 #
-# Indexes
-#
-#  networks_name_key  (name) UNIQUE
-#  networks_uuid_key  (uuid) UNIQUE
-#
 # Foreign Keys
 #
 #  networks_type_id_fkey  (type_id => network_types.id)
+#
+# Unique Constraints
+#
+#  networks_name_key  (name)
+#  networks_uuid_key  (uuid)
 #
 
 class System::Network < ApplicationRecord

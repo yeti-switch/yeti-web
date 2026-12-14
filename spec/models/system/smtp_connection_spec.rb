@@ -15,9 +15,9 @@
 #  name          :string           not null
 #  port          :integer(4)       default(25), not null
 #
-# Indexes
+# Unique Constraints
 #
-#  smtp_connections_name_key  (name) UNIQUE
+#  smtp_connections_name_key  (name)
 #
 RSpec.describe System::SmtpConnection do
   describe '#delivery_options' do

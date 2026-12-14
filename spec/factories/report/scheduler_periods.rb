@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  scheduler_periods_name_key  (name) UNIQUE
+#  scheduler_periods_name_key  (name)
 #
 
 FactoryBot.define do

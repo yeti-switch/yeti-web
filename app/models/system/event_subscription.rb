@@ -10,9 +10,9 @@
 #  send_to :integer(4)       is an Array
 #  url     :string
 #
-# Indexes
+# Unique Constraints
 #
-#  alerts_event_key  (event) UNIQUE
+#  alerts_event_key  (event)
 #
 
 class System::EventSubscription < ApplicationRecord

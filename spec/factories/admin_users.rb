@@ -32,9 +32,12 @@
 # Indexes
 #
 #  admin_users_username_idx                   (username) UNIQUE
-#  admin_users_username_key                   (username) UNIQUE
 #  index_admin_users_on_provider_and_uid      (provider,uid) UNIQUE WHERE ((provider IS NOT NULL) AND (uid IS NOT NULL))
 #  index_admin_users_on_reset_password_token  (reset_password_token) UNIQUE
+#
+# Unique Constraints
+#
+#  admin_users_username_key  (username)
 #
 FactoryBot.define do
   factory :admin_user, class: 'AdminUser' do

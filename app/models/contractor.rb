@@ -17,15 +17,15 @@
 #  external_id        :bigint(8)
 #  smtp_connection_id :integer(4)
 #
-# Indexes
-#
-#  contractors_external_id_key  (external_id) UNIQUE
-#  contractors_name_unique      (name) UNIQUE
-#  contractors_uuid_key         (uuid) UNIQUE
-#
 # Foreign Keys
 #
 #  contractors_smtp_connection_id_fkey  (smtp_connection_id => smtp_connections.id)
+#
+# Unique Constraints
+#
+#  contractors_external_id_key  (external_id)
+#  contractors_name_unique      (name)
+#  contractors_uuid_key         (uuid)
 #
 
 class Contractor < ApplicationRecord

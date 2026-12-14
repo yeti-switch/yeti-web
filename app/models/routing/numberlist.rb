@@ -27,7 +27,6 @@
 #
 # Indexes
 #
-#  blacklists_name_key                             (name) UNIQUE
 #  numberlists_external_id_external_type_key_uniq  (external_id,external_type) UNIQUE
 #  numberlists_external_id_key_uniq                (external_id) UNIQUE WHERE (external_type IS NULL)
 #
@@ -35,6 +34,10 @@
 #
 #  numberlists_lua_script_id_fkey  (lua_script_id => lua_scripts.id)
 #  numberlists_tag_action_id_fkey  (tag_action_id => tag_actions.id)
+#
+# Unique Constraints
+#
+#  blacklists_name_key  (name)
 #
 
 class Routing::Numberlist < ApplicationRecord

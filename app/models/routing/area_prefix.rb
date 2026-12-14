@@ -9,13 +9,13 @@
 #  prefix  :string           not null
 #  area_id :integer(4)       not null
 #
-# Indexes
-#
-#  area_prefixes_prefix_key  (prefix) UNIQUE
-#
 # Foreign Keys
 #
 #  area_prefixes_area_id_fkey  (area_id => areas.id)
+#
+# Unique Constraints
+#
+#  area_prefixes_prefix_key  (prefix)
 #
 
 class Routing::AreaPrefix < ApplicationRecord

@@ -10,10 +10,10 @@
 #  sorting_priority :integer(2)       default(999), not null
 #  uuid             :uuid             not null
 #
-# Indexes
+# Unique Constraints
 #
-#  network_types_name_key  (name) UNIQUE
-#  network_types_uuid_key  (uuid) UNIQUE
+#  network_types_name_key  (name)
+#  network_types_uuid_key  (uuid)
 #
 FactoryBot.define do
   factory :network_type, class: 'System::NetworkType' do

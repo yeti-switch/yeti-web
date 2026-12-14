@@ -14,9 +14,9 @@
 #  created_at         :timestamptz
 #  database_id        :integer(2)       not null
 #
-# Indexes
+# Unique Constraints
 #
-#  cnam_databases_name_key  (name) UNIQUE
+#  cnam_databases_name_key  (name)
 #
 FactoryBot.define do
   factory :cnam_database, class: 'Cnam::Database' do

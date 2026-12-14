@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  transport_protocols_name_key  (name) UNIQUE
+#  transport_protocols_name_key  (name)
 #
 
 class Equipment::TransportProtocol < ApplicationRecord

@@ -86,7 +86,6 @@
 #  customers_auth_dst_numberlist_id_idx               (dst_numberlist_id)
 #  customers_auth_external_id_external_type_key_uniq  (external_id,external_type) UNIQUE
 #  customers_auth_external_id_key_uniq                (external_id) UNIQUE WHERE (external_type IS NULL)
-#  customers_auth_name_key                            (name) UNIQUE
 #  customers_auth_scheduler_id_idx                    (scheduler_id)
 #  customers_auth_src_numberlist_id_idx               (src_numberlist_id)
 #
@@ -106,6 +105,10 @@
 #  customers_auth_scheduler_id_fkey                  (scheduler_id => schedulers.id)
 #  customers_auth_src_blacklist_id_fkey              (src_numberlist_id => numberlists.id)
 #  customers_auth_tag_action_id_fkey                 (tag_action_id => tag_actions.id)
+#
+# Unique Constraints
+#
+#  customers_auth_name_key  (name)
 #
 
 class CustomersAuth < ApplicationRecord

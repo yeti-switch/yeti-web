@@ -9,9 +9,9 @@
 #  name  :string           not null
 #  ptime :integer(2)
 #
-# Indexes
+# Unique Constraints
 #
-#  codec_groups_name_key  (name) UNIQUE
+#  codec_groups_name_key  (name)
 #
 
 class CodecGroup < ApplicationRecord

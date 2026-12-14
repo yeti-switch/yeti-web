@@ -14,12 +14,15 @@
 #
 # Indexes
 #
-#  gateway_groups_name_key       (name) UNIQUE
 #  gateway_groups_vendor_id_idx  (vendor_id)
 #
 # Foreign Keys
 #
 #  gateway_groups_contractor_id_fkey  (vendor_id => contractors.id)
+#
+# Unique Constraints
+#
+#  gateway_groups_name_key  (name)
 #
 RSpec.describe GatewayGroup do
   describe '#destroy!' do

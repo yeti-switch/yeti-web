@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  tag_actions_name_key  (name) UNIQUE
+#  tag_actions_name_key  (name)
 #
 
 class Routing::TagAction < ApplicationRecord

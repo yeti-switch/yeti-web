@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  call_duration_round_modes_name_key  (name) UNIQUE
+#  call_duration_round_modes_name_key  (name)
 #
 
 class System::CdrRoundMode < Cdr::Base

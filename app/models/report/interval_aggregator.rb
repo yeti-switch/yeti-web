@@ -8,9 +8,9 @@
 #  id   :integer(4)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  cdr_interval_report_aggregator_name_key  (name) UNIQUE
+#  cdr_interval_report_aggregator_name_key  (name)
 #
 
 class Report::IntervalAggregator < Cdr::Base

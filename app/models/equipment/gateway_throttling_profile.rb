@@ -13,9 +13,9 @@
 #  threshold_start :float(24)        not null
 #  window          :integer(2)       not null
 #
-# Indexes
+# Unique Constraints
 #
-#  gateway_throttling_profiles_name_key  (name) UNIQUE
+#  gateway_throttling_profiles_name_key  (name)
 #
 class Equipment::GatewayThrottlingProfile < ApplicationRecord
   self.table_name = 'class4.gateway_throttling_profiles'

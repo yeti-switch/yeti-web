@@ -15,9 +15,9 @@
 #  name          :string           not null
 #  port          :integer(4)       default(25), not null
 #
-# Indexes
+# Unique Constraints
 #
-#  smtp_connections_name_key  (name) UNIQUE
+#  smtp_connections_name_key  (name)
 #
 FactoryBot.define do
   factory :smtp_connection, class: 'System::SmtpConnection' do

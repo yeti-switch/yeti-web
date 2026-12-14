@@ -11,9 +11,9 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
-# Indexes
+# Unique Constraints
 #
-#  lua_scripts_name_key  (name) UNIQUE
+#  lua_scripts_name_key  (name)
 #
 
 class System::LuaScript < ApplicationRecord

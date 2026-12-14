@@ -8,9 +8,9 @@
 #  id   :integer(4)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  sdp_c_location_name_key  (name) UNIQUE
+#  sdp_c_location_name_key  (name)
 #
 
 class SdpCLocation < ApplicationRecord

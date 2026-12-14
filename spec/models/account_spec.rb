@@ -33,14 +33,17 @@
 #
 #  accounts_contractor_id_idx  (contractor_id)
 #  accounts_currency_id_idx    (currency_id)
-#  accounts_external_id_key    (external_id) UNIQUE
-#  accounts_name_key           (name) UNIQUE
-#  accounts_uuid_key           (uuid) UNIQUE
 #
 # Foreign Keys
 #
 #  accounts_contractor_id_fkey  (contractor_id => contractors.id)
 #  accounts_currency_id_fkey    (currency_id => currencies.id)
+#
+# Unique Constraints
+#
+#  accounts_external_id_key  (external_id)
+#  accounts_name_key         (name)
+#  accounts_uuid_key         (uuid)
 #
 
 RSpec.describe Account, type: :model do

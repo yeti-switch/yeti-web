@@ -8,9 +8,9 @@
 #  id   :integer(4)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  routing_groups_name_unique  (name) UNIQUE
+#  routing_groups_name_unique  (name)
 #
 
 class Routing::RoutingGroup < ApplicationRecord

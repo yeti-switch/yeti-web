@@ -9,9 +9,9 @@
 #  iso2 :string(2)        not null
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  countries_name_key  (name) UNIQUE
+#  countries_name_key  (name)
 #
 
 class System::Country < ApplicationRecord
