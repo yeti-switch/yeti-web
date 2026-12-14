@@ -285,8 +285,8 @@ FactoryBot.define do
     end
 
     trait :without_incoming_auth do
-      incoming_auth_username  { nil }
-      incoming_auth_password  { nil }
+      incoming_auth_username { nil }
+      incoming_auth_password { nil }
     end
 
     trait :filled do

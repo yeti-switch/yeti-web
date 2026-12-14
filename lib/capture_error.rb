@@ -51,7 +51,7 @@ module CaptureError
         # By default sentry will create its own background workers to send sentry events.
         # See https://github.com/getsentry/sentry-ruby/issues/1522
         # and https://docs.sentry.io/platforms/ruby/configuration/options/#optional-settings
-        sentry_config.send_default_pii = true
+        configure_data_collection(sentry_config.data_collection)
         sentry_config.breadcrumbs_logger = %i[http_logger active_support_logger]
         sentry_config.project_root = Rails.root.to_s
         sentry_config.trusted_proxies += Array(Rails.application.config.action_dispatch.trusted_proxies)
@@ -65,17 +65,6 @@ module CaptureError
       Sentry.set_user(
         ip_address: '{{auto}}'
       )
-
-      # Override method added by Sentry::Rails::ActiveJobExtensions,
-      # because we ErrorNotification adds it's own active job extension.
-      ActiveSupport.on_load(:active_job) do
-        mod = Module.new do
-          def already_supported_by_specific_integration?(_)
-            true
-          end
-        end
-        ActiveJob::Base.prepend(mod)
-      end
 
       ActiveSupport.on_load :action_controller do
         require 'sentry/rails/controller_transaction'
@@ -205,9 +194,23 @@ module CaptureError
       return unless event.request
 
       request = event.request
-      request.data    = filter.filter(request.data)    if request.data.is_a?(Hash)
-      request.headers = filter.filter(request.headers) if request.headers.is_a?(Hash)
-      request.env     = filter.filter(request.env)     if request.env.is_a?(Hash)
+      request.data         = filter.filter(request.data)         if request.data.is_a?(Hash)
+      request.query_string = filter.filter(request.query_string) if request.query_string.is_a?(Hash)
+      request.headers      = filter.filter(request.headers)      if request.headers.is_a?(Hash)
+      request.env          = filter.filter(request.env)          if request.env.is_a?(Hash)
+    end
+
+    def configure_data_collection(data_collection)
+      data_collection.user_info = true
+      data_collection.http_headers.request.mode = :deny_list
+      data_collection.http_headers.request.terms = nil
+      data_collection.http_headers.response.mode = :deny_list
+      data_collection.http_headers.response.terms = nil
+      data_collection.http_bodies = [:incoming_request]
+      data_collection.url_query_params = true
+      data_collection.cookies = false
+      data_collection.database_query_data = false
+      data_collection.queues = false
     end
 
     def with_capture_context(context, exception: nil)

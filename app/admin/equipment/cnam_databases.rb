@@ -104,8 +104,8 @@ ActiveAdmin.register Cnam::Database do
   permit_params do
     attrs = %i[name drop_call_on_error database_type response_lua request_lua]
     database_attrs = [:type]
-    database_type = params[:cnam_database].try!(:[], :database_type) ||
-                    params[:cnam_database].try!(:[], :database_attributes).try!(:[], :type)
+    database_type = params.dig(:cnam_database, :database_type) ||
+                    params.dig(:cnam_database, :database_attributes, :type)
 
     case database_type
     when Cnam::Database::CONST::TYPE_HTTP

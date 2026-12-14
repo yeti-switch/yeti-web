@@ -133,8 +133,8 @@ ActiveAdmin.register Lnp::Database do
   permit_params do
     attrs = %i[name database_type cache_ttl]
     database_attrs = [:type]
-    database_type = params[:lnp_database].try!(:[], :database_type) ||
-                    params[:lnp_database].try!(:[], :database_attributes).try!(:[], :type)
+    database_type = params.dig(:lnp_database, :database_type) ||
+                    params.dig(:lnp_database, :database_attributes, :type)
 
     case database_type
     when Lnp::Database::CONST::TYPE_THINQ

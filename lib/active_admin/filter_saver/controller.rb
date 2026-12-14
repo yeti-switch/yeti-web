@@ -29,7 +29,7 @@ module ActiveAdmin
       end
 
       def save_filters?
-        !!current_admin_user.saved_filters[filter_saver_key].try!(:[], 'enabled')
+        !!current_admin_user.saved_filters.dig(filter_saver_key, 'enabled')
       end
 
       private
