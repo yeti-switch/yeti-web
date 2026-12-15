@@ -161,7 +161,7 @@ module Section
       open_dropdown unless was_open
       dropdown # waits until dropdown is visible
       result = yield
-      control.native.send_keys(:escape) if !was_open && dropdown_open?
+      close_dropdown if !was_open && dropdown_open?
       dropdown(visible: false) # waits until dropdown is hidden
       result
     end
@@ -190,6 +190,12 @@ module Section
     # `open()` is deterministic and never touches the chips.
     def open_dropdown
       root_element.session.execute_script("#{INSTANCE_JS}\nif (ts) { ts.open(); }", root_element)
+    end
+
+    # A real Escape keypress also reaches the page, and closes an enclosing
+    # jQuery UI dialog (closeOnEscape), so the dropdown is closed via the API.
+    def close_dropdown
+      root_element.session.execute_script("#{INSTANCE_JS}\nif (ts) { ts.close(); }", root_element)
     end
 
     # Select an option through tom-select's API (addItem with its value) instead

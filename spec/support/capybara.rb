@@ -13,11 +13,10 @@ build_cuprite_driver = lambda do |app, headless:|
     js_errors: true,
     # https://github.com/rubycdp/cuprite#debugging
     # page.driver.debug(binding)
-    inspector: ENV['CHROME_INSPECTOR'],
     window_size: [1920, 1200],
     process_timeout: 10, # fix for macOS chrome
     timeout: 20, # to fix some rare cases on local machine and CI when browser hangs
-    url_allowlist: %w[http://127.0.0.1:* http://localhost:* http://lvh.me:*],
+    url_allowlist: [%r{\Ahttp://127\.0\.0\.1:\d+}, %r{\Ahttp://localhost:\d+}, %r{\Ahttp://lvh\.me:\d+}],
     # https://peter.sh/experiments/chromium-command-line-switches/
     browser_options: {
       'disable-gpu' => nil,
@@ -37,11 +36,11 @@ Capybara.register_driver :cuprite do |app|
 end
 
 Capybara::Screenshot.register_driver(:cuprite_headless) do |driver, path|
-  driver.render(path, full: true)
+  driver.save_screenshot(path, full: true)
 end
 
 Capybara::Screenshot.register_driver(:cuprite) do |driver, path|
-  driver.render(path, full: true)
+  driver.save_screenshot(path, full: true)
 end
 
 Capybara.add_selector(:parent_by_label) do
