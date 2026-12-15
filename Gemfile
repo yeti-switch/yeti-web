@@ -91,8 +91,8 @@ gem 'pgq_prometheus', require: false
 gem 'bunny', require: false
 gem 'httpx', require: false
 gem 'prometheus_exporter', github: 'didww/prometheus_exporter', branch: 'didww', require: false
-gem 'sentry-delayed_job', require: false
-gem 'sentry-rails', require: false
+gem 'sentry-delayed_job'
+gem 'sentry-rails'
 gem 'sentry-ruby', require: false
 
 gem 'rufus-scheduler', require: false

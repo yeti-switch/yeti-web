@@ -3,6 +3,7 @@
 require 'delayed_job/fill_provider_job_id'
 require 'delayed_job/job_name'
 require 'delayed_job/unique_name'
+require 'delayed_job/sentry_clear_breadcrumbs'
 require 'prometheus_config'
 
 if PrometheusConfig.enabled?

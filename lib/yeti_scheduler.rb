@@ -10,7 +10,10 @@ class YetiScheduler < Scheduler::Base
   CaptureErrorMiddleware = Class.new(Scheduler::Middleware::Base) do
     def call(options)
       context = capture_context(options)
-      CaptureError.with_clean_context(context) { app.call(options) }
+      CaptureError.with_clean_context(context) do
+        app.call(options)
+        CaptureError.capture(options.exception) if options.exception
+      end
     end
 
     private
@@ -87,10 +90,6 @@ class YetiScheduler < Scheduler::Base
       YetiInfoProcessor.start(labels: { app_type: 'scheduler' })
       SemanticLoggerProcessor.start
     end
-  end
-
-  on_error do |error, _options|
-    CaptureError.capture(error)
   end
 
   cron Jobs::CdrPartitioning

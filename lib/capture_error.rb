@@ -30,19 +30,13 @@ module CaptureError
     # Configures Sentry gem.
     # Use only once in initializer.
     def configure!
-      require 'sentry-ruby'
-      require 'sentry-rails'
-
-      if defined?(Delayed::Job)
-        require 'sentry-delayed_job'
-      end
-
       Sentry.init do |sentry_config|
         sentry_config.dsn = YetiConfig.sentry.dsn
         sentry_config.release = Rails.configuration.app_build_info.fetch('version', 'unknown')
         sentry_config.environment = YetiConfig.sentry.environment
         sentry_config.sdk_logger = Rails.logger
         sentry_config.inspect_exception_causes_for_exclusion = false
+        sentry_config.auto_session_tracking = false
 
         # use Rails' parameter filter to sanitize the event
         sentry_config.before_send = build_before_send
@@ -65,11 +59,6 @@ module CaptureError
       Sentry.set_user(
         ip_address: '{{auto}}'
       )
-
-      ActiveSupport.on_load :action_controller do
-        require 'sentry/rails/controller_transaction'
-        include Sentry::Rails::ControllerTransaction
-      end
 
       require 'sentry/rails/background_worker'
 
