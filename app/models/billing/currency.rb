@@ -192,6 +192,7 @@ class Billing::Currency < ApplicationRecord
   validate :used_rate_providers_must_support_system_currency, if: -> { default? && name_changed? }
 
   has_many :accounts, class_name: 'Account', foreign_key: :currency_id, dependent: :restrict_with_error
+  has_many :rate_management_projects, class_name: 'RateManagement::Project', foreign_key: :currency_id, dependent: :restrict_with_error
 
   after_update :update_accounts_currency_name, if: :saved_change_to_name?
   after_update :update_dialpeers_currency_rate, if: :saved_change_to_rate?

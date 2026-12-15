@@ -37,6 +37,7 @@
 #  valid_from                :datetime
 #  valid_till                :datetime         not null
 #  account_id                :integer(4)
+#  currency_id               :integer(2)       default(0), not null
 #  dialpeer_id               :bigint(8)
 #  gateway_group_id          :integer(4)
 #  gateway_id                :integer(4)
@@ -93,6 +94,7 @@ module RateManagement
     belongs_to :vendor, class_name: 'Contractor', optional: true
     belongs_to :pricelist, class_name: 'RateManagement::Pricelist'
     belongs_to :dialpeer, class_name: 'Dialpeer', optional: true
+    belongs_to :currency, class_name: 'Billing::Currency', optional: true
     belongs_to :routeset_discriminator, class_name: 'Routing::RoutesetDiscriminator', optional: true
     array_belongs_to :routing_tags, class_name: 'Routing::RoutingTag', foreign_key: :routing_tag_ids
 

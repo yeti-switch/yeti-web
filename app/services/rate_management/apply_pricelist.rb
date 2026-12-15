@@ -37,6 +37,7 @@ module RateManagement
       reverse_billing
       routing_tag_ids
       routing_tag_mode_id
+      currency_id
     ].freeze
     NEXT_RATE_FIELDS = %w[connect_fee attempt_fee initial_interval next_interval initial_rate next_rate].freeze
     NON_NEXT_RATE_FIELDS = DATA_FIELDS - NEXT_RATE_FIELDS
@@ -87,23 +88,23 @@ module RateManagement
     def create_new_dialpeers!
       SqlCaller::Yeti.execute <<~SQL.squish
         INSERT INTO class4.dialpeers
-          (#{(DATA_FIELDS + SCOPE_FIELDS).join(', ')}, valid_till, valid_from, network_prefix_id, currency_id, currency_rate, next_rate_system_currency)
+          (#{(DATA_FIELDS + SCOPE_FIELDS).join(', ')}, valid_till, valid_from, network_prefix_id, currency_rate, next_rate_system_currency)
         SELECT
-          #{(DATA_FIELDS + SCOPE_FIELDS).join(', ')}, valid_till, valid_from, network_prefix_id, currency_id, currency_rate, next_rate_system_currency
+          #{(DATA_FIELDS + SCOPE_FIELDS).join(', ')}, valid_till, valid_from, network_prefix_id, currency_rate, next_rate_system_currency
         FROM (
           SELECT
             #{(DATA_FIELDS + SCOPE_FIELDS).map { |field| "pricelist_items.#{field}" }.join(', ')},
             valid_till,
             valid_from,
             sys.network_prefixes.id AS network_prefix_id,
-            0 AS currency_id,
-            1.0 AS currency_rate,
-            pricelist_items.next_rate AS next_rate_system_currency,
+            currencies.rate AS currency_rate,
+            pricelist_items.next_rate * currencies.rate AS next_rate_system_currency,
             ROW_NUMBER() OVER (
               PARTITION BY pricelist_items.id
               ORDER BY LENGTH(network_prefixes.prefix) DESC
             )
           FROM ratemanagement.pricelist_items
+          INNER JOIN billing.currencies ON currencies.id = pricelist_items.currency_id
           LEFT JOIN sys.network_prefixes
             ON prefix_range(sys.network_prefixes.prefix)@>prefix_range(pricelist_items.prefix)
           WHERE
@@ -151,17 +152,17 @@ module RateManagement
       SQL
 
       SqlCaller::Yeti.execute <<~SQL.squish
-        INSERT INTO class4.dialpeers(#{(DATA_FIELDS + SCOPE_FIELDS).join(', ')}, valid_till, valid_from, network_prefix_id, currency_id, currency_rate, next_rate_system_currency)
+        INSERT INTO class4.dialpeers(#{(DATA_FIELDS + SCOPE_FIELDS).join(', ')}, valid_till, valid_from, network_prefix_id, currency_rate, next_rate_system_currency)
         SELECT
           #{(DATA_FIELDS + SCOPE_FIELDS).map { |field| "pricelist_items.#{field}" }.join(', ')},
           pricelist_items.valid_till,
           pricelist_items.valid_from,
           dialpeers.network_prefix_id,
-          0,
-          1.0,
-          pricelist_items.next_rate
+          currencies.rate,
+          pricelist_items.next_rate * currencies.rate
         FROM ratemanagement.pricelist_items
         INNER JOIN class4.dialpeers ON dialpeers.id = pricelist_items.dialpeer_id
+        INNER JOIN billing.currencies ON currencies.id = pricelist_items.currency_id
         WHERE
           pricelist_items.pricelist_id = #{pricelist.id}
           AND NOT pricelist_items.to_delete

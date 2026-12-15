@@ -92,12 +92,36 @@ RSpec.describe RateManagement::ApplyPricelist do
                               reverse_billing: item.reverse_billing,
                               routing_tag_ids: item.routing_tag_ids,
                               routing_tag_mode_id: item.routing_tag_mode_id,
-                              routeset_discriminator_id: item.routeset_discriminator_id
+                              routeset_discriminator_id: item.routeset_discriminator_id,
+                              currency_id: 0,
+                              currency_rate: 1.0,
+                              next_rate_system_currency: item.next_rate
                             )
       end
     end
 
     include_examples :performs_apply_changes_successfully
+
+    context 'when project has non-system currency' do
+      let(:currency) { FactoryBot.create(:currency, rate: 1.25) }
+      let(:pricelist) do
+        FactoryBot.create(:rate_management_pricelist, state,
+                          project: FactoryBot.create(:rate_management_project, :filled, currency: currency),
+                          **pricelist_attrs)
+      end
+
+      it 'creates dialpeers in project currency' do
+        expect { subject }.to change(Dialpeer, :count).by(to_create_items.size)
+        Dialpeer.last(to_create_items.size).each_with_index do |dialpeer, index|
+          item = to_create_items[index].reload
+          expect(dialpeer).to have_attributes(
+                                currency_id: currency.id,
+                                currency_rate: 1.25,
+                                next_rate_system_currency: item.next_rate * 1.25
+                              )
+        end
+      end
+    end
 
     context 'with network prefix' do
       let!(:network_prefix) do
@@ -309,7 +333,8 @@ RSpec.describe RateManagement::ApplyPricelist do
                                                                                 exclusive_route: to_change_only_rates_dialpeers.first.exclusive_route,
                                                                                 dst_number_min_length: to_change_only_rates_dialpeers.first.dst_number_min_length,
                                                                                 dst_number_max_length: to_change_only_rates_dialpeers.first.dst_number_max_length,
-                                                                                reverse_billing: to_change_only_rates_dialpeers.first.reverse_billing),
+                                                                                reverse_billing: to_change_only_rates_dialpeers.first.reverse_billing,
+                                                                                currency_id: to_change_only_rates_dialpeers.first.currency_id),
         FactoryBot.create(:rate_management_pricelist_item, :filed_from_project, pricelist: pricelist,
                                                                                 prefix: to_change_only_rates_dialpeers.second.prefix,
                                                                                 routing_tag_ids: to_change_only_rates_dialpeers.second.routing_tag_ids,
@@ -339,7 +364,8 @@ RSpec.describe RateManagement::ApplyPricelist do
                                                                                 exclusive_route: to_change_only_rates_dialpeers.second.exclusive_route,
                                                                                 dst_number_min_length: to_change_only_rates_dialpeers.second.dst_number_min_length,
                                                                                 dst_number_max_length: to_change_only_rates_dialpeers.second.dst_number_max_length,
-                                                                                reverse_billing: to_change_only_rates_dialpeers.second.reverse_billing)
+                                                                                reverse_billing: to_change_only_rates_dialpeers.second.reverse_billing,
+                                                                                currency_id: to_change_only_rates_dialpeers.second.currency_id)
       ]
     end
     let!(:to_change_all_dialpeers) do
@@ -434,6 +460,9 @@ RSpec.describe RateManagement::ApplyPricelist do
                                 routing_tag_ids: item.routing_tag_ids,
                                 routing_tag_mode_id: item.routing_tag_mode_id,
                                 routeset_discriminator_id: item.routeset_discriminator_id,
+                                currency_id: item.currency_id,
+                                currency_rate: item.currency.rate,
+                                next_rate_system_currency: item.next_rate * item.currency.rate,
                                 network_prefix: old_dialpeer.network_prefix
                               )
         end

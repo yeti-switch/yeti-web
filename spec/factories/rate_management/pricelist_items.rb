@@ -37,6 +37,7 @@
 #  valid_from                :datetime
 #  valid_till                :datetime         not null
 #  account_id                :integer(4)
+#  currency_id               :integer(2)       default(0), not null
 #  dialpeer_id               :bigint(8)
 #  gateway_group_id          :integer(4)
 #  gateway_id                :integer(4)
@@ -145,6 +146,7 @@ FactoryBot.define do
       routing_group { project.routing_group }
       routing_tag_ids { project.routing_tag_ids }
       routing_tag_mode_id { project.routing_tag_mode_id }
+      currency_id { project.currency_id }
       short_calls_limit { project.short_calls_limit }
       src_name_rewrite_result { project.src_name_rewrite_result }
       src_name_rewrite_rule { project.src_name_rewrite_rule }
