@@ -149,8 +149,20 @@ RSpec.describe YetiScheduler do
     end
 
     shared_examples :runs_with_captured_exception do
-      it 'runs with captured exception' do
-        expect(CaptureError).to receive(:capture).with(raised_exception).once.ordered
+      it 'captures the exception inside the clean job context' do
+        inside_clean_context = false
+        expect(CaptureError).to receive(:with_clean_context)
+          .with(hash_including(tags: { component: 'YetiScheduler', job_name: handler_name }))
+          .once
+          .and_wrap_original do |original, *args, &block|
+            inside_clean_context = true
+            original.call(*args, &block)
+          ensure
+            inside_clean_context = false
+          end
+        expect(CaptureError).to receive(:capture).with(raised_exception).once.ordered do
+          expect(inside_clean_context).to eq(true)
+        end
         subject
       end
     end
