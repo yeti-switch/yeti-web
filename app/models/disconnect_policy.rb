@@ -8,9 +8,9 @@
 #  id   :integer(4)       not null, primary key
 #  name :string
 #
-# Indexes
+# Unique Constraints
 #
-#  disconnect_code_policy_name_key  (name) UNIQUE
+#  disconnect_code_policy_name_key  (name)
 #
 
 class DisconnectPolicy < ApplicationRecord

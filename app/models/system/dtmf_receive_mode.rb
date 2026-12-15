@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  dtmf_receive_modes_name_key  (name) UNIQUE
+#  dtmf_receive_modes_name_key  (name)
 #
 
 class System::DtmfReceiveMode < ApplicationRecord

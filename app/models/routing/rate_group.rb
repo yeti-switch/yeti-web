@@ -9,10 +9,10 @@
 #  name        :string           not null
 #  external_id :bigint(8)
 #
-# Indexes
+# Unique Constraints
 #
-#  rate_groups_external_id_key  (external_id) UNIQUE
-#  rate_groups_name_key         (name) UNIQUE
+#  rate_groups_external_id_key  (external_id)
+#  rate_groups_name_key         (name)
 #
 class Routing::RateGroup < ApplicationRecord
   self.table_name = 'class4.rate_groups'

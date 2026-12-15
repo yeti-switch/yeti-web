@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  gateway_media_encryption_modes_name_key  (name) UNIQUE
+#  gateway_media_encryption_modes_name_key  (name)
 #
 
 class Equipment::GatewayMediaEncryptionMode < ApplicationRecord

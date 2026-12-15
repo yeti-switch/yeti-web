@@ -44,13 +44,16 @@
 #
 #  destinations_prefix_range_idx  (((prefix)::prefix_range)) USING gist
 #  destinations_scheduler_id_idx  (scheduler_id)
-#  destinations_uuid_key          (uuid) UNIQUE
 #
 # Foreign Keys
 #
 #  destinations_currency_id_fkey    (currency_id => currencies.id)
 #  destinations_rate_group_id_fkey  (rate_group_id => rate_groups.id)
 #  destinations_scheduler_id_fkey   (scheduler_id => schedulers.id)
+#
+# Unique Constraints
+#
+#  destinations_uuid_key  (uuid)
 #
 
 class Routing::Destination < ApplicationRecord

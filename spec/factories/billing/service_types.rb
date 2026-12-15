@@ -12,9 +12,9 @@
 #  ui_type            :string
 #  variables          :jsonb
 #
-# Indexes
+# Unique Constraints
 #
-#  service_types_name_key  (name) UNIQUE
+#  service_types_name_key  (name)
 #
 FactoryBot.define do
   factory :service_type, class: 'Billing::ServiceType' do

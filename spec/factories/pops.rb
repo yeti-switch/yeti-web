@@ -8,9 +8,9 @@
 #  id   :integer(4)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  pop_name_key  (name) UNIQUE
+#  pop_name_key  (name)
 #
 FactoryBot.define do
   factory :pop, class: 'Pop' do

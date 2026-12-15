@@ -150,7 +150,6 @@
 #
 #  gateways_contractor_id_idx          (contractor_id)
 #  gateways_dst_numberlist_id_idx      (termination_dst_numberlist_id)
-#  gateways_name_unique                (name) UNIQUE
 #  gateways_scheduler_id_idx           (scheduler_id)
 #  gateways_src_numberlist_id_idx      (termination_src_numberlist_id)
 #  gateways_throttling_profile_id_idx  (throttling_profile_id)
@@ -184,6 +183,10 @@
 #  gateways_throttling_profile_id_fkey             (throttling_profile_id => gateway_throttling_profiles.id)
 #  gateways_transport_protocol_id_fkey             (transport_protocol_id => transport_protocols.id)
 #  gateways_tx_inband_dtmf_filtering_mode_id_fkey  (tx_inband_dtmf_filtering_mode_id => gateway_inband_dtmf_filtering_modes.id)
+#
+# Unique Constraints
+#
+#  gateways_name_unique  (name)
 #
 FactoryBot.define do
   factory :gateway, class: 'Gateway' do
@@ -285,8 +288,8 @@ FactoryBot.define do
     end
 
     trait :without_incoming_auth do
-      incoming_auth_username  { nil }
-      incoming_auth_password  { nil }
+      incoming_auth_username { nil }
+      incoming_auth_password { nil }
     end
 
     trait :filled do

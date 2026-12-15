@@ -5,7 +5,6 @@ module SqlCaller
     class << self
       def define_custom_method(name, &block)
         define_method(name) { |*args| instance_exec(*args, &block) }
-        delegate name, to: :instance, type: :single
       end
     end
 

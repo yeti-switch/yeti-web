@@ -14,9 +14,9 @@
 #  created_at         :timestamptz
 #  database_id        :integer(2)       not null
 #
-# Indexes
+# Unique Constraints
 #
-#  cnam_databases_name_key  (name) UNIQUE
+#  cnam_databases_name_key  (name)
 #
 class Cnam::Database < ApplicationRecord
   self.table_name = 'class4.cnam_databases'

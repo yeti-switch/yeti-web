@@ -16,13 +16,13 @@
 #  hep_capture_id   :integer(4)
 #  mode_id          :integer(4)       not null
 #
-# Indexes
-#
-#  sensors_name_key  (name) UNIQUE
-#
 # Foreign Keys
 #
 #  sensors_mode_id_fkey  (mode_id => sensor_modes.id)
+#
+# Unique Constraints
+#
+#  sensors_name_key  (name)
 #
 
 RSpec.describe System::Sensor do

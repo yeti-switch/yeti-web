@@ -20,7 +20,6 @@
 # Indexes
 #
 #  api_access_customer_id_idx                             (customer_id)
-#  api_access_login_key                                   (login) UNIQUE
 #  api_access_provision_gateway_id_idx                    (provision_gateway_id)
 #  index_api_access_on_customer_portal_access_profile_id  (customer_portal_access_profile_id)
 #
@@ -29,6 +28,10 @@
 #  api_access_customer_id_fkey           (customer_id => contractors.id)
 #  api_access_provision_gateway_id_fkey  (provision_gateway_id => gateways.id)
 #  fk_rails_01e2f85455                   (customer_portal_access_profile_id => customer_portal_access_profiles.id)
+#
+# Unique Constraints
+#
+#  api_access_login_key  (login)
 #
 
 class System::ApiAccess < ApplicationRecord

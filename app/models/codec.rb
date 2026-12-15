@@ -8,9 +8,9 @@
 #  id   :integer(4)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  codecs_name_key  (name) UNIQUE
+#  codecs_name_key  (name)
 #
 
 class Codec < ApplicationRecord

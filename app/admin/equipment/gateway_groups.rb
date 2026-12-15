@@ -11,7 +11,7 @@ ActiveAdmin.register GatewayGroup do
 
   acts_as_delayed_job_lock
 
-  acts_as_export  :id,
+  acts_as_export :id,
                   :name,
                   [:vendor_name, proc { |row| row.vendor.try(:name) }],
                   :balancing_mode_name,

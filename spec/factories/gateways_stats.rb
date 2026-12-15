@@ -18,9 +18,9 @@
 #  updated_at     :timestamptz      not null
 #  gateway_id     :integer(4)       not null
 #
-# Indexes
+# Unique Constraints
 #
-#  unique_gw  (gateway_id) UNIQUE
+#  unique_gw  (gateway_id)
 #
 FactoryBot.define do
   factory :gateways_stat, class: 'GatewaysStat' do

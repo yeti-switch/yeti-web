@@ -18,9 +18,9 @@
 #  updated_at     :timestamptz      not null
 #  dialpeer_id    :bigint(8)        not null
 #
-# Indexes
+# Unique Constraints
 #
-#  unique_dp  (dialpeer_id) UNIQUE
+#  unique_dp  (dialpeer_id)
 #
 
 class DialpeersStat < ApplicationRecord

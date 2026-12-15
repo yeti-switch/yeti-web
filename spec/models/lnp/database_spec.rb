@@ -15,7 +15,10 @@
 # Indexes
 #
 #  index_class4.lnp_databases_on_database_id_and_database_type  (database_id,database_type) UNIQUE
-#  lnp_databases_name_key                                       (name) UNIQUE
+#
+# Unique Constraints
+#
+#  lnp_databases_name_key  (name)
 #
 
 RSpec.describe Lnp::Database, type: :model do

@@ -10,9 +10,9 @@
 #  name    :string           not null
 #  port    :integer(4)       not null
 #
-# Indexes
+# Unique Constraints
 #
-#  lnp_resolvers_name_key  (name) UNIQUE
+#  lnp_resolvers_name_key  (name)
 #
 
 FactoryBot.define do

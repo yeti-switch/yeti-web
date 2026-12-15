@@ -11,9 +11,9 @@
 #  name              :string           not null
 #  created_at        :timestamptz
 #
-# Indexes
+# Unique Constraints
 #
-#  invoices_templates_name_key  (name) UNIQUE
+#  invoices_templates_name_key  (name)
 #
 RSpec.describe Billing::InvoiceTemplate do
   it 'is valid with a name and an html_template' do

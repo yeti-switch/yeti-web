@@ -80,6 +80,18 @@ RSpec.describe CaptureError do
       expect(result.request.env).to eq('HTTP_AUTHORIZATION' => '[FILTERED]', 'REMOTE_ADDR' => '127.0.0.1')
     end
 
+    it 'should mask filter_parameters keys in event.request.query_string' do
+      allow(Rails.application.config).to receive(:filter_parameters).and_return(%i[password code state])
+      request = Sentry::RequestInterface.allocate
+      request.query_string = { 'code' => 'auth-code', 'state' => 'st', 'password' => 'pw', 'page' => '2' }
+      event.instance_variable_set(:@request, request)
+
+      result = before_send.call(event)
+      expect(result.request.query_string).to eq(
+        'code' => '[FILTERED]', 'state' => '[FILTERED]', 'password' => '[FILTERED]', 'page' => '2'
+      )
+    end
+
     it 'should not raise when event.request is nil' do
       event.extra = { password: 'pw' }
       expect { before_send.call(event) }.not_to raise_error
@@ -91,6 +103,39 @@ RSpec.describe CaptureError do
       event.user = nil
       event.contexts = nil
       expect { before_send.call(event) }.not_to raise_error
+    end
+  end
+
+  describe '#configure_data_collection (private)' do
+    subject do
+      described_class.send(:configure_data_collection, data_collection)
+      data_collection
+    end
+
+    let(:data_collection) { Sentry::Configuration.new.data_collection }
+
+    it 'should collect user info, incoming request bodies, query params and request headers' do
+      expect(subject.user_info).to be(true)
+      expect(subject.http_bodies).to eq([:incoming_request])
+      expect(subject.collect_incoming_http_body?).to be(true)
+      expect(subject.url_query_params.mode).to eq(:deny_list)
+      expect(subject.url_query_params.terms).to be_nil
+      expect(subject.http_headers.request.mode).to eq(:deny_list)
+      expect(subject.http_headers.request.terms).to be_nil
+      expect(subject.http_headers.response.mode).to eq(:deny_list)
+      expect(subject.http_headers.response.terms).to be_nil
+    end
+
+    it 'should not collect outgoing bodies, cookies, query data or queue payloads' do
+      expect(subject.collect_outgoing_http_body?).to be(false)
+      expect(subject.cookies.mode).to eq(:off)
+      expect(subject.database_query_data).to be(false)
+      expect(subject.queues).to be(false)
+    end
+
+    it 'should keep the SDK filtering sensitive query params' do
+      expect(subject.url_query_params.filter({ 'access_token' => 'x', 'page' => '2' }))
+        .to eq('access_token' => '[Filtered]', 'page' => '2')
     end
   end
 

@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  amount_round_modes_name_key  (name) UNIQUE
+#  amount_round_modes_name_key  (name)
 #
 
 class System::CdrPriceRoundMode < Cdr::Base

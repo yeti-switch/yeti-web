@@ -22,12 +22,15 @@
 # Indexes
 #
 #  payments_account_id_idx  (account_id)
-#  payments_uuid_key        (uuid) UNIQUE
 #
 # Foreign Keys
 #
 #  payments_account_id_fkey   (account_id => accounts.id)
 #  payments_currency_id_fkey  (currency_id => currencies.id)
+#
+# Unique Constraints
+#
+#  payments_uuid_key  (uuid)
 #
 RSpec.describe Payment do
   describe 'currency assignment on create' do

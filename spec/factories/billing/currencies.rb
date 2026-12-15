@@ -10,9 +10,9 @@
 #  rate             :float            not null
 #  rate_provider_id :integer(2)
 #
-# Indexes
+# Unique Constraints
 #
-#  currencies_name_key  (name) UNIQUE
+#  currencies_name_key  (name)
 #
 FactoryBot.define do
   factory :currency, class: 'Billing::Currency' do

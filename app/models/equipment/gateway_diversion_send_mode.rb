@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  gateway_diversion_send_modes_name_key  (name) UNIQUE
+#  gateway_diversion_send_modes_name_key  (name)
 #
 class Equipment::GatewayDiversionSendMode < ApplicationRecord
   self.table_name = 'class4.gateway_diversion_send_modes'

@@ -14,9 +14,9 @@
 #  server          :string           not null
 #  timeout         :integer(2)       default(100), not null
 #
-# Indexes
+# Unique Constraints
 #
-#  radius_auth_profiles_name_key  (name) UNIQUE
+#  radius_auth_profiles_name_key  (name)
 #
 
 class Equipment::Radius::AuthProfile < ApplicationRecord

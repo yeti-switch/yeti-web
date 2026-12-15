@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  routing_tags_name_key  (name) UNIQUE
+#  routing_tags_name_key  (name)
 #
 
 RSpec.describe Routing::RoutingTag, type: :model do

@@ -8,9 +8,9 @@
 #  id   :integer(4)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  areas_name_key  (name) UNIQUE
+#  areas_name_key  (name)
 #
 FactoryBot.define do
   factory :area, class: 'Routing::Area' do

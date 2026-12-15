@@ -174,11 +174,11 @@ jobs:
       matrix:
         # Set N number of parallel jobs you want to run tests on.
         # Use higher number if you have slow tests to split them on more parallel jobs.
-        # Remember to update ci_node_index below to 0..N-1
+        # Remember to update ci_node_index below to 1..N
         ci_node_total: [8]
-        # set N-1 indexes for parallel jobs
-        # When you run 2 parallel jobs then first job will have index 0, the second job will have index 1 etc
-        ci_node_index: [0, 1, 2, 3, 4, 5, 6, 7]
+        # set 1..N indexes for parallel jobs (parallel_tests --only-group is 1-based)
+        # When you run 2 parallel jobs then first job will have index 1, the second job will have index 2
+        ci_node_index: [1, 2, 3, 4, 5, 6, 7, 8]
 
     steps:
       - uses: actions/checkout@v6
@@ -330,7 +330,7 @@ jobs:
         run: cp -v config/oidc.yml.distr config/oidc.yml && make rspec
         env:
           PARALLEL_TEST_PROCESSORS: 1
-          TEST_GROUP: 0
+          TEST_GROUP: 1
           YETI_DB_HOST: db
           YETI_DB_PORT: 5432
           CDR_DB_HOST: db

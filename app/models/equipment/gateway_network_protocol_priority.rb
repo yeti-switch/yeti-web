@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  gateway_network_protocol_priorities_name_key  (name) UNIQUE
+#  gateway_network_protocol_priorities_name_key  (name)
 #
 
 class Equipment::GatewayNetworkProtocolPriority < ApplicationRecord

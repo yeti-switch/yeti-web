@@ -9,9 +9,9 @@
 #  name  :string           not null
 #  ptime :integer(2)
 #
-# Indexes
+# Unique Constraints
 #
-#  codec_groups_name_key  (name) UNIQUE
+#  codec_groups_name_key  (name)
 #
 FactoryBot.define do
   factory :codec_group, class: 'CodecGroup' do

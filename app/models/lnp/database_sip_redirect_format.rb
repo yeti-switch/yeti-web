@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  lnp_databases_30x_redirect_formats_name_key  (name) UNIQUE
+#  lnp_databases_30x_redirect_formats_name_key  (name)
 #
 class Lnp::DatabaseSipRedirectFormat < ApplicationRecord
   self.table_name = 'class4.lnp_databases_30x_redirect_formats'

@@ -31,13 +31,16 @@
 # Indexes
 #
 #  index_class4.sip_options_probers_on_external_id  (external_id) UNIQUE
-#  sip_options_probers_name_key                     (name) UNIQUE
 #
 # Foreign Keys
 #
 #  sip_options_probers_node_id_fkey                (node_id => nodes.id)
 #  sip_options_probers_pop_id_fkey                 (pop_id => pops.id)
 #  sip_options_probers_transport_protocol_id_fkey  (transport_protocol_id => transport_protocols.id)
+#
+# Unique Constraints
+#
+#  sip_options_probers_name_key  (name)
 #
 FactoryBot.define do
   factory :sip_options_prober, class: 'Equipment::SipOptionsProber' do

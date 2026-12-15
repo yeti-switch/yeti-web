@@ -10,9 +10,9 @@
 #  rate             :float            not null
 #  rate_provider_id :integer(2)
 #
-# Indexes
+# Unique Constraints
 #
-#  currencies_name_key  (name) UNIQUE
+#  currencies_name_key  (name)
 #
 class Billing::Currency < ApplicationRecord
   self.table_name = 'billing.currencies'

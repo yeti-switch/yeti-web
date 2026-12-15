@@ -15,9 +15,9 @@
 #  soa_mname :string           not null
 #  soa_rname :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  dns_zones_name_key  (name) UNIQUE
+#  dns_zones_name_key  (name)
 #
 FactoryBot.define do
   factory :dns_zone, class: 'Equipment::Dns::Zone' do

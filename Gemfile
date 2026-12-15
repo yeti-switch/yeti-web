@@ -7,8 +7,8 @@ gem 'activemodel-serializers-xml'
 gem 'active_record_extended'
 gem 'activerecord-import'
 gem 'pg'
-gem 'pg_advisory_lock', git: 'https://github.com/didww/pg_advisory_lock.git'
-gem 'pg_sql_caller', git: 'https://github.com/didww/pg_sql_caller.git'
+gem 'pg_advisory_lock', '~> 0.4'
+gem 'pg_sql_caller', '~> 1.2'
 gem 'rack'
 gem 'rails', '~> 8.1.0'
 gem 'responders'
@@ -34,7 +34,7 @@ gem 'activeadmin'
 gem 'active_admin_date_range_preset', github: 'activeadmin-plugins/active_admin_date_range_preset'
 gem 'active_admin_datetimepicker'
 gem 'active_admin_import'
-gem 'active_admin_scoped_collection_actions', github: 'yeti-switch/active_admin_scoped_collection_actions', branch: 'confirmation_with_summary'
+gem 'active_admin_scoped_collection_actions', '~> 2.2'
 gem 'active_admin_theme', github: 'activeadmin-plugins/active_admin_theme', branch: 'master'
 gem 'draper'
 gem 'ransack'
@@ -42,11 +42,6 @@ gem 'ransack'
 gem 'jrpc', github: 'didww/jrpc'
 
 gem 'active_admin_sidebar', '~> 3.0'
-
-# XLS generation
-# can be switched back to the original repo after ruby 3 fix PR merged
-# https://github.com/livingsocial/excelinator/pull/19
-gem 'excelinator', github: 'senid231/excelinator', branch: 'ruby3-fix'
 
 # REST API
 # Fork of release-0-9 with Rails 8.1 support: upstream passes route options positionally,
@@ -139,7 +134,7 @@ group :test do
   gem 'ferrum'
   gem 'shoulda-matchers'
   gem 'simplecov', require: false
-  gem 'simplecov-cobertura', '~> 3.1', require: false
+  gem 'simplecov-cobertura', '~> 4.0', require: false
   gem 'site_prism', '~> 6.0'
   gem 'webmock'
 end

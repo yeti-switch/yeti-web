@@ -8,9 +8,9 @@
 #  id   :integer(2)       not null, primary key
 #  name :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  gateway_inband_dtmf_filtering_modes_name_key  (name) UNIQUE
+#  gateway_inband_dtmf_filtering_modes_name_key  (name)
 #
 
 class Equipment::GatewayInbandDtmfFilteringMode < ApplicationRecord

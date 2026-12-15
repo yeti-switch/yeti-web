@@ -13,7 +13,7 @@
 #  dst_number_min_length        :integer(2)       default(0), not null
 #  dst_rewrite_result           :string
 #  dst_rewrite_rule             :string
-#  enabled                      :boolean          default(TRUE), not null
+#  enabled                      :boolean          default(FALSE), not null
 #  exclusive_route              :boolean          default(FALSE), not null
 #  force_hit_rate               :float
 #  initial_interval             :integer(4)       default(1)

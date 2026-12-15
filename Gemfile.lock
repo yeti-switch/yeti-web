@@ -31,23 +31,6 @@ GIT
       oj (~> 3.0)
 
 GIT
-  remote: https://github.com/didww/pg_advisory_lock.git
-  revision: 8f9e8975bcff8acaa6cb27bea2f0b5464df78acc
-  specs:
-    pg_advisory_lock (0.2.0)
-      activerecord
-      activesupport
-      pg_sql_caller
-
-GIT
-  remote: https://github.com/didww/pg_sql_caller.git
-  revision: 601febe79695bf8c122f33a5d052b14c7c00fb49
-  specs:
-    pg_sql_caller (0.2.0)
-      activerecord
-      activesupport
-
-GIT
   remote: https://github.com/didww/prometheus_exporter.git
   revision: d8cd0abd6163d920dd34e7ed4f210320fddbfa27
   branch: didww
@@ -63,14 +46,6 @@ GIT
       concurrent-ruby (~> 1.0)
 
 GIT
-  remote: https://github.com/senid231/excelinator.git
-  revision: 25afcc544a6f287a2ace9018adbe6fc96ea29cb2
-  branch: ruby3-fix
-  specs:
-    excelinator (1.3.1)
-      spreadsheet
-
-GIT
   remote: https://github.com/stitchfix/rspec_api_documentation.git
   revision: f4e5508473a6aae6aba3ba915365a8c5c72f32ba
   specs:
@@ -78,14 +53,6 @@ GIT
       activesupport (>= 3.0.0)
       mustache (~> 1.0, >= 0.99.4)
       rspec (~> 3.0)
-
-GIT
-  remote: https://github.com/yeti-switch/active_admin_scoped_collection_actions.git
-  revision: e8572f032bcd809c743ef912c10a328bb60a583b
-  branch: confirmation_with_summary
-  specs:
-    active_admin_scoped_collection_actions (2.0.0)
-      activeadmin (>= 3.0, < 4.0)
 
 GIT
   remote: https://github.com/yeti-switch/jsonapi-resources.git
@@ -147,19 +114,21 @@ GEM
       erubi (~> 1.11)
       rails-dom-testing (~> 2.2)
       rails-html-sanitizer (~> 1.6, >= 1.7.2)
-    active_admin_datetimepicker (2.0.0)
-      activeadmin (>= 3.0, < 4.0)
-    active_admin_import (8.0.0)
+    active_admin_datetimepicker (2.3.0)
+      activeadmin (>= 3.0, < 5.0.0.a)
+    active_admin_import (8.0.1)
       activeadmin (>= 3.0, < 4.1)
       activerecord-import (>= 2.0)
       rchardet (>= 1.6)
       rubyzip (>= 1.2)
-    active_admin_sidebar (3.0.0)
+    active_admin_scoped_collection_actions (2.2.0)
+      activeadmin (>= 3.0, < 5.0.0.a)
+    active_admin_sidebar (3.0.1)
       activeadmin (>= 3.0, < 4.0)
     active_record_extended (3.5.0)
       activerecord (>= 5.2)
       pg (< 3.0)
-    activeadmin (3.5.1)
+    activeadmin (3.5.2)
       arbre (~> 1.2, >= 1.2.1)
       csv
       formtastic (>= 3.1)
@@ -169,7 +138,7 @@ GEM
       kaminari (>= 1.2.1)
       railties (>= 6.1)
       ransack (>= 4.0)
-    activeadmin-oidc (3.0.0)
+    activeadmin-oidc (3.0.1)
       activeadmin (>= 3.5, < 5)
       devise (~> 5.0)
       omniauth (~> 2.1)
@@ -214,7 +183,7 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     aes_key_wrap (1.1.0)
     amq-protocol (2.10.0)
-    annotaterb (4.23.0)
+    annotaterb (4.26.0)
       activerecord (>= 6.0.0)
       activesupport (>= 6.0.0)
     arbre (1.7.0)
@@ -223,21 +192,22 @@ GEM
     ast (2.4.3)
     attr_required (1.0.2)
     awesome_print (1.9.2)
-    aws-eventstream (1.4.0)
+    aws-eventstream (1.4.1)
     aws-partitions (1.1261.0)
-    aws-sdk-core (3.252.0)
-      aws-eventstream (~> 1, >= 1.3.0)
+    aws-sdk-core (3.276.0)
+      aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
       base64
       bigdecimal
       jmespath (~> 1, >= 1.6.1)
       logger
+      rexml (~> 3.4, >= 3.4.2)
     aws-sdk-kms (1.129.0)
       aws-sdk-core (~> 3, >= 3.248.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.226.0)
-      aws-sdk-core (~> 3, >= 3.248.0)
+    aws-sdk-s3 (1.248.0)
+      aws-sdk-core (~> 3, >= 3.276.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
     aws-sigv4 (1.12.1)
@@ -247,20 +217,21 @@ GEM
     benchmark (0.5.0)
     bigdecimal (4.1.2)
     bindata (2.5.1)
-    bootsnap (1.24.6)
-      msgpack (~> 1.2)
-    brakeman (8.0.5)
+    bootsnap (1.27.0)
+      msgpack (~> 1.5)
+    brakeman (8.1.1)
       racc
     builder (3.3.0)
-    bullet (8.1.3)
+    bullet (8.3.1)
       activesupport (>= 3.0.0)
       uniform_notifier (~> 1.11)
     bundler-audit (0.9.3)
       bundler (>= 1.2.0)
       thor (~> 1.0)
-    bunny (3.1.0)
-      amq-protocol (~> 2.7)
+    bunny (3.6.0)
+      amq-protocol (~> 2.10)
       logger (~> 1, >= 1.7)
+      openssl (>= 3.3)
       sorted_set (~> 1, >= 1.0.2)
     bunny-mock (1.7.0)
       bunny (>= 1.7)
@@ -301,7 +272,7 @@ GEM
       capybara (~> 3.0)
       ferrum (~> 0.17.0)
     daemons (1.4.1)
-    database_consistency (3.0.5)
+    database_consistency (3.1.4)
       activerecord (>= 3.2)
     date (3.5.1)
     deep_merge (1.2.2)
@@ -319,7 +290,6 @@ GEM
       responders
       warden (~> 1.2.3)
     diff-lcs (1.6.2)
-    docile (1.4.1)
     doorkeeper (5.9.10)
       railties (>= 5)
     doorkeeper-openid_connect (1.10.5)
@@ -348,7 +318,7 @@ GEM
       concurrent-ruby (~> 1.0)
       dry-core (~> 1.1)
       zeitwerk (~> 2.6)
-    dry-schema (1.16.0)
+    dry-schema (1.17.0)
       concurrent-ruby (~> 1.0)
       dry-configurable (~> 1.0, >= 1.0.1)
       dry-core (~> 1.1)
@@ -363,11 +333,11 @@ GEM
       dry-inflector (~> 1.0)
       dry-logic (~> 1.4)
       zeitwerk (~> 2.6)
-    dry-validation (1.11.1)
+    dry-validation (1.12.0)
       concurrent-ruby (~> 1.0)
       dry-core (~> 1.1)
       dry-initializer (~> 3.2)
-      dry-schema (~> 1.14)
+      dry-schema (~> 1.17)
       zeitwerk (~> 2.6)
     erb (6.0.7)
     erubi (1.13.1)
@@ -452,13 +422,13 @@ GEM
     hashdiff (1.2.1)
     hashie (5.1.0)
       logger
-    http-2 (1.2.0)
-    httparty (0.24.2)
+    http-2 (1.3.2)
+    httparty (0.25.1)
       csv
       mini_mime (>= 1.0.0)
       multi_xml (>= 0.5.2)
-    httpx (1.9.2)
-      http-2 (>= 1.2.0)
+    httpx (1.9.5)
+      http-2 (>= 1.3.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     inherited_resources (1.14.0)
@@ -479,7 +449,7 @@ GEM
       thor (>= 0.14, < 2.0)
     jquery-tablesorter (1.28.0)
       railties (>= 3.2)
-    jquery-ui-rails (8.0.0)
+    jquery-ui-rails (8.0.1)
       railties (>= 3.2.16)
     json (2.21.2)
     json-jwt (1.17.1)
@@ -489,7 +459,7 @@ GEM
       bindata
       faraday (~> 2.0)
       faraday-follow_redirects
-    jwt (3.2.0)
+    jwt (3.4.0)
       base64
     kaminari (1.2.2)
       activesupport (>= 4.1.0)
@@ -514,10 +484,10 @@ GEM
     libv8-node (24.12.0.1-x86_64-linux)
     libv8-node (24.12.0.1-x86_64-linux-musl)
     lint_roller (1.1.0)
-    liquid (5.13.0)
+    liquid (5.14.1)
       bigdecimal
       strscan (>= 3.1.1)
-    listen (3.10.0)
+    listen (3.10.1)
       logger
       rb-fsevent (~> 0.10, >= 0.10.3)
       rb-inotify (~> 0.9, >= 0.9.10)
@@ -535,7 +505,7 @@ GEM
     matrix (0.4.3)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
-    mini_racer (0.21.4)
+    mini_racer (0.22.2)
       libv8-node (~> 24.12.0.1)
     minitest (6.0.6)
       drb (~> 2.0)
@@ -553,7 +523,7 @@ GEM
       net-protocol
     net-protocol (0.2.2)
       timeout
-    net-smtp (0.5.1)
+    net-smtp (0.5.2)
       net-protocol
     netstring (0.0.3)
     nio4r (2.7.5)
@@ -602,23 +572,30 @@ GEM
       tzinfo
       validate_url
       webfinger (~> 2.0)
+    openssl (4.1.0)
     opentelemetry-api (1.10.0)
       logger
     opentelemetry-common (0.25.0)
       opentelemetry-api (~> 1.0)
-    opentelemetry-exporter-otlp (0.34.0)
+    opentelemetry-exporter-otlp (0.37.1)
       google-protobuf (>= 3.18)
       googleapis-common-protos-types (~> 1.3)
       opentelemetry-api (~> 1.1)
       opentelemetry-common (~> 0.20)
+      opentelemetry-exporter-otlp-common (~> 0.3)
       opentelemetry-sdk (~> 1.10)
       opentelemetry-semantic_conventions
+    opentelemetry-exporter-otlp-common (0.5.0)
+      google-protobuf (>= 3.18)
+      googleapis-common-protos-types (~> 1.3)
+      opentelemetry-api (~> 1.1)
+      opentelemetry-common (~> 0.20)
     opentelemetry-helpers-mysql (0.6.0)
       opentelemetry-api (~> 1.7)
       opentelemetry-common (~> 0.21)
     opentelemetry-helpers-sql (0.4.0)
       opentelemetry-api (~> 1.7)
-    opentelemetry-helpers-sql-processor (0.5.0)
+    opentelemetry-helpers-sql-processor (0.5.1)
       opentelemetry-api (~> 1.0)
       opentelemetry-common (~> 0.21)
     opentelemetry-instrumentation-action_mailer (0.8.1)
@@ -637,11 +614,11 @@ GEM
       opentelemetry-instrumentation-active_support (~> 0.10)
     opentelemetry-instrumentation-active_support (0.12.0)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-all (0.94.0)
+    opentelemetry-instrumentation-all (0.103.0)
       opentelemetry-instrumentation-active_model_serializers (~> 0.25.0)
-      opentelemetry-instrumentation-anthropic (~> 0.5.0)
+      opentelemetry-instrumentation-anthropic (~> 0.6.0)
       opentelemetry-instrumentation-aws_lambda (~> 0.7.0)
-      opentelemetry-instrumentation-aws_sdk (~> 0.12.0)
+      opentelemetry-instrumentation-aws_sdk (~> 0.14.0)
       opentelemetry-instrumentation-bunny (~> 0.25.0)
       opentelemetry-instrumentation-concurrent_ruby (~> 0.25.0)
       opentelemetry-instrumentation-dalli (~> 0.30.0)
@@ -653,18 +630,19 @@ GEM
       opentelemetry-instrumentation-graphql (~> 0.32.0)
       opentelemetry-instrumentation-grpc (~> 0.5.0)
       opentelemetry-instrumentation-gruf (~> 0.6.0)
-      opentelemetry-instrumentation-http (~> 0.30.0)
+      opentelemetry-instrumentation-http (~> 0.31.0)
       opentelemetry-instrumentation-http_client (~> 0.29.0)
       opentelemetry-instrumentation-httpx (~> 0.8.0)
       opentelemetry-instrumentation-koala (~> 0.24.0)
-      opentelemetry-instrumentation-lmdb (~> 0.26.0)
+      opentelemetry-instrumentation-lmdb (~> 0.28.0)
       opentelemetry-instrumentation-mongo (~> 0.26.0)
       opentelemetry-instrumentation-mysql2 (~> 0.34.0)
-      opentelemetry-instrumentation-net_http (~> 0.29.0)
-      opentelemetry-instrumentation-pg (~> 0.36.0)
+      opentelemetry-instrumentation-net_http (~> 0.30.0)
+      opentelemetry-instrumentation-openai (~> 0.1.0)
+      opentelemetry-instrumentation-pg (~> 0.37.0)
       opentelemetry-instrumentation-que (~> 0.13.0)
       opentelemetry-instrumentation-racecar (~> 0.7.0)
-      opentelemetry-instrumentation-rack (~> 0.31.0)
+      opentelemetry-instrumentation-rack (~> 0.32.0)
       opentelemetry-instrumentation-rails (~> 0.42.0)
       opentelemetry-instrumentation-rake (~> 0.6.0)
       opentelemetry-instrumentation-rdkafka (~> 0.10.0)
@@ -673,17 +651,19 @@ GEM
       opentelemetry-instrumentation-restclient (~> 0.28.0)
       opentelemetry-instrumentation-ruby_kafka (~> 0.25.0)
       opentelemetry-instrumentation-sidekiq (~> 0.29.0)
-      opentelemetry-instrumentation-sinatra (~> 0.30.0)
+      opentelemetry-instrumentation-sinatra (~> 0.31.0)
       opentelemetry-instrumentation-trilogy (~> 0.69.0)
-    opentelemetry-instrumentation-anthropic (0.5.0)
+    opentelemetry-instrumentation-anthropic (0.6.0)
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-aws_lambda (0.7.0)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-aws_sdk (0.12.0)
+    opentelemetry-instrumentation-aws_sdk (0.14.0)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-base (0.26.1)
+    opentelemetry-instrumentation-base (0.27.0)
       opentelemetry-api (~> 1.7)
       opentelemetry-common (~> 0.21)
+      opentelemetry-logs-api (~> 0.6)
+      opentelemetry-metrics-api (~> 0.9)
       opentelemetry-registry (~> 0.1)
     opentelemetry-instrumentation-bunny (0.25.0)
       opentelemetry-instrumentation-base (~> 0.25)
@@ -707,7 +687,7 @@ GEM
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-gruf (0.6.1)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-http (0.30.0)
+    opentelemetry-instrumentation-http (0.31.0)
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-http_client (0.29.0)
       opentelemetry-instrumentation-base (~> 0.25)
@@ -715,7 +695,7 @@ GEM
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-koala (0.24.0)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-lmdb (0.26.0)
+    opentelemetry-instrumentation-lmdb (0.28.0)
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-mongo (0.26.0)
       opentelemetry-instrumentation-base (~> 0.25)
@@ -724,17 +704,19 @@ GEM
       opentelemetry-helpers-sql
       opentelemetry-helpers-sql-processor
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-net_http (0.29.0)
+    opentelemetry-instrumentation-net_http (0.30.0)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-pg (0.36.0)
+    opentelemetry-instrumentation-openai (0.1.1)
+      opentelemetry-instrumentation-base (~> 0.27)
+    opentelemetry-instrumentation-pg (0.37.2)
       opentelemetry-helpers-sql
-      opentelemetry-helpers-sql-processor
+      opentelemetry-helpers-sql-processor (>= 0.5.1, < 1.0)
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-que (0.13.0)
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-racecar (0.7.0)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-rack (0.31.1)
+    opentelemetry-instrumentation-rack (0.32.0)
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-rails (0.42.0)
       opentelemetry-instrumentation-action_mailer (~> 0.7)
@@ -759,7 +741,7 @@ GEM
       opentelemetry-instrumentation-base (~> 0.25)
     opentelemetry-instrumentation-sidekiq (0.29.0)
       opentelemetry-instrumentation-base (~> 0.25)
-    opentelemetry-instrumentation-sinatra (0.30.0)
+    opentelemetry-instrumentation-sinatra (0.31.0)
       opentelemetry-instrumentation-rack (~> 0.29)
     opentelemetry-instrumentation-trilogy (0.69.0)
       opentelemetry-helpers-mysql
@@ -767,9 +749,13 @@ GEM
       opentelemetry-helpers-sql-processor
       opentelemetry-instrumentation-base (~> 0.25)
       opentelemetry-semantic_conventions (>= 1.8.0)
+    opentelemetry-logs-api (0.7.0)
+      opentelemetry-api (~> 1.0)
+    opentelemetry-metrics-api (0.10.0)
+      opentelemetry-api (~> 1.0)
     opentelemetry-registry (0.6.0)
       opentelemetry-api (~> 1.1)
-    opentelemetry-sdk (1.12.0)
+    opentelemetry-sdk (1.14.0)
       logger
       opentelemetry-api (~> 1.1)
       opentelemetry-common (~> 0.20)
@@ -782,19 +768,26 @@ GEM
     paper_trail (17.0.0)
       activerecord (>= 7.1)
       request_store (~> 1.4)
-    parallel (2.1.0)
-    parallel_tests (5.7.0)
+    parallel (2.3.0)
+    parallel_tests (5.9.0)
       parallel
     parser (3.3.11.1)
       ast (~> 2.4.1)
       racc
-    pg (1.6.3)
-    pg (1.6.3-aarch64-linux)
-    pg (1.6.3-aarch64-linux-musl)
-    pg (1.6.3-arm64-darwin)
-    pg (1.6.3-x86_64-darwin)
-    pg (1.6.3-x86_64-linux)
-    pg (1.6.3-x86_64-linux-musl)
+    pg (1.7.1)
+    pg (1.7.1-aarch64-linux)
+    pg (1.7.1-aarch64-linux-musl)
+    pg (1.7.1-arm64-darwin)
+    pg (1.7.1-x86_64-darwin)
+    pg (1.7.1-x86_64-linux)
+    pg (1.7.1-x86_64-linux-musl)
+    pg_advisory_lock (0.4.0)
+      activerecord
+      activesupport
+      pg_sql_caller (>= 0.2.2)
+    pg_sql_caller (1.2.0)
+      activerecord (>= 7.1)
+      activesupport (>= 7.1)
     pgq_prometheus (0.2.5)
       prometheus_exporter
     pp (0.6.4)
@@ -802,7 +795,7 @@ GEM
     prettyprint (0.2.0)
     prism (1.9.0)
     public_suffix (7.0.5)
-    puma (8.1.4)
+    puma (8.2.0)
       nio4r (~> 2.0)
     puma_worker_killer (1.0.0)
       bigdecimal (>= 2.0)
@@ -890,7 +883,7 @@ GEM
       io-console (~> 0.5)
     request_store (1.7.0)
       rack (>= 1.4)
-    responders (3.2.0)
+    responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
     rexml (3.4.4)
@@ -906,7 +899,7 @@ GEM
     rspec-mocks (3.13.8)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-rails (8.0.4)
+    rspec-rails (8.1.0)
       actionpack (>= 7.2)
       activesupport (>= 7.2)
       railties (>= 7.2)
@@ -915,35 +908,35 @@ GEM
       rspec-mocks (>= 3.13.0, < 5.0.0)
       rspec-support (>= 3.13.0, < 5.0.0)
     rspec-support (3.13.7)
-    rubocop (1.88.0)
-      json (~> 2.3)
+    rubocop (1.93.0)
+      json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
       parallel (>= 1.10)
       parser (>= 3.3.0.2)
       rainbow (>= 2.2.2, < 4.0)
-      regexp_parser (>= 2.9.3, < 3.0)
-      rubocop-ast (>= 1.49.0, < 2.0)
+      regexp_parser (>= 2.11.3, < 3.0)
+      rubocop-ast (>= 1.54.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
-    rubocop-ast (1.49.1)
+    rubocop-ast (1.54.0)
+      ast (~> 2.4)
       parser (>= 3.3.7.2)
-      prism (~> 1.7)
-    rubocop-performance (1.26.1)
+      prism (>= 1.7)
+      racc
+    rubocop-performance (1.27.0)
       lint_roller (~> 1.1)
-      rubocop (>= 1.75.0, < 2.0)
+      rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.47.1, < 2.0)
-    rubocop-rails (2.35.4)
+    rubocop-rails (2.38.0)
       activesupport (>= 4.2.0)
       lint_roller (~> 1.1)
       rack (>= 1.1)
-      rubocop (>= 1.75.0, < 2.0)
+      rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.44.0, < 2.0)
-    rubocop-rspec (3.10.2)
+    rubocop-rspec (3.11.0)
       lint_roller (~> 1.1)
-      regexp_parser (>= 2.0)
-      rubocop (~> 1.86, >= 1.86.2)
-    ruby-ole (1.2.13.1)
+      rubocop (~> 1.92)
     ruby-progressbar (1.13.0)
     ruby2_keywords (0.0.5)
     rubyzip (3.6.0)
@@ -960,28 +953,23 @@ GEM
       sprockets-rails
       tilt
     securerandom (0.4.1)
-    sentry-delayed_job (6.6.2)
+    sentry-delayed_job (7.3.0)
       delayed_job (>= 4.0)
-      sentry-ruby (~> 6.6.2)
-    sentry-rails (6.6.2)
+      sentry-ruby (~> 7.3.0)
+    sentry-rails (7.3.0)
       railties (>= 5.2.0)
-      sentry-ruby (~> 6.6.2)
-    sentry-ruby (6.6.2)
+      sentry-ruby (~> 7.3.0)
+    sentry-ruby (7.3.0)
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
       logger
     shoulda-matchers (8.0.1)
       activesupport (>= 7.2)
-    simplecov (0.22.0)
-      docile (~> 1.1)
-      simplecov-html (~> 0.11)
-      simplecov_json_formatter (~> 0.1)
-    simplecov-cobertura (3.2.0)
+    simplecov (1.3.2)
+    simplecov-cobertura (4.0.0)
       rexml
-      simplecov (~> 0.19)
-    simplecov-html (0.13.2)
-    simplecov_json_formatter (0.1.4)
-    site_prism (6.0)
+      simplecov (~> 1.0)
+    site_prism (6.0.1)
       addressable (~> 2.8, >= 2.8.4)
       base64 (~> 0.3.0)
       capybara (~> 3.37)
@@ -990,12 +978,8 @@ GEM
     site_prism-all_there (3.0.9)
     sorted_set (1.1.0)
       rbtree
-    spreadsheet (1.3.5)
-      bigdecimal
-      logger
-      ruby-ole
-    sprockets (4.2.2)
-      concurrent-ruby (~> 1.0)
+    sprockets (4.4.1)
+      concurrent-ruby (~> 1.1)
       logger
       rack (>= 2.2.4, < 4)
     sprockets-rails (3.5.2)
@@ -1028,7 +1012,7 @@ GEM
     validate_url (1.0.15)
       activemodel (>= 3.0.0)
       public_suffix
-    validates_timeliness (8.0.0)
+    validates_timeliness (8.0.1)
       activemodel (>= 8.0.0, < 9)
       timeliness (>= 0.3.10, < 1)
     warden (1.2.9)
@@ -1072,7 +1056,7 @@ DEPENDENCIES
   active_admin_datetimepicker
   active_admin_import
   active_admin_page_objects!
-  active_admin_scoped_collection_actions!
+  active_admin_scoped_collection_actions (~> 2.2)
   active_admin_sidebar (~> 3.0)
   active_admin_theme!
   active_record_extended
@@ -1106,7 +1090,6 @@ DEPENDENCIES
   doorkeeper-openid_connect (~> 1.10)
   draper
   dry-validation (~> 1.0)
-  excelinator!
   factory_bot_rails
   ferrum
   font-awesome-rails
@@ -1131,8 +1114,8 @@ DEPENDENCIES
   parallel
   parallel_tests
   pg
-  pg_advisory_lock!
-  pg_sql_caller!
+  pg_advisory_lock (~> 0.4)
+  pg_sql_caller (~> 1.2)
   pgq_prometheus
   prometheus_exporter!
   puma (~> 8.0)
@@ -1158,7 +1141,7 @@ DEPENDENCIES
   sentry-ruby
   shoulda-matchers
   simplecov
-  simplecov-cobertura (~> 3.1)
+  simplecov-cobertura (~> 4.0)
   site_prism (~> 6.0)
   sprockets
   tom-select-rails (~> 2.5)

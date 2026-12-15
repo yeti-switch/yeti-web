@@ -12,9 +12,9 @@
 #  timezone         :string           default("UTC"), not null
 #  use_reject_calls :boolean          default(TRUE), not null
 #
-# Indexes
+# Unique Constraints
 #
-#  schedulers_name_key  (name) UNIQUE
+#  schedulers_name_key  (name)
 #
 class System::Scheduler < ApplicationRecord
   self.table_name = 'sys.schedulers'

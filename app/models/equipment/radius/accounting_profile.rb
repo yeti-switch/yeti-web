@@ -17,9 +17,9 @@
 #  server                      :string           not null
 #  timeout                     :integer(2)       default(100), not null
 #
-# Indexes
+# Unique Constraints
 #
-#  radius_accounting_profiles_name_key  (name) UNIQUE
+#  radius_accounting_profiles_name_key  (name)
 #
 
 class Equipment::Radius::AccountingProfile < ApplicationRecord

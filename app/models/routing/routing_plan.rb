@@ -22,14 +22,17 @@
 # Indexes
 #
 #  routing_plans_dst_numberlist_id_idx  (dst_numberlist_id)
-#  routing_plans_external_id_key        (external_id) UNIQUE
-#  routing_plans_name_key               (name) UNIQUE
 #  routing_plans_src_numberlist_id_idx  (src_numberlist_id)
 #
 # Foreign Keys
 #
 #  routing_plans_dst_numberlist_id_fkey  (dst_numberlist_id => numberlists.id)
 #  routing_plans_src_numberlist_id_fkey  (src_numberlist_id => numberlists.id)
+#
+# Unique Constraints
+#
+#  routing_plans_external_id_key  (external_id)
+#  routing_plans_name_key         (name)
 #
 
 class Routing::RoutingPlan < ApplicationRecord

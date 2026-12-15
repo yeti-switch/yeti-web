@@ -9,10 +9,10 @@
 #  name          :string           not null
 #  signalling_ip :string           not null
 #
-# Indexes
+# Unique Constraints
 #
-#  load_balancers_name_key           (name) UNIQUE
-#  load_balancers_signalling_ip_key  (signalling_ip) UNIQUE
+#  load_balancers_name_key           (name)
+#  load_balancers_signalling_ip_key  (signalling_ip)
 #
 FactoryBot.define do
   factory :system_load_balancer, class: 'System::LoadBalancer' do

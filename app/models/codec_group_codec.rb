@@ -12,15 +12,15 @@
 #  codec_group_id       :integer(4)       not null
 #  codec_id             :integer(4)       not null
 #
-# Indexes
-#
-#  codec_group_codecs_codec_group_id_codec_id_key  (codec_group_id,codec_id) UNIQUE
-#  codec_group_codecs_codec_group_id_priority_key  (codec_group_id,priority) UNIQUE
-#
 # Foreign Keys
 #
 #  codec_group_codecs_codec_group_id_fkey  (codec_group_id => codec_groups.id)
 #  codec_group_codecs_codec_id_fkey        (codec_id => codecs.id)
+#
+# Unique Constraints
+#
+#  codec_group_codecs_codec_group_id_codec_id_key  (codec_group_id, codec_id)
+#  codec_group_codecs_codec_group_id_priority_key  (codec_group_id, priority)
 #
 
 class CodecGroupCodec < ApplicationRecord

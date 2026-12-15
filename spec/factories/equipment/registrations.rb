@@ -26,15 +26,15 @@
 #  sip_schema_id         :integer(2)       default(1), not null
 #  transport_protocol_id :integer(2)       default(1), not null
 #
-# Indexes
-#
-#  registrations_name_key  (name) UNIQUE
-#
 # Foreign Keys
 #
 #  registrations_node_id_fkey                (node_id => nodes.id)
 #  registrations_pop_id_fkey                 (pop_id => pops.id)
 #  registrations_transport_protocol_id_fkey  (transport_protocol_id => transport_protocols.id)
+#
+# Unique Constraints
+#
+#  registrations_name_key  (name)
 #
 FactoryBot.define do
   factory :registration, class: 'Equipment::Registration' do
