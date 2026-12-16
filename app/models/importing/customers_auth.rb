@@ -28,6 +28,9 @@
 #  enable_audio_recording           :boolean
 #  enabled                          :boolean
 #  error_string                     :string
+#  forward_diversion_reason         :string
+#  forward_on_dst_rewrite           :boolean          default(FALSE), not null
+#  forward_send_181                 :boolean          default(FALSE), not null
 #  from_domain                      :string
 #  gateway_name                     :string
 #  ip                               :string
@@ -145,6 +148,9 @@ class Importing::CustomersAuth < Importing::Base
     diversion_policy_id
     diversion_rewrite_rule
     diversion_rewrite_result
+    forward_on_dst_rewrite
+    forward_diversion_reason
+    forward_send_181
     pai_policy_id
     pai_rewrite_rule
     pai_rewrite_result

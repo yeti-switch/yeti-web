@@ -28,6 +28,9 @@
 #  enable_audio_recording           :boolean
 #  enabled                          :boolean
 #  error_string                     :string
+#  forward_diversion_reason         :string
+#  forward_on_dst_rewrite           :boolean          default(FALSE), not null
+#  forward_send_181                 :boolean          default(FALSE), not null
 #  from_domain                      :string
 #  gateway_name                     :string
 #  ip                               :string

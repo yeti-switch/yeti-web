@@ -22,6 +22,14 @@ RSpec.describe 'Export Gateways', type: :feature do
            stir_shaken_crt: create(:stir_shaken_signing_certificate),
            scheduler: create(:scheduler),
            push_token: '3:sip-login',
+           diversion_params_mode_id: Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING,
+           diversion_params: 'reason=unconditional;counter=1',
+           diversion_limit: 2,
+           history_info_send_mode_id: Gateway::HISTORY_INFO_SEND_MODE_WITH_DIVERSION,
+           redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
+           redirect_diversion_reason: 'follow-me',
+           relay_181_mode_id: Gateway::RELAY_181_MODE_KEEP,
+           send_181_on_redirect: true,
            auth_realm: 'pbx.example.com'
   end
 
@@ -78,6 +86,10 @@ RSpec.describe 'Export Gateways', type: :feature do
         ['Diversion send mode name',           item.diversion_send_mode.name],
         ['Diversion domain',                   item.diversion_domain.to_s],
         ['Diversion rewrite rule',             item.diversion_rewrite_rule.to_s],
+        ['Diversion params mode name',         item.diversion_params_mode_name],
+        ['Diversion params',                   item.diversion_params.to_s],
+        ['Diversion limit',                    item.diversion_limit.to_s],
+        ['History info send mode name',        item.history_info_send_mode_name],
         ['Diversion rewrite result',           item.diversion_rewrite_result.to_s],
         ['Pai send mode name', item.pai_send_mode_name],
         ['Pai domain', item.pai_domain.to_s],
@@ -146,6 +158,10 @@ RSpec.describe 'Export Gateways', type: :feature do
         ['Stir shaken crt name',               item.stir_shaken_crt.name],
         ['Privacy mode name',                  item.privacy_mode_name],
         ['Pidflo mode name',                   item.pidflo_mode_name],
+        ['Redirect mode name',                 item.redirect_mode_name],
+        ['Redirect diversion reason',          item.redirect_diversion_reason.to_s],
+        ['Relay 181 mode name',                item.relay_181_mode_name],
+        ['Send 181 on redirect',               item.send_181_on_redirect.to_s],
         ['Dump level name',                    item.dump_level_name],
         ['Scheduler name',                     item.scheduler.name]
       ]

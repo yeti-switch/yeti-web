@@ -44,6 +44,7 @@ ActiveAdmin.register CustomersAuth do
                  :send_billing_information,
                  :diversion_policy_name,
                  :diversion_rewrite_rule, :diversion_rewrite_result,
+                 :forward_on_dst_rewrite, :forward_diversion_reason, :forward_send_181,
                  :pai_policy_name, :pai_rewrite_rule, :pai_rewrite_result,
                  :src_number_field_name,
                  :src_name_field_name,
@@ -75,6 +76,7 @@ ActiveAdmin.register CustomersAuth do
   permit_params :name, :enabled, :reject_calls, :customer_id, :rateplan_id, :routing_plan_id,
                 :gateway_id, :require_incoming_auth, :account_id, :check_account_balance,
                 :diversion_policy_id, :diversion_rewrite_rule, :diversion_rewrite_result,
+                :forward_on_dst_rewrite, :forward_diversion_reason, :forward_send_181,
                 :pai_policy_id, :pai_rewrite_rule, :pai_rewrite_result,
                 :src_name_rewrite_rule, :src_name_rewrite_result,
                 :src_rewrite_rule, :src_rewrite_result, :dst_rewrite_rule,
@@ -385,6 +387,11 @@ ActiveAdmin.register CustomersAuth do
           f.input :diversion_rewrite_result
           f.input :src_numberlist_use_diversion
 
+          f.input :forward_on_dst_rewrite
+          f.input :forward_diversion_reason, as: :select, collection: Gateway::DIVERSION_REASONS,
+                                             include_blank: 'unconditional (default)', input_html: { class: 'tom-select' }
+          f.input :forward_send_181
+
           f.input :pai_policy_id,
                   as: :select,
                   include_blank: false,
@@ -525,6 +532,9 @@ ActiveAdmin.register CustomersAuth do
           row :diversion_rewrite_rule
           row :diversion_rewrite_result
           row :src_numberlist_use_diversion
+          row :forward_on_dst_rewrite
+          row :forward_diversion_reason
+          row :forward_send_181
 
           row :pai_policy, &:pai_policy_name
           row :pai_rewrite_rule

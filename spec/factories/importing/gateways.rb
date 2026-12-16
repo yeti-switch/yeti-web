@@ -24,6 +24,9 @@
 #  contractor_name                    :string
 #  dialog_nat_handling                :boolean
 #  diversion_domain                   :string
+#  diversion_limit                    :integer(2)
+#  diversion_params                   :string
+#  diversion_params_mode_name         :string
 #  diversion_rewrite_result           :string
 #  diversion_rewrite_rule             :string
 #  diversion_send_mode_name           :string
@@ -40,6 +43,7 @@
 #  force_one_way_early_media          :boolean
 #  force_symmetric_rtp                :boolean
 #  gateway_group_name                 :string
+#  history_info_send_mode_name        :string
 #  host                               :string
 #  incoming_auth_allow_jwt            :boolean          default(FALSE), not null
 #  incoming_auth_password             :string
@@ -64,8 +68,11 @@
 #  priority                           :integer(4)
 #  proxy_media                        :boolean
 #  push_token                         :string
+#  redirect_diversion_reason          :string
+#  redirect_mode_name                 :string
 #  registered_aor_mode_name           :string
 #  rel100_mode_name                   :string
+#  relay_181_mode_name                :string
 #  relay_hold                         :boolean
 #  relay_options                      :boolean
 #  relay_prack                        :boolean
@@ -82,6 +89,7 @@
 #  sdp_alines_filter_list             :string
 #  sdp_alines_filter_type_name        :string
 #  sdp_c_location_name                :string
+#  send_181_on_redirect               :boolean
 #  send_lnp_information               :boolean
 #  sensor_level_name                  :string
 #  sensor_name                        :string
@@ -116,10 +124,12 @@
 #  weight                             :integer(2)
 #  codec_group_id                     :integer(4)
 #  contractor_id                      :integer(4)
+#  diversion_params_mode_id           :integer(2)
 #  diversion_send_mode_id             :integer(2)
 #  dtmf_receive_mode_id               :integer(2)
 #  dtmf_send_mode_id                  :integer(2)
 #  gateway_group_id                   :integer(4)
+#  history_info_send_mode_id          :integer(2)
 #  lua_script_id                      :integer(2)
 #  media_encryption_mode_id           :integer(2)
 #  network_protocol_priority_id       :integer(2)
@@ -127,8 +137,10 @@
 #  orig_disconnect_policy_id          :integer(4)
 #  pidflo_mode_id                     :integer(2)
 #  pop_id                             :integer(4)
+#  redirect_mode_id                   :integer(2)
 #  registered_aor_mode_id             :integer(2)
 #  rel100_mode_id                     :integer(2)
+#  relay_181_mode_id                  :integer(2)
 #  rx_inband_dtmf_filtering_mode_id   :integer(2)
 #  scheduler_id                       :integer(2)
 #  sdp_alines_filter_type_id          :integer(4)

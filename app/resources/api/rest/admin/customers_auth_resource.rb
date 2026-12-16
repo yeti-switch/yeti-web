@@ -6,6 +6,7 @@ class Api::Rest::Admin::CustomersAuthResource < BaseResource
              :dst_prefix, :dst_number_min_length, :dst_number_max_length,
              :x_yeti_auth, :capacity, :cps_limit, :uri_domain,
              :src_name_rewrite_rule, :src_name_rewrite_result, :diversion_policy_id, :diversion_rewrite_rule, :diversion_rewrite_result,
+             :forward_on_dst_rewrite, :forward_diversion_reason, :forward_send_181,
              :allow_receive_rate_limit, :send_billing_information, :enable_audio_recording, :src_number_radius_rewrite_rule,
              :src_number_radius_rewrite_result, :dst_number_radius_rewrite_rule, :dst_number_radius_rewrite_result,
              :check_account_balance, :require_incoming_auth,
@@ -68,6 +69,9 @@ class Api::Rest::Admin::CustomersAuthResource < BaseResource
   ransack_filter :diversion_policy_id, type: :number
   ransack_filter :diversion_rewrite_rule, type: :string
   ransack_filter :diversion_rewrite_result, type: :string
+  ransack_filter :forward_on_dst_rewrite, type: :boolean
+  ransack_filter :forward_diversion_reason, type: :string
+  ransack_filter :forward_send_181, type: :boolean
   ransack_filter :allow_receive_rate_limit, type: :boolean
   ransack_filter :send_billing_information, type: :boolean
   ransack_filter :enable_audio_recording, type: :boolean
@@ -121,6 +125,9 @@ class Api::Rest::Admin::CustomersAuthResource < BaseResource
       diversion_policy_id
       diversion_rewrite_rule
       diversion_rewrite_result
+      forward_on_dst_rewrite
+      forward_diversion_reason
+      forward_send_181
       dst_numberlist
       src_numberlist
       src_numberlist_use_diversion

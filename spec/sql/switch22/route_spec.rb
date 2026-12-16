@@ -36,7 +36,8 @@ RSpec.describe '#routing logic' do
         ?::json, /* i_ppi */
         ?::varchar, /* i_privacy */
         ?::json, /* i_rpid */
-        ?::varchar /* i_rpid_privacy */
+        ?::varchar, /* i_rpid_privacy */
+        ?::json /* i_history_info */
       )",
       node_id,
       pop_id,
@@ -69,7 +70,8 @@ RSpec.describe '#routing logic' do
       ppi,
       privacy,
       rpid,
-      rpid_privacy
+      rpid_privacy,
+      history_info
     )
   end
 
@@ -122,6 +124,7 @@ RSpec.describe '#routing logic' do
   let(:privacy) { 'none' }
   let(:rpid) { '[ {"h": "domain1", "n": null, "p": 5060, "s": "sip", "u": "user1", "np_arr": ["nparam1:nval1"], "uh_arr": ["uhdr1:uhval1"], "up_arr": ["uparam1:uval11","uparam2:uval12"]}]' }
   let(:rpid_privacy) { 'rpid-privacy' }
+  let(:history_info) { nil }
 
   shared_examples 'routing' do
     context 'Use X-SRC-IP if originator is trusted load balancer' do
@@ -429,6 +432,11 @@ RSpec.describe '#routing logic' do
                           diversion_policy_id: customer_auth_diversion_policy_id,
                           diversion_rewrite_rule: customer_auth_diversion_rewrite_rule,
                           diversion_rewrite_result: customer_auth_diversion_rewrite_result,
+                          dst_rewrite_rule: customer_auth_dst_rewrite_rule,
+                          dst_rewrite_result: customer_auth_dst_rewrite_result,
+                          forward_on_dst_rewrite: customer_auth_forward_on_dst_rewrite,
+                          forward_diversion_reason: customer_auth_forward_diversion_reason,
+                          forward_send_181: customer_auth_forward_send_181,
                           pai_policy_id: customer_auth_pai_policy_id,
                           pai_rewrite_rule: customer_auth_pai_rewrite_rule,
                           pai_rewrite_result: customer_auth_pai_rewrite_result,
@@ -460,6 +468,11 @@ RSpec.describe '#routing logic' do
       let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_NOT_ACCEPT }
       let(:customer_auth_diversion_rewrite_rule) { nil } # removing +380
       let(:customer_auth_diversion_rewrite_result) { nil }
+      let(:customer_auth_dst_rewrite_rule) { nil }
+      let(:customer_auth_dst_rewrite_result) { nil }
+      let(:customer_auth_forward_on_dst_rewrite) { false }
+      let(:customer_auth_forward_diversion_reason) { nil }
+      let(:customer_auth_forward_send_181) { false }
       let(:customer_auth_pai_policy_id) { CustomersAuth::PAI_POLICY_NOT_ACCEPT }
       let(:customer_auth_pai_rewrite_rule) { nil }
       let(:customer_auth_pai_rewrite_result) { nil }
@@ -514,6 +527,9 @@ RSpec.describe '#routing logic' do
                diversion_domain: vendor_gw_diversion_domain,
                diversion_rewrite_rule: vendor_gw_diversion_rewrite_rule,
                diversion_rewrite_result: vendor_gw_diversion_rewrite_result,
+               diversion_params_mode_id: vendor_gw_diversion_params_mode_id,
+               diversion_params: vendor_gw_diversion_params,
+               diversion_limit: vendor_gw_diversion_limit,
                dst_rewrite_rule: vendor_gw_dst_rewrite_rule,
                dst_rewrite_result: vendor_gw_dst_rewrite_result,
                to_rewrite_rule: vendor_gw_to_rewrite_rule,
@@ -540,6 +556,9 @@ RSpec.describe '#routing logic' do
       let(:vendor_gw_diversion_domain) { nil }
       let(:vendor_gw_diversion_rewrite_rule) { nil }
       let(:vendor_gw_diversion_rewrite_result) { nil }
+      let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_AS_RECEIVED }
+      let(:vendor_gw_diversion_params) { nil }
+      let(:vendor_gw_diversion_limit) { nil }
 
       let(:vendor_gw_pai_send_mode_id) { Gateway::PAI_SEND_MODE_NO_SEND }
       let(:vendor_gw_pai_domain) { nil }
@@ -2263,6 +2282,140 @@ RSpec.describe '#routing logic' do
         end
       end
 
+      context 'Authorized, number rewrite is a forward' do
+        let(:customer_auth_dst_rewrite_rule) { '^uri-name$' }
+        let(:customer_auth_dst_rewrite_result) { '380501112233' }
+        let(:customer_auth_forward_on_dst_rewrite) { true }
+        let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_ACCEPT }
+        let(:vendor_gw_term_append_headers_req) { '' }
+        let(:vendor_gw_diversion_send_mode_id) { 4 } # as received
+        let(:diversion) { '[{"s": "sip", "u": "100", "h": "d.example", "np_arr": ["reason=no-answer"]}]' }
+        let(:received_diversion) { 'Diversion: <sip:100@d.example>;reason=no-answer' }
+
+        it 'adds a Diversion for the original number on top of the received ones' do
+          expect(subject.first[:disconnect_code_id]).to eq(nil)
+          expect(subject.first[:dst_prefix_out]).to eq('380501112233')
+          expect(subject.first[:append_headers_req]).to eq(
+            ['Diversion: <sip:uri-name@uri-domain>;reason=unconditional;counter=1', received_diversion].join('\r\n')
+          )
+          expect(subject.first[:aleg_send_181]).to eq(false)
+        end
+
+        context 'with a reason and 181' do
+          let(:customer_auth_forward_diversion_reason) { 'follow-me' }
+          let(:customer_auth_forward_send_181) { true }
+
+          it 'uses the reason and asks for 181' do
+            expect(subject.first[:append_headers_req]).to eq(
+              ['Diversion: <sip:uri-name@uri-domain>;reason=follow-me;counter=1', received_diversion].join('\r\n')
+            )
+            expect(subject.first[:aleg_send_181]).to eq(true)
+          end
+        end
+
+        context 'when the Diversion policy does not accept Diversion' do
+          let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_NOT_ACCEPT }
+
+          it 'sends only the new one' do
+            expect(subject.first[:append_headers_req]).to eq(
+              'Diversion: <sip:uri-name@uri-domain>;reason=unconditional;counter=1'
+            )
+          end
+        end
+
+        context 'when a DST numberlist rewrites the number' do
+          let(:customer_auth_dst_rewrite_rule) { nil }
+          let(:customer_auth_dst_rewrite_result) { nil }
+          let!(:dst_numberlist) do
+            create(:numberlist, mode_id: Routing::Numberlist::MODE_STRICT,
+                                default_action_id: Routing::Numberlist::DEFAULT_ACTION_ACCEPT)
+          end
+          let!(:dst_numberlist_item) do
+            create(:numberlist_item, numberlist: dst_numberlist, key: 'uri-name',
+                                     action_id: Routing::NumberlistItem::ACTION_ACCEPT,
+                                     dst_rewrite_rule: '.*', dst_rewrite_result: '380509998877',
+                                     defer_dst_rewrite: defer_dst_rewrite)
+          end
+          let(:defer_dst_rewrite) { false }
+          let(:customer_auth_dst_numberlist_id) { dst_numberlist.id }
+
+          it 'adds the Diversion' do
+            expect(subject.first[:dst_prefix_out]).to eq('380509998877')
+            expect(subject.first[:append_headers_req]).to start_with(
+              'Diversion: <sip:uri-name@uri-domain>;reason=unconditional;counter=1\r\n'
+            )
+          end
+
+          context 'with a deferred rewrite' do
+            let(:defer_dst_rewrite) { true }
+
+            it 'does not count it (it applies after routing)' do
+              expect(subject.first[:dst_prefix_out]).to eq('380509998877')
+              expect(subject.first[:append_headers_req]).to eq(received_diversion)
+            end
+          end
+        end
+
+        context 'when the rewrite keeps the number' do
+          let(:customer_auth_dst_rewrite_result) { 'uri-name' }
+
+          it 'adds nothing' do
+            expect(subject.first[:append_headers_req]).to eq(received_diversion)
+            expect(subject.first[:aleg_send_181]).to be_nil
+          end
+        end
+
+        context 'when the setting is off' do
+          let(:customer_auth_forward_on_dst_rewrite) { false }
+
+          it 'adds nothing' do
+            expect(subject.first[:dst_prefix_out]).to eq('380501112233')
+            expect(subject.first[:append_headers_req]).to eq(received_diversion)
+          end
+        end
+      end
+
+      context 'Authorized, Diversion from History-Info' do
+        let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_ACCEPT_HISTORY_INFO }
+        let(:vendor_gw_term_append_headers_req) { '' }
+        let(:vendor_gw_diversion_send_mode_id) { 4 } # as received
+        let(:diversion) { '[]' }
+        let(:history_info) {
+          '[
+          {"s": "sip", "u": "+380441112233", "h": "pbx.example.com", "uh_arr": ["Privacy=history"], "np_arr": ["index=1"]},
+          {"s": "sip", "u": "+380442223344", "h": "pbx.example.com", "up_arr": ["cause=302"], "np_arr": ["index=1.1"]},
+          {"s": "sip", "u": "380501112233", "h": "yeti.example.com", "up_arr": ["user=phone", "cause=486"], "np_arr": ["index=1.1.1"]}
+        ]'
+        }
+
+        it 'sends Diversion headers built from History-Info' do
+          expect(subject.first[:disconnect_code_id]).to eq(nil)
+          expect(subject.first[:append_headers_req]).to eq(
+            [
+              'Diversion: <sip:+380442223344@pbx.example.com>;reason=user-busy;counter=1;privacy=off',
+              'Diversion: <sip:+380441112233@pbx.example.com>;reason=unconditional;counter=1;privacy=full'
+            ].join('\r\n')
+          )
+        end
+
+        context 'when the call has Diversion headers' do
+          let(:diversion) { '[{"s": "sip", "u": "100", "h": "d.example", "np_arr": ["reason=no-answer"]}]' }
+
+          it 'uses them and ignores History-Info' do
+            expect(subject.first[:append_headers_req]).to eq('Diversion: <sip:100@d.example>;reason=no-answer')
+          end
+        end
+
+        context 'with policy Accept' do
+          let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_ACCEPT }
+
+          it 'ignores History-Info' do
+            expect(subject.first[:disconnect_code_id]).to eq(nil)
+            expect(subject.first[:append_headers_req]).to eq('')
+          end
+        end
+      end
+
       context 'Authorized, send_billing_information enabled, Diversion processing' do
         let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_ACCEPT }
         let(:customer_auth_diversion_rewrite_rule) { '^\+380(.*)$' } # removing +380
@@ -2342,6 +2495,110 @@ RSpec.describe '#routing logic' do
             expect(subject.first[:dst_prefix_routing]).to eq('uri-name') # Original destination
             expect(subject.first[:append_headers_req]).to eq(expected_headers.join('\r\n'))
             expect(subject.second[:disconnect_code_id]).to eq(113) # last profile with route not found error
+          end
+        end
+
+        context 'as received, with parameters' do
+          let(:diversion) {
+            '[
+            {"s": "sip", "n": "name1", "u": "+38067689798989", "h": "domain1", "p": 5060, "np_arr": ["reason=user-busy","counter=1"], "up_arr": ["user=phone"]},
+            {"s": "tel", "u": "+3800000001", "np_arr": ["reason=no-answer"]},
+            {"s": "unknown"}
+          ]'
+          }
+
+          let(:vendor_gw_diversion_send_mode_id) { 4 } # as received
+
+          let!(:expected_headers) {
+            [
+              'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1',
+              'Diversion: <tel:100000001>;reason=no-answer'
+            ]
+          }
+
+          it 'keeps scheme, host and parameters' do
+            expect(subject.first[:disconnect_code_id]).to eq(nil)
+            expect(subject.first[:append_headers_req]).to eq(expected_headers.join('\r\n'))
+          end
+
+          context 'with limit' do
+            let(:vendor_gw_diversion_limit) { 1 }
+
+            it 'sends only the most recent Diversion' do
+              expect(subject.first[:append_headers_req]).to eq(expected_headers.first)
+            end
+          end
+
+          context 'with parameters added when missing' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING }
+            let(:vendor_gw_diversion_params) { 'reason=unconditional;counter=1;screen=no' }
+
+            it 'adds only the missing parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1;screen=no',
+                  'Diversion: <tel:100000001>;reason=no-answer;counter=1;screen=no'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with parameters overridden' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_OVERRIDE }
+            let(:vendor_gw_diversion_params) { 'reason=unconditional;privacy=off' }
+
+            it 'replaces parameters of the same name' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;counter=1;reason=unconditional;privacy=off',
+                  'Diversion: <tel:100000001>;reason=unconditional;privacy=off'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with parameters replaced' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_REPLACE }
+            let(:vendor_gw_diversion_params) { 'reason=deflection' }
+
+            it 'sends only the configured parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=deflection',
+                  'Diversion: <tel:100000001>;reason=deflection'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with all parameters removed' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_REPLACE }
+            let(:vendor_gw_diversion_params) { nil }
+
+            it 'sends no parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>',
+                  'Diversion: <tel:100000001>'
+                ].join('\r\n')
+              )
+            end
+          end
+        end
+
+        context 'TEL with parameters added when missing' do
+          let(:vendor_gw_term_append_headers_req) { '' }
+          let(:vendor_gw_diversion_send_mode_id) { 3 } # send Diversion as TEL
+          let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING }
+          let(:vendor_gw_diversion_params) { 'reason=unconditional;counter=1' }
+
+          it 'adds reason and counter' do
+            expect(subject.first[:append_headers_req]).to eq(
+              [
+                'Diversion: <tel:1067689798989;uparam1=uval11;uparam2=uval12>;nparam1=nval1;reason=unconditional;counter=1',
+                'Diversion: <tel:100000000;uparam1=uval11;uparam2=uval12>;nparam1=nval1;reason=unconditional;counter=1'
+              ].join('\r\n')
+            )
           end
         end
 

@@ -23,6 +23,8 @@
 #  contact_user                     :string
 #  dialog_nat_handling              :boolean          default(TRUE), not null
 #  diversion_domain                 :string
+#  diversion_limit                  :integer(2)
+#  diversion_params                 :string
 #  diversion_rewrite_result         :string
 #  diversion_rewrite_rule           :string
 #  dns_srv_failover_timer           :integer(4)       default(2000), not null
@@ -56,6 +58,7 @@
 #  priority                         :integer(4)       default(100), not null
 #  proxy_media                      :boolean          default(TRUE), not null
 #  push_token                       :string
+#  redirect_diversion_reason        :string
 #  relay_hold                       :boolean          default(FALSE), not null
 #  relay_options                    :boolean          default(FALSE), not null
 #  relay_prack                      :boolean          default(FALSE), not null
@@ -70,6 +73,7 @@
 #  rtp_relay_timestamp_aligning     :boolean          default(FALSE), not null
 #  rtp_timeout                      :integer(4)       default(30), not null
 #  sdp_alines_filter_list           :string
+#  send_181_on_redirect             :boolean          default(FALSE), not null
 #  send_lnp_information             :boolean          default(FALSE), not null
 #  short_calls_limit                :float(24)        default(1.0), not null
 #  single_codec_in_200ok            :boolean          default(FALSE), not null
@@ -108,12 +112,14 @@
 #  weight                           :integer(2)       default(100), not null
 #  codec_group_id                   :integer(4)       default(1), not null
 #  contractor_id                    :integer(4)       not null
+#  diversion_params_mode_id         :integer(2)       default(0), not null
 #  diversion_send_mode_id           :integer(2)       default(1), not null
 #  dtmf_receive_mode_id             :integer(2)       default(1), not null
 #  dtmf_send_mode_id                :integer(2)       default(1), not null
 #  dump_level_id                    :integer(2)       default(0), not null
 #  external_id                      :bigint(8)
 #  gateway_group_id                 :integer(4)
+#  history_info_send_mode_id        :integer(2)       default(0), not null
 #  ice_mode_id                      :integer(2)       default(1), not null
 #  lua_script_id                    :integer(2)
 #  media_encryption_mode_id         :integer(2)       default(0), not null
@@ -124,8 +130,10 @@
 #  pop_id                           :integer(4)
 #  privacy_mode_id                  :integer(2)       default(0), not null
 #  radius_accounting_profile_id     :integer(2)
+#  redirect_mode_id                 :integer(2)       default(0), not null
 #  registered_aor_mode_id           :integer(2)       default(0), not null
 #  rel100_mode_id                   :integer(2)       default(4), not null
+#  relay_181_mode_id                :integer(2)       default(0), not null
 #  rtcp_feedback_mode_id            :integer(2)       default(1), not null
 #  rtcp_mux_mode_id                 :integer(2)       default(1), not null
 #  rx_inband_dtmf_filtering_mode_id :integer(2)       default(1), not null
@@ -275,6 +283,48 @@ class Gateway < ApplicationRecord
   PIDFLO_MODES = {
     PIDFLO_MODE_NO_SEND => 'Do not send',
     PIDFLO_MODE_RELAY => 'Relay'
+  }.freeze
+
+  DIVERSION_PARAMS_MODE_AS_RECEIVED = 0
+  DIVERSION_PARAMS_MODE_ADD_MISSING = 1
+  DIVERSION_PARAMS_MODE_OVERRIDE = 2
+  DIVERSION_PARAMS_MODE_REPLACE = 3
+  DIVERSION_PARAMS_MODES = {
+    DIVERSION_PARAMS_MODE_AS_RECEIVED => 'As received',
+    DIVERSION_PARAMS_MODE_ADD_MISSING => 'Add missing',
+    DIVERSION_PARAMS_MODE_OVERRIDE => 'Override',
+    DIVERSION_PARAMS_MODE_REPLACE => 'Replace all'
+  }.freeze
+
+  # RFC 5806 section 4
+  DIVERSION_REASONS = %w[
+    unknown user-busy no-answer unavailable unconditional time-of-day
+    do-not-disturb deflection follow-me out-of-service away
+  ].freeze
+
+  HISTORY_INFO_SEND_MODE_NO_SEND = 0
+  HISTORY_INFO_SEND_MODE_WITH_DIVERSION = 1
+  HISTORY_INFO_SEND_MODE_INSTEAD_OF_DIVERSION = 2
+  HISTORY_INFO_SEND_MODES = {
+    HISTORY_INFO_SEND_MODE_NO_SEND => 'Do not send',
+    HISTORY_INFO_SEND_MODE_WITH_DIVERSION => 'History-Info and Diversion',
+    HISTORY_INFO_SEND_MODE_INSTEAD_OF_DIVERSION => 'History-Info instead of Diversion'
+  }.freeze
+
+  RELAY_181_MODE_DEFAULT = 0
+  RELAY_181_MODE_KEEP = 1
+  RELAY_181_MODE_AS_180 = 2
+  RELAY_181_MODES = {
+    RELAY_181_MODE_DEFAULT => 'Default',
+    RELAY_181_MODE_KEEP => 'Relay as 181',
+    RELAY_181_MODE_AS_180 => 'Relay as 180'
+  }.freeze
+
+  REDIRECT_MODE_CORE = 0
+  REDIRECT_MODE_DIVERSION = 1
+  REDIRECT_MODES = {
+    REDIRECT_MODE_CORE => 'Resend INVITE to Contact',
+    REDIRECT_MODE_DIVERSION => 'New call leg with Diversion'
   }.freeze
 
   DUMP_LEVEL_DISABLED = 0
@@ -441,6 +491,15 @@ class Gateway < ApplicationRecord
   validates :sip_schema_id, inclusion: { in: SIP_SCHEMAS.keys }, allow_nil: false
   validates :privacy_mode_id, inclusion: { in: PRIVACY_MODES.keys }, allow_nil: false
   validates :pidflo_mode_id, inclusion: { in: PIDFLO_MODES.keys }, allow_nil: false
+  validates :diversion_params_mode_id, inclusion: { in: DIVERSION_PARAMS_MODES.keys }, allow_nil: false
+  validates :relay_181_mode_id, inclusion: { in: RELAY_181_MODES.keys }, allow_nil: false
+  validates :redirect_mode_id, inclusion: { in: REDIRECT_MODES.keys }, allow_nil: false
+  validates :history_info_send_mode_id, inclusion: { in: HISTORY_INFO_SEND_MODES.keys }, allow_nil: false
+  validates :diversion_limit, numericality: { greater_than: 0, less_than_or_equal_to: PG_MAX_SMALLINT, allow_nil: true, only_integer: true }
+  validates :diversion_params,
+            format: { with: /\A[^;=\s,]+(=[^;=\s,]+)?(;[^;=\s,]+(=[^;=\s,]+)?)*\z/, message: 'must be name=value pairs separated by ;' },
+            allow_blank: true
+  validates :redirect_diversion_reason, inclusion: { in: DIVERSION_REASONS }, allow_blank: true
 
   validate :vendor_owners_the_gateway_group
   validate :vendor_can_be_changed
@@ -610,6 +669,22 @@ class Gateway < ApplicationRecord
 
   def pidflo_mode_name
     PIDFLO_MODES[pidflo_mode_id]
+  end
+
+  def diversion_params_mode_name
+    DIVERSION_PARAMS_MODES[diversion_params_mode_id]
+  end
+
+  def relay_181_mode_name
+    RELAY_181_MODES[relay_181_mode_id]
+  end
+
+  def redirect_mode_name
+    REDIRECT_MODES[redirect_mode_id]
+  end
+
+  def history_info_send_mode_name
+    HISTORY_INFO_SEND_MODES[history_info_send_mode_id]
   end
 
   def ice_mode_name

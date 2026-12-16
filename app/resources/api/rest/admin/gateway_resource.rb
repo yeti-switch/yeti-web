@@ -5,6 +5,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :priority, :weight, :acd_limit, :asr_limit, :allow_origination, :allow_termination, :sst_enabled,
              :host, :port, :resolve_ruri,
              :diversion_domain, :diversion_rewrite_rule, :diversion_rewrite_result,
+             :diversion_params_mode_id, :diversion_params, :diversion_limit,
              :src_name_rewrite_rule, :src_name_rewrite_result, :src_rewrite_rule, :src_rewrite_result,
              :dst_rewrite_rule, :dst_rewrite_result, :auth_enabled, :auth_user, :auth_password, :auth_realm, :auth_from_user,
              :auth_from_domain, :term_route_set,
@@ -24,6 +25,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :origination_capacity, :termination_capacity,
              :force_cancel_routeset, :sip_schema_id, :ice_mode_id, :rtcp_mux_mode_id, :rtcp_feedback_mode_id,
              :pidflo_mode_id,
+             :relay_181_mode_id, :send_181_on_redirect, :redirect_mode_id, :redirect_diversion_reason, :history_info_send_mode_id,
              :allowed_methods,
              :supported_tags
 
@@ -164,6 +166,10 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :rtcp_mux_mode_id, type: :number
   ransack_filter :rtcp_feedback_mode_id, type: :number
   ransack_filter :pidflo_mode_id, type: :number
+  ransack_filter :diversion_params_mode_id, type: :number
+  ransack_filter :relay_181_mode_id, type: :number
+  ransack_filter :redirect_mode_id, type: :number
+  ransack_filter :history_info_send_mode_id, type: :number
 
   def self.updatable_fields(_context)
     %i[
@@ -200,6 +206,9 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       diversion_domain
       diversion_rewrite_rule
       diversion_rewrite_result
+      diversion_params_mode_id
+      diversion_params
+      diversion_limit
       src_name_rewrite_rule
       src_name_rewrite_result
       src_rewrite_rule
@@ -256,6 +265,11 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       rtcp_mux_mode_id
       rtcp_feedback_mode_id
       pidflo_mode_id
+      relay_181_mode_id
+      send_181_on_redirect
+      redirect_mode_id
+      redirect_diversion_reason
+      history_info_send_mode_id
       preserve_anonymous_from_domain
       registered_aor_mode_id
       push_token

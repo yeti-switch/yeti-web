@@ -84,6 +84,14 @@ en:
         weight: "Weight in Gateway group - controls load distribution between gateways with same priority"
         is_shared: "Allows gateway to be used as origination/termination equipment by any customer/vendor"
         max_30x_redirects: "How many 301/302 redirects Yeti will process"
+        redirect_mode_id: "How a 301/302 is followed. 'New call leg with Diversion' adds a Diversion header for the redirected number and can send 181 to the originator"
+        redirect_diversion_reason: "Diversion reason when the 301/302 has no Diversion header. Default: unconditional"
+        history_info_send_mode_id: "History-Info (RFC 7044) built from the Diversion headers of the INVITE (RFC 6044). 'Instead of Diversion' removes the Diversion headers"
+        relay_181_mode_id: "181 Call Is Being Forwarded from the termination side. Default: relay; turned into 180 when early media is suppressed"
+        send_181_on_redirect: "Send 181 Call Is Being Forwarded to this gateway when Yeti follows a redirect (Redirect mode 'New call leg with Diversion')"
+        diversion_params_mode_id: "Parameters of sent Diversion headers (reason, counter, privacy, screen, ...)"
+        diversion_params: "Parameters separated by ;, for example reason=unconditional;counter=1"
+        diversion_limit: "Send at most this many Diversion headers (the most recent first). Empty: all"
         max_transfers: "How many SIP REFERs Yeti will process"
         tx_inband_dtmf_filtering_mode: "How to filter inband DTMF in stream sent to this gateway"
         rx_inband_dtmf_filtering_mode: "How to filter inband DTMF in stream received from this gateway"
@@ -143,6 +151,9 @@ en:
         auth_type: "Only used when User and Password are both filled in. With both empty the connection is made without SMTP-AUTH, whatever is selected here."
       customers_auth:
         check_account_balance: "Reject calls if originator hasn't enough funds"
+        forward_on_dst_rewrite: "When the destination rewrite rule, Lua script or DST numberlist of this auth changes the destination number, treat it as a forward: add a Diversion for the original number (on top of the received ones)"
+        forward_diversion_reason: "Reason of that Diversion (RFC 5806)"
+        forward_send_181: "Also send 181 Call Is Being Forwarded to the originator"
         ip: 'Comma-separated list of IPs with masks'
         require_incoming_auth: 'When enabled SIP digest auth procedure will be initiated'
         src_prefix: 'Comma-separated list of SRC number prefixes accepted by this auth record'

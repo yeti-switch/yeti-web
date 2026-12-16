@@ -509,6 +509,14 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'rtcp-feedback-mode-id': gateway.rtcp_feedback_mode_id,
         'pidflo-mode-id': gateway.pidflo_mode_id,
         'push-token': gateway.push_token,
+        'diversion-params-mode-id': gateway.diversion_params_mode_id,
+        'diversion-params': gateway.diversion_params,
+        'diversion-limit': gateway.diversion_limit,
+        'relay-181-mode-id': gateway.relay_181_mode_id,
+        'send-181-on-redirect': gateway.send_181_on_redirect,
+        'redirect-mode-id': gateway.redirect_mode_id,
+        'redirect-diversion-reason': gateway.redirect_diversion_reason,
+        'history-info-send-mode-id': gateway.history_info_send_mode_id,
         'allowed-methods': gateway.allowed_methods,
         'supported-tags': gateway.supported_tags
       }

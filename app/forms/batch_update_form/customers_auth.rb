@@ -32,6 +32,8 @@ class BatchUpdateForm::CustomersAuth < BatchUpdateForm::Base
   attribute :diversion_policy_id, type: :integer_collection, collection: CustomersAuth::DIVERSION_POLICIES.invert.to_a
   attribute :diversion_rewrite_rule
   attribute :diversion_rewrite_result
+  attribute :forward_on_dst_rewrite, type: :boolean
+  attribute :forward_diversion_reason, type: :plain_array, collection: Gateway::DIVERSION_REASONS
   attribute :pai_policy_id, type: :integer_collection, collection: CustomersAuth::PAI_POLICIES.invert.to_a
   attribute :pai_rewrite_rule
   attribute :pai_rewrite_result

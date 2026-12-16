@@ -22,6 +22,9 @@
 #  enable_audio_recording           :boolean          default(FALSE), not null
 #  enabled                          :boolean          default(TRUE), not null
 #  external_type                    :string
+#  forward_diversion_reason         :string
+#  forward_on_dst_rewrite           :boolean          default(FALSE), not null
+#  forward_send_181                 :boolean          default(FALSE), not null
 #  from_domain                      :string           default([]), is an Array
 #  interface                        :string           default([]), not null, is an Array
 #  ip                               :inet             default(["127.0.0.0/8"]), is an Array
@@ -174,9 +177,11 @@ class CustomersAuth < ApplicationRecord
 
   DIVERSION_POLICY_NOT_ACCEPT = 1
   DIVERSION_POLICY_ACCEPT = 2
+  DIVERSION_POLICY_ACCEPT_HISTORY_INFO = 3
   DIVERSION_POLICIES = {
     DIVERSION_POLICY_NOT_ACCEPT => 'Do not accept',
-    DIVERSION_POLICY_ACCEPT => 'Accept'
+    DIVERSION_POLICY_ACCEPT => 'Accept',
+    DIVERSION_POLICY_ACCEPT_HISTORY_INFO => 'Accept, from History-Info if there is no Diversion'
   }.freeze
 
   PAI_POLICY_NOT_ACCEPT = 0
@@ -305,6 +310,7 @@ class CustomersAuth < ApplicationRecord
   validates :dump_level_id, :diversion_policy_id, :pai_policy_id, presence: true
   validates :dump_level_id, inclusion: { in: CustomersAuth::DUMP_LEVELS.keys }, allow_nil: false
   validates :diversion_policy_id, inclusion: { in: CustomersAuth::DIVERSION_POLICIES.keys }, allow_nil: false
+  validates :forward_diversion_reason, inclusion: { in: Gateway::DIVERSION_REASONS }, allow_blank: true
   validates :pai_policy_id, inclusion: { in: CustomersAuth::PAI_POLICIES.keys }, allow_nil: false
 
   validates :rewrite_ss_status_id, inclusion: { in: Equipment::StirShaken::Attestation::ATTESTATIONS.keys }, allow_nil: true
