@@ -34,6 +34,7 @@ class BatchUpdateForm::Gateway < BatchUpdateForm::Base
   attribute :relay_181_mode_id, type: :integer_collection, collection: Gateway::RELAY_181_MODES.invert.to_a
   attribute :send_181_on_redirect, type: :boolean
   attribute :redirect_mode_id, type: :integer_collection, collection: Gateway::REDIRECT_MODES.invert.to_a
+  attribute :history_info_send_mode_id, type: :integer_collection, collection: Gateway::HISTORY_INFO_SEND_MODES.invert.to_a
   attribute :diversion_params_mode_id, type: :integer_collection, collection: Gateway::DIVERSION_PARAMS_MODES.invert.to_a
 
   # presence

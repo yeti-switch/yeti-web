@@ -516,6 +516,7 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'send-181-on-redirect': gateway.send_181_on_redirect,
         'redirect-mode-id': gateway.redirect_mode_id,
         'redirect-diversion-reason': gateway.redirect_diversion_reason,
+        'history-info-send-mode-id': gateway.history_info_send_mode_id,
         'allowed-methods': gateway.allowed_methods,
         'supported-tags': gateway.supported_tags
       }

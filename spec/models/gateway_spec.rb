@@ -119,6 +119,7 @@
 #  dump_level_id                    :integer(2)       default(0), not null
 #  external_id                      :bigint(8)
 #  gateway_group_id                 :integer(4)
+#  history_info_send_mode_id        :integer(2)       default(0), not null
 #  ice_mode_id                      :integer(2)       default(1), not null
 #  lua_script_id                    :integer(2)
 #  media_encryption_mode_id         :integer(2)       default(0), not null
@@ -242,7 +243,8 @@ RSpec.describe Gateway, type: :model do
           relay_181_mode_id: Gateway::RELAY_181_MODE_KEEP,
           send_181_on_redirect: true,
           redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
-          redirect_diversion_reason: 'user-busy'
+          redirect_diversion_reason: 'user-busy',
+          history_info_send_mode_id: Gateway::HISTORY_INFO_SEND_MODE_INSTEAD_OF_DIVERSION
         }
       end
 
@@ -257,14 +259,16 @@ RSpec.describe Gateway, type: :model do
           diversion_limit: 0,
           relay_181_mode_id: 9,
           redirect_mode_id: 9,
-          redirect_diversion_reason: 'moved'
+          redirect_diversion_reason: 'moved',
+          history_info_send_mode_id: 9
         }
       end
 
       it 'has errors' do
         expect(subject).not_to be_valid
         expect(subject.errors.attribute_names).to match_array(
-          %i[diversion_params_mode_id diversion_params diversion_limit relay_181_mode_id redirect_mode_id redirect_diversion_reason]
+          %i[diversion_params_mode_id diversion_params diversion_limit relay_181_mode_id redirect_mode_id redirect_diversion_reason
+             history_info_send_mode_id]
         )
       end
     end

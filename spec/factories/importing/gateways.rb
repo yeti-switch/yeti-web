@@ -43,6 +43,7 @@
 #  force_one_way_early_media          :boolean
 #  force_symmetric_rtp                :boolean
 #  gateway_group_name                 :string
+#  history_info_send_mode_name        :string
 #  host                               :string
 #  incoming_auth_allow_jwt            :boolean          default(FALSE), not null
 #  incoming_auth_password             :string
@@ -128,6 +129,7 @@
 #  dtmf_receive_mode_id               :integer(2)
 #  dtmf_send_mode_id                  :integer(2)
 #  gateway_group_id                   :integer(4)
+#  history_info_send_mode_id          :integer(2)
 #  lua_script_id                      :integer(2)
 #  media_encryption_mode_id           :integer(2)
 #  network_protocol_priority_id       :integer(2)

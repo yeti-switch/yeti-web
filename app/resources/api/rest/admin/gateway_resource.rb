@@ -25,7 +25,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :origination_capacity, :termination_capacity,
              :force_cancel_routeset, :sip_schema_id, :ice_mode_id, :rtcp_mux_mode_id, :rtcp_feedback_mode_id,
              :pidflo_mode_id,
-             :relay_181_mode_id, :send_181_on_redirect, :redirect_mode_id, :redirect_diversion_reason,
+             :relay_181_mode_id, :send_181_on_redirect, :redirect_mode_id, :redirect_diversion_reason, :history_info_send_mode_id,
              :allowed_methods,
              :supported_tags
 
@@ -169,6 +169,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :diversion_params_mode_id, type: :number
   ransack_filter :relay_181_mode_id, type: :number
   ransack_filter :redirect_mode_id, type: :number
+  ransack_filter :history_info_send_mode_id, type: :number
 
   def self.updatable_fields(_context)
     %i[
@@ -268,6 +269,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       send_181_on_redirect
       redirect_mode_id
       redirect_diversion_reason
+      history_info_send_mode_id
       preserve_anonymous_from_domain
       registered_aor_mode_id
       push_token

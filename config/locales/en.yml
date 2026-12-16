@@ -86,6 +86,7 @@ en:
         max_30x_redirects: "How many 301/302 redirects Yeti will process"
         redirect_mode_id: "How a 301/302 is followed. 'New call leg with Diversion' adds a Diversion header for the redirected number and can send 181 to the originator"
         redirect_diversion_reason: "Diversion reason when the 301/302 has no Diversion header. Default: unconditional"
+        history_info_send_mode_id: "History-Info (RFC 7044) built from the Diversion headers of the INVITE (RFC 6044). 'Instead of Diversion' removes the Diversion headers"
         relay_181_mode_id: "181 Call Is Being Forwarded from the termination side. Default: relay; turned into 180 when early media is suppressed"
         send_181_on_redirect: "Send 181 Call Is Being Forwarded to this gateway when Yeti follows a redirect (Redirect mode 'New call leg with Diversion')"
         diversion_params_mode_id: "Parameters of sent Diversion headers (reason, counter, privacy, screen, ...)"

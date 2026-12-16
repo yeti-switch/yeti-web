@@ -119,6 +119,7 @@
 #  dump_level_id                    :integer(2)       default(0), not null
 #  external_id                      :bigint(8)
 #  gateway_group_id                 :integer(4)
+#  history_info_send_mode_id        :integer(2)       default(0), not null
 #  ice_mode_id                      :integer(2)       default(1), not null
 #  lua_script_id                    :integer(2)
 #  media_encryption_mode_id         :integer(2)       default(0), not null
@@ -300,6 +301,15 @@ class Gateway < ApplicationRecord
     unknown user-busy no-answer unavailable unconditional time-of-day
     do-not-disturb deflection follow-me out-of-service away
   ].freeze
+
+  HISTORY_INFO_SEND_MODE_NO_SEND = 0
+  HISTORY_INFO_SEND_MODE_WITH_DIVERSION = 1
+  HISTORY_INFO_SEND_MODE_INSTEAD_OF_DIVERSION = 2
+  HISTORY_INFO_SEND_MODES = {
+    HISTORY_INFO_SEND_MODE_NO_SEND => 'Do not send',
+    HISTORY_INFO_SEND_MODE_WITH_DIVERSION => 'History-Info and Diversion',
+    HISTORY_INFO_SEND_MODE_INSTEAD_OF_DIVERSION => 'History-Info instead of Diversion'
+  }.freeze
 
   RELAY_181_MODE_DEFAULT = 0
   RELAY_181_MODE_KEEP = 1
@@ -484,6 +494,7 @@ class Gateway < ApplicationRecord
   validates :diversion_params_mode_id, inclusion: { in: DIVERSION_PARAMS_MODES.keys }, allow_nil: false
   validates :relay_181_mode_id, inclusion: { in: RELAY_181_MODES.keys }, allow_nil: false
   validates :redirect_mode_id, inclusion: { in: REDIRECT_MODES.keys }, allow_nil: false
+  validates :history_info_send_mode_id, inclusion: { in: HISTORY_INFO_SEND_MODES.keys }, allow_nil: false
   validates :diversion_limit, numericality: { greater_than: 0, less_than_or_equal_to: PG_MAX_SMALLINT, allow_nil: true, only_integer: true }
   validates :diversion_params,
             format: { with: /\A[^;=\s,]+(=[^;=\s,]+)?(;[^;=\s,]+(=[^;=\s,]+)?)*\z/, message: 'must be name=value pairs separated by ;' },
@@ -670,6 +681,10 @@ class Gateway < ApplicationRecord
 
   def redirect_mode_name
     REDIRECT_MODES[redirect_mode_id]
+  end
+
+  def history_info_send_mode_name
+    HISTORY_INFO_SEND_MODES[history_info_send_mode_id]
   end
 
   def ice_mode_name

@@ -52,6 +52,7 @@ ActiveAdmin.register Importing::Gateway do
     column :diversion_params_mode, &:diversion_params_mode_display_name
     column :relay_181_mode, &:relay_181_mode_display_name
     column :redirect_mode, &:redirect_mode_display_name
+    column :history_info_send_mode, &:history_info_send_mode_display_name
 
     column :origination_capacity
     column :termination_capacity

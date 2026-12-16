@@ -43,6 +43,7 @@
 #  force_one_way_early_media          :boolean
 #  force_symmetric_rtp                :boolean
 #  gateway_group_name                 :string
+#  history_info_send_mode_name        :string
 #  host                               :string
 #  incoming_auth_allow_jwt            :boolean          default(FALSE), not null
 #  incoming_auth_password             :string
@@ -128,6 +129,7 @@
 #  dtmf_receive_mode_id               :integer(2)
 #  dtmf_send_mode_id                  :integer(2)
 #  gateway_group_id                   :integer(4)
+#  history_info_send_mode_id          :integer(2)
 #  lua_script_id                      :integer(2)
 #  media_encryption_mode_id           :integer(2)
 #  network_protocol_priority_id       :integer(2)
@@ -252,6 +254,7 @@ class Importing::Gateway < Importing::Base
     send_181_on_redirect
     redirect_mode_id
     redirect_diversion_reason
+    history_info_send_mode_id
   ]
 
   self.strict_unique_attributes = %w[name]
@@ -282,6 +285,10 @@ class Importing::Gateway < Importing::Base
     redirect_mode_id.nil? ? 'unknown' : Gateway::REDIRECT_MODES[redirect_mode_id]
   end
 
+  def history_info_send_mode_display_name
+    history_info_send_mode_id.nil? ? 'unknown' : Gateway::HISTORY_INFO_SEND_MODES[history_info_send_mode_id]
+  end
+
   def self.after_import_hook
     resolve_integer_constant('registered_aor_mode_id', 'registered_aor_mode_name', Gateway::REGISTERED_AOR_MODES)
     resolve_integer_constant('sip_schema_id', 'sip_schema_name', Gateway::SIP_SCHEMAS)
@@ -289,6 +296,7 @@ class Importing::Gateway < Importing::Base
     resolve_integer_constant('diversion_params_mode_id', 'diversion_params_mode_name', Gateway::DIVERSION_PARAMS_MODES)
     resolve_integer_constant('relay_181_mode_id', 'relay_181_mode_name', Gateway::RELAY_181_MODES)
     resolve_integer_constant('redirect_mode_id', 'redirect_mode_name', Gateway::REDIRECT_MODES)
+    resolve_integer_constant('history_info_send_mode_id', 'history_info_send_mode_name', Gateway::HISTORY_INFO_SEND_MODES)
     super
   end
 end

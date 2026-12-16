@@ -26,7 +26,8 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
              supported_tags: %w[100rel timer],
              push_token: '3:sip-login',
              redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
-             redirect_diversion_reason: 'follow-me')
+             redirect_diversion_reason: 'follow-me',
+             history_info_send_mode_id: Gateway::HISTORY_INFO_SEND_MODE_INSTEAD_OF_DIVERSION)
     ]
   end
 
@@ -49,7 +50,8 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
                              supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags),
                              push_token: gw.push_token,
                              redirect_mode_id: gw.redirect_mode_id,
-                             redirect_diversion_reason: gw.redirect_diversion_reason
+                             redirect_diversion_reason: gw.redirect_diversion_reason,
+                             history_info_send_mode_id: gw.history_info_send_mode_id
                            }
                          end
                        )

@@ -174,9 +174,11 @@ class CustomersAuth < ApplicationRecord
 
   DIVERSION_POLICY_NOT_ACCEPT = 1
   DIVERSION_POLICY_ACCEPT = 2
+  DIVERSION_POLICY_ACCEPT_HISTORY_INFO = 3
   DIVERSION_POLICIES = {
     DIVERSION_POLICY_NOT_ACCEPT => 'Do not accept',
-    DIVERSION_POLICY_ACCEPT => 'Accept'
+    DIVERSION_POLICY_ACCEPT => 'Accept',
+    DIVERSION_POLICY_ACCEPT_HISTORY_INFO => 'Accept, from History-Info if there is no Diversion'
   }.freeze
 
   PAI_POLICY_NOT_ACCEPT = 0

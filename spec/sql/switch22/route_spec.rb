@@ -36,7 +36,8 @@ RSpec.describe '#routing logic' do
         ?::json, /* i_ppi */
         ?::varchar, /* i_privacy */
         ?::json, /* i_rpid */
-        ?::varchar /* i_rpid_privacy */
+        ?::varchar, /* i_rpid_privacy */
+        ?::json /* i_history_info */
       )",
       node_id,
       pop_id,
@@ -69,7 +70,8 @@ RSpec.describe '#routing logic' do
       ppi,
       privacy,
       rpid,
-      rpid_privacy
+      rpid_privacy,
+      history_info
     )
   end
 
@@ -122,6 +124,7 @@ RSpec.describe '#routing logic' do
   let(:privacy) { 'none' }
   let(:rpid) { '[ {"h": "domain1", "n": null, "p": 5060, "s": "sip", "u": "user1", "np_arr": ["nparam1:nval1"], "uh_arr": ["uhdr1:uhval1"], "up_arr": ["uparam1:uval11","uparam2:uval12"]}]' }
   let(:rpid_privacy) { 'rpid-privacy' }
+  let(:history_info) { nil }
 
   shared_examples 'routing' do
     context 'Use X-SRC-IP if originator is trusted load balancer' do
@@ -2266,6 +2269,47 @@ RSpec.describe '#routing logic' do
           expect(subject.first[:aleg_append_headers_reply]).to eq(expected_headers.join('\r\n'))
 
           expect(subject.second[:disconnect_code_id]).to eq(113) # last profile with route not found error
+        end
+      end
+
+      context 'Authorized, Diversion from History-Info' do
+        let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_ACCEPT_HISTORY_INFO }
+        let(:vendor_gw_term_append_headers_req) { '' }
+        let(:vendor_gw_diversion_send_mode_id) { 4 } # as received
+        let(:diversion) { '[]' }
+        let(:history_info) {
+          '[
+          {"s": "sip", "u": "+380441112233", "h": "pbx.example.com", "uh_arr": ["Privacy=history"], "np_arr": ["index=1"]},
+          {"s": "sip", "u": "+380442223344", "h": "pbx.example.com", "up_arr": ["cause=302"], "np_arr": ["index=1.1"]},
+          {"s": "sip", "u": "380501112233", "h": "yeti.example.com", "up_arr": ["user=phone", "cause=486"], "np_arr": ["index=1.1.1"]}
+        ]'
+        }
+
+        it 'sends Diversion headers built from History-Info' do
+          expect(subject.first[:disconnect_code_id]).to eq(nil)
+          expect(subject.first[:append_headers_req]).to eq(
+            [
+              'Diversion: <sip:+380442223344@pbx.example.com>;reason=user-busy;counter=1;privacy=off',
+              'Diversion: <sip:+380441112233@pbx.example.com>;reason=unconditional;counter=1;privacy=full'
+            ].join('\r\n')
+          )
+        end
+
+        context 'when the call has Diversion headers' do
+          let(:diversion) { '[{"s": "sip", "u": "100", "h": "d.example", "np_arr": ["reason=no-answer"]}]' }
+
+          it 'uses them and ignores History-Info' do
+            expect(subject.first[:append_headers_req]).to eq('Diversion: <sip:100@d.example>;reason=no-answer')
+          end
+        end
+
+        context 'with policy Accept' do
+          let(:customer_auth_diversion_policy_id) { CustomersAuth::DIVERSION_POLICY_ACCEPT }
+
+          it 'ignores History-Info' do
+            expect(subject.first[:disconnect_code_id]).to eq(nil)
+            expect(subject.first[:append_headers_req]).to eq('')
+          end
         end
       end
 
