@@ -514,6 +514,9 @@ RSpec.describe '#routing logic' do
                diversion_domain: vendor_gw_diversion_domain,
                diversion_rewrite_rule: vendor_gw_diversion_rewrite_rule,
                diversion_rewrite_result: vendor_gw_diversion_rewrite_result,
+               diversion_params_mode_id: vendor_gw_diversion_params_mode_id,
+               diversion_params: vendor_gw_diversion_params,
+               diversion_limit: vendor_gw_diversion_limit,
                dst_rewrite_rule: vendor_gw_dst_rewrite_rule,
                dst_rewrite_result: vendor_gw_dst_rewrite_result,
                to_rewrite_rule: vendor_gw_to_rewrite_rule,
@@ -540,6 +543,9 @@ RSpec.describe '#routing logic' do
       let(:vendor_gw_diversion_domain) { nil }
       let(:vendor_gw_diversion_rewrite_rule) { nil }
       let(:vendor_gw_diversion_rewrite_result) { nil }
+      let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_AS_RECEIVED }
+      let(:vendor_gw_diversion_params) { nil }
+      let(:vendor_gw_diversion_limit) { nil }
 
       let(:vendor_gw_pai_send_mode_id) { Gateway::PAI_SEND_MODE_NO_SEND }
       let(:vendor_gw_pai_domain) { nil }
@@ -2342,6 +2348,110 @@ RSpec.describe '#routing logic' do
             expect(subject.first[:dst_prefix_routing]).to eq('uri-name') # Original destination
             expect(subject.first[:append_headers_req]).to eq(expected_headers.join('\r\n'))
             expect(subject.second[:disconnect_code_id]).to eq(113) # last profile with route not found error
+          end
+        end
+
+        context 'as received, with parameters' do
+          let(:diversion) {
+            '[
+            {"s": "sip", "n": "name1", "u": "+38067689798989", "h": "domain1", "p": 5060, "np_arr": ["reason=user-busy","counter=1"], "up_arr": ["user=phone"]},
+            {"s": "tel", "u": "+3800000001", "np_arr": ["reason=no-answer"]},
+            {"s": "unknown"}
+          ]'
+          }
+
+          let(:vendor_gw_diversion_send_mode_id) { 4 } # as received
+
+          let!(:expected_headers) {
+            [
+              'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1',
+              'Diversion: <tel:100000001>;reason=no-answer'
+            ]
+          }
+
+          it 'keeps scheme, host and parameters' do
+            expect(subject.first[:disconnect_code_id]).to eq(nil)
+            expect(subject.first[:append_headers_req]).to eq(expected_headers.join('\r\n'))
+          end
+
+          context 'with limit' do
+            let(:vendor_gw_diversion_limit) { 1 }
+
+            it 'sends only the most recent Diversion' do
+              expect(subject.first[:append_headers_req]).to eq(expected_headers.first)
+            end
+          end
+
+          context 'with parameters added when missing' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING }
+            let(:vendor_gw_diversion_params) { 'reason=unconditional;counter=1;screen=no' }
+
+            it 'adds only the missing parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1;screen=no',
+                  'Diversion: <tel:100000001>;reason=no-answer;counter=1;screen=no'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with parameters overridden' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_OVERRIDE }
+            let(:vendor_gw_diversion_params) { 'reason=unconditional;privacy=off' }
+
+            it 'replaces parameters of the same name' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;counter=1;reason=unconditional;privacy=off',
+                  'Diversion: <tel:100000001>;reason=unconditional;privacy=off'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with parameters replaced' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_REPLACE }
+            let(:vendor_gw_diversion_params) { 'reason=deflection' }
+
+            it 'sends only the configured parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=deflection',
+                  'Diversion: <tel:100000001>;reason=deflection'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with all parameters removed' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_REPLACE }
+            let(:vendor_gw_diversion_params) { nil }
+
+            it 'sends no parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>',
+                  'Diversion: <tel:100000001>'
+                ].join('\r\n')
+              )
+            end
+          end
+        end
+
+        context 'TEL with parameters added when missing' do
+          let(:vendor_gw_term_append_headers_req) { '' }
+          let(:vendor_gw_diversion_send_mode_id) { 3 } # send Diversion as TEL
+          let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING }
+          let(:vendor_gw_diversion_params) { 'reason=unconditional;counter=1' }
+
+          it 'adds reason and counter' do
+            expect(subject.first[:append_headers_req]).to eq(
+              [
+                'Diversion: <tel:1067689798989;uparam1=uval11;uparam2=uval12>;nparam1=nval1;reason=unconditional;counter=1',
+                'Diversion: <tel:100000000;uparam1=uval11;uparam2=uval12>;nparam1=nval1;reason=unconditional;counter=1'
+              ].join('\r\n')
+            )
           end
         end
 

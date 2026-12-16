@@ -23,6 +23,8 @@
 #  contact_user                     :string
 #  dialog_nat_handling              :boolean          default(TRUE), not null
 #  diversion_domain                 :string
+#  diversion_limit                  :integer(2)
+#  diversion_params                 :string
 #  diversion_rewrite_result         :string
 #  diversion_rewrite_rule           :string
 #  dns_srv_failover_timer           :integer(4)       default(2000), not null
@@ -56,6 +58,7 @@
 #  priority                         :integer(4)       default(100), not null
 #  proxy_media                      :boolean          default(TRUE), not null
 #  push_token                       :string
+#  redirect_diversion_reason        :string
 #  relay_hold                       :boolean          default(FALSE), not null
 #  relay_options                    :boolean          default(FALSE), not null
 #  relay_prack                      :boolean          default(FALSE), not null
@@ -70,6 +73,7 @@
 #  rtp_relay_timestamp_aligning     :boolean          default(FALSE), not null
 #  rtp_timeout                      :integer(4)       default(30), not null
 #  sdp_alines_filter_list           :string
+#  send_181_on_redirect             :boolean          default(FALSE), not null
 #  send_lnp_information             :boolean          default(FALSE), not null
 #  short_calls_limit                :float(24)        default(1.0), not null
 #  single_codec_in_200ok            :boolean          default(FALSE), not null
@@ -108,6 +112,7 @@
 #  weight                           :integer(2)       default(100), not null
 #  codec_group_id                   :integer(4)       default(1), not null
 #  contractor_id                    :integer(4)       not null
+#  diversion_params_mode_id         :integer(2)       default(0), not null
 #  diversion_send_mode_id           :integer(2)       default(1), not null
 #  dtmf_receive_mode_id             :integer(2)       default(1), not null
 #  dtmf_send_mode_id                :integer(2)       default(1), not null
@@ -124,8 +129,10 @@
 #  pop_id                           :integer(4)
 #  privacy_mode_id                  :integer(2)       default(0), not null
 #  radius_accounting_profile_id     :integer(2)
+#  redirect_mode_id                 :integer(2)       default(0), not null
 #  registered_aor_mode_id           :integer(2)       default(0), not null
 #  rel100_mode_id                   :integer(2)       default(4), not null
+#  relay_181_mode_id                :integer(2)       default(0), not null
 #  rtcp_feedback_mode_id            :integer(2)       default(1), not null
 #  rtcp_mux_mode_id                 :integer(2)       default(1), not null
 #  rx_inband_dtmf_filtering_mode_id :integer(2)       default(1), not null

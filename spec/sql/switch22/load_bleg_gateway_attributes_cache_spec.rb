@@ -24,7 +24,9 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
              rtcp_feedback_mode_id: 2,
              allowed_methods: %w[INVITE ACK],
              supported_tags: %w[100rel timer],
-             push_token: '3:sip-login')
+             push_token: '3:sip-login',
+             redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
+             redirect_diversion_reason: 'follow-me')
     ]
   end
 
@@ -45,7 +47,9 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
                              rtcp_feedback_mode_id: gw.rtcp_feedback_mode_id,
                              allowed_methods: PG::TextEncoder::Array.new.encode(gw.allowed_methods),
                              supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags),
-                             push_token: gw.push_token
+                             push_token: gw.push_token,
+                             redirect_mode_id: gw.redirect_mode_id,
+                             redirect_diversion_reason: gw.redirect_diversion_reason
                            }
                          end
                        )

@@ -16,7 +16,10 @@ RSpec.describe 'switch22.load_aleg_gateway_attributes_cache' do
              rtcp_mux_mode_id: 0,
              rtcp_feedback_mode_id: 2,
              allowed_methods: %w[INVITE ACK],
-             supported_tags: %w[100rel timer])
+             supported_tags: %w[100rel timer],
+             relay_181_mode_id: Gateway::RELAY_181_MODE_AS_180,
+             send_181_on_redirect: true),
+      create(:gateway)
     ]
   end
 
@@ -29,7 +32,9 @@ RSpec.describe 'switch22.load_aleg_gateway_attributes_cache' do
                              rtcp_mux_mode_id: gw.rtcp_mux_mode_id,
                              rtcp_feedback_mode_id: gw.rtcp_feedback_mode_id,
                              allowed_methods: PG::TextEncoder::Array.new.encode(gw.allowed_methods),
-                             supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags)
+                             supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags),
+                             relay_181_mode_id: gw.relay_181_mode_id,
+                             send_181_on_redirect: gw.send_181_on_redirect
                            }
                          end
                        )

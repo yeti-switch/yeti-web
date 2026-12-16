@@ -31,6 +31,10 @@ class BatchUpdateForm::Gateway < BatchUpdateForm::Base
 
   # signaling
   attribute :pidflo_mode_id, type: :integer_collection, collection: Gateway::PIDFLO_MODES.invert.to_a
+  attribute :relay_181_mode_id, type: :integer_collection, collection: Gateway::RELAY_181_MODES.invert.to_a
+  attribute :send_181_on_redirect, type: :boolean
+  attribute :redirect_mode_id, type: :integer_collection, collection: Gateway::REDIRECT_MODES.invert.to_a
+  attribute :diversion_params_mode_id, type: :integer_collection, collection: Gateway::DIVERSION_PARAMS_MODES.invert.to_a
 
   # presence
   validates :priority, presence: true, if: :priority_changed?

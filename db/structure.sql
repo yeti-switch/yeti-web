@@ -1172,6 +1172,52 @@ $$;
 
 
 --
+-- Name: diversion_params(character varying[], smallint, character varying); Type: FUNCTION; Schema: switch22; Owner: -
+--
+
+CREATE FUNCTION switch22.diversion_params(i_received character varying[], i_mode_id smallint, i_params character varying) RETURNS character varying[]
+    LANGUAGE plpgsql IMMUTABLE COST 10
+    AS $$
+/* Parameters of a Diversion header (RFC 5806: reason, counter, limit, privacy, screen, ...)
+   i_mode_id: 0 - as received, 1 - add the configured ones that are missing,
+              2 - configured ones replace received ones of the same name, 3 - only the configured ones */
+DECLARE
+  v_ret character varying[] := COALESCE(i_received, ARRAY[]::character varying[]);
+  v_param character varying;
+  v_name character varying;
+BEGIN
+  IF i_mode_id IS NULL OR i_mode_id = 0 THEN
+    RETURN v_ret;
+  END IF;
+
+  IF i_mode_id = 3 THEN
+    v_ret = ARRAY[]::character varying[];
+  END IF;
+
+  FOREACH v_param IN ARRAY COALESCE(string_to_array(i_params, ';'), ARRAY[]::character varying[]) LOOP
+    v_param = btrim(v_param);
+    CONTINUE WHEN v_param = '';
+    v_name = lower(btrim(split_part(v_param, '=', 1)));
+
+    IF i_mode_id = 1 THEN
+      CONTINUE WHEN EXISTS (SELECT 1 FROM unnest(v_ret) p WHERE lower(btrim(split_part(p, '=', 1))) = v_name);
+    ELSIF i_mode_id = 2 THEN
+      v_ret = ARRAY(
+        SELECT p FROM unnest(v_ret) WITH ORDINALITY AS t(p, n)
+        WHERE lower(btrim(split_part(p, '=', 1))) != v_name
+        ORDER BY n
+      );
+    END IF;
+
+    v_ret = array_append(v_ret, v_param);
+  END LOOP;
+
+  RETURN v_ret;
+END;
+$$;
+
+
+--
 -- Name: init(integer, integer); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
@@ -1222,7 +1268,7 @@ $$;
 -- Name: load_aleg_gateway_attributes_cache(); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
-CREATE FUNCTION switch22.load_aleg_gateway_attributes_cache() RETURNS TABLE(id bigint, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[])
+CREATE FUNCTION switch22.load_aleg_gateway_attributes_cache() RETURNS TABLE(id bigint, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[], relay_181_mode_id smallint, send_181_on_redirect boolean)
     LANGUAGE plpgsql COST 10
     AS $$
 BEGIN
@@ -1233,7 +1279,9 @@ BEGIN
       gw.rtcp_mux_mode_id,
       gw.rtcp_feedback_mode_id,
       gw.allowed_methods,
-      gw.supported_tags
+      gw.supported_tags,
+      gw.relay_181_mode_id,
+      gw.send_181_on_redirect
     FROM class4.gateways gw
     ORDER BY gw.id;
 END;
@@ -1244,7 +1292,7 @@ $$;
 -- Name: load_bleg_gateway_attributes_cache(); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
-CREATE FUNCTION switch22.load_bleg_gateway_attributes_cache() RETURNS TABLE(id bigint, throttling_codes character varying[], throttling_threshold_start real, throttling_threshold_end real, throttling_window smallint, throttling_minimum_calls smallint, transfer_append_headers_req character varying[], transfer_tel_uri_host character varying, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[], push_token character varying)
+CREATE FUNCTION switch22.load_bleg_gateway_attributes_cache() RETURNS TABLE(id bigint, throttling_codes character varying[], throttling_threshold_start real, throttling_threshold_end real, throttling_window smallint, throttling_minimum_calls smallint, transfer_append_headers_req character varying[], transfer_tel_uri_host character varying, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[], push_token character varying, redirect_mode_id smallint, redirect_diversion_reason character varying)
     LANGUAGE plpgsql COST 10
     AS $$
 BEGIN
@@ -1263,7 +1311,9 @@ BEGIN
       gw.rtcp_feedback_mode_id,
       gw.allowed_methods,
       gw.supported_tags,
-      gw.push_token
+      gw.push_token,
+      gw.redirect_mode_id,
+      gw.redirect_diversion_reason
     FROM class4.gateways gw
     LEFT JOIN class4.gateway_throttling_profiles gtp ON gtp.id = gw.throttling_profile_id
     ORDER BY gw.id;
@@ -2702,7 +2752,14 @@ CREATE TABLE class4.gateways (
     orig_route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     pidflo_mode_id smallint DEFAULT 0 NOT NULL,
     push_token character varying,
-    auth_realm character varying
+    auth_realm character varying,
+    diversion_params_mode_id smallint DEFAULT 0 NOT NULL,
+    diversion_params character varying,
+    diversion_limit smallint,
+    relay_181_mode_id smallint DEFAULT 0 NOT NULL,
+    send_181_on_redirect boolean DEFAULT false NOT NULL,
+    redirect_mode_id smallint DEFAULT 0 NOT NULL,
+    redirect_diversion_reason character varying
 );
 
 
@@ -3110,6 +3167,7 @@ DECLARE
   v_bleg_append_headers_req varchar[] not null default ARRAY[]::varchar[];
   v_diversion switch22.uri_ty[] not null default ARRAY[]::switch22.uri_ty[];
   v_diversion_header switch22.uri_ty;
+  v_diversion_count integer not null default 0;
   v_pai switch22.uri_ty;
   v_allow_pai boolean:=true;
   v_to_uri_params varchar[] not null default ARRAY[]::varchar[];
@@ -3506,28 +3564,31 @@ BEGIN
 
 
   IF cardinality(i_diversion) > 0 AND i_vendor_gw.diversion_send_mode_id > 1 THEN
-    IF i_vendor_gw.diversion_send_mode_id = 2 AND i_vendor_gw.diversion_domain is not null AND i_vendor_gw.diversion_domain!='' THEN
-      /* Diversion as SIP URI */
-      FOREACH v_diversion_header IN ARRAY i_diversion LOOP
-        v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+    FOREACH v_diversion_header IN ARRAY i_diversion LOOP
+      EXIT WHEN i_vendor_gw.diversion_limit IS NOT NULL AND v_diversion_count >= i_vendor_gw.diversion_limit;
+      v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+      v_diversion_header.np_arr = switch22.diversion_params(v_diversion_header.np_arr, i_vendor_gw.diversion_params_mode_id, i_vendor_gw.diversion_params);
+      IF i_vendor_gw.diversion_send_mode_id = 2 THEN
+        /* Diversion as SIP URI */
+        CONTINUE WHEN i_vendor_gw.diversion_domain is null OR i_vendor_gw.diversion_domain = '';
         v_diversion_header.s = 'sip';
         v_diversion_header.h = i_vendor_gw.diversion_domain;
-        v_bleg_append_headers_req = array_append(
-          v_bleg_append_headers_req,
-          'Diversion: '||switch22.build_uri(false, v_diversion_header)
-        );
-      END LOOP;
-    ELSIF i_vendor_gw.diversion_send_mode_id = 3 THEN
-      /* Diversion as TEL URI */
-      FOREACH v_diversion_header IN ARRAY i_diversion LOOP
-        v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+      ELSIF i_vendor_gw.diversion_send_mode_id = 3 THEN
+        /* Diversion as TEL URI */
         v_diversion_header.s = 'tel';
-        v_bleg_append_headers_req=array_append(
-          v_bleg_append_headers_req,
-          'Diversion: '||switch22.build_uri(false, v_diversion_header)
-        );
-      END LOOP;
-    END IF;
+      ELSIF i_vendor_gw.diversion_send_mode_id = 4 THEN
+        /* Diversion as received: keep scheme, host and port */
+        CONTINUE WHEN v_diversion_header.s is null OR v_diversion_header.s not in ('sip', 'sips', 'tel');
+        CONTINUE WHEN v_diversion_header.s != 'tel' AND (v_diversion_header.h is null OR v_diversion_header.h = '');
+      ELSE
+        CONTINUE;
+      END IF;
+      v_bleg_append_headers_req = array_append(
+        v_bleg_append_headers_req,
+        'Diversion: '||switch22.build_uri(false, v_diversion_header)
+      );
+      v_diversion_count = v_diversion_count + 1;
+    END LOOP;
   END IF;
 
   CASE i_vendor_gw.privacy_mode_id
@@ -3938,6 +3999,7 @@ DECLARE
   v_bleg_append_headers_req varchar[] not null default ARRAY[]::varchar[];
   v_diversion switch22.uri_ty[] not null default ARRAY[]::switch22.uri_ty[];
   v_diversion_header switch22.uri_ty;
+  v_diversion_count integer not null default 0;
   v_pai switch22.uri_ty;
   v_allow_pai boolean:=true;
   v_to_uri_params varchar[] not null default ARRAY[]::varchar[];
@@ -4334,28 +4396,31 @@ BEGIN
 
 
   IF cardinality(i_diversion) > 0 AND i_vendor_gw.diversion_send_mode_id > 1 THEN
-    IF i_vendor_gw.diversion_send_mode_id = 2 AND i_vendor_gw.diversion_domain is not null AND i_vendor_gw.diversion_domain!='' THEN
-      /* Diversion as SIP URI */
-      FOREACH v_diversion_header IN ARRAY i_diversion LOOP
-        v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+    FOREACH v_diversion_header IN ARRAY i_diversion LOOP
+      EXIT WHEN i_vendor_gw.diversion_limit IS NOT NULL AND v_diversion_count >= i_vendor_gw.diversion_limit;
+      v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+      v_diversion_header.np_arr = switch22.diversion_params(v_diversion_header.np_arr, i_vendor_gw.diversion_params_mode_id, i_vendor_gw.diversion_params);
+      IF i_vendor_gw.diversion_send_mode_id = 2 THEN
+        /* Diversion as SIP URI */
+        CONTINUE WHEN i_vendor_gw.diversion_domain is null OR i_vendor_gw.diversion_domain = '';
         v_diversion_header.s = 'sip';
         v_diversion_header.h = i_vendor_gw.diversion_domain;
-        v_bleg_append_headers_req = array_append(
-          v_bleg_append_headers_req,
-          'Diversion: '||switch22.build_uri(false, v_diversion_header)
-        );
-      END LOOP;
-    ELSIF i_vendor_gw.diversion_send_mode_id = 3 THEN
-      /* Diversion as TEL URI */
-      FOREACH v_diversion_header IN ARRAY i_diversion LOOP
-        v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+      ELSIF i_vendor_gw.diversion_send_mode_id = 3 THEN
+        /* Diversion as TEL URI */
         v_diversion_header.s = 'tel';
-        v_bleg_append_headers_req=array_append(
-          v_bleg_append_headers_req,
-          'Diversion: '||switch22.build_uri(false, v_diversion_header)
-        );
-      END LOOP;
-    END IF;
+      ELSIF i_vendor_gw.diversion_send_mode_id = 4 THEN
+        /* Diversion as received: keep scheme, host and port */
+        CONTINUE WHEN v_diversion_header.s is null OR v_diversion_header.s not in ('sip', 'sips', 'tel');
+        CONTINUE WHEN v_diversion_header.s != 'tel' AND (v_diversion_header.h is null OR v_diversion_header.h = '');
+      ELSE
+        CONTINUE;
+      END IF;
+      v_bleg_append_headers_req = array_append(
+        v_bleg_append_headers_req,
+        'Diversion: '||switch22.build_uri(false, v_diversion_header)
+      );
+      v_diversion_count = v_diversion_count + 1;
+    END LOOP;
   END IF;
 
   CASE i_vendor_gw.privacy_mode_id
@@ -4766,6 +4831,7 @@ DECLARE
   v_bleg_append_headers_req varchar[] not null default ARRAY[]::varchar[];
   v_diversion switch22.uri_ty[] not null default ARRAY[]::switch22.uri_ty[];
   v_diversion_header switch22.uri_ty;
+  v_diversion_count integer not null default 0;
   v_pai switch22.uri_ty;
   v_allow_pai boolean:=true;
   v_to_uri_params varchar[] not null default ARRAY[]::varchar[];
@@ -5103,28 +5169,31 @@ BEGIN
 
 
   IF cardinality(i_diversion) > 0 AND i_vendor_gw.diversion_send_mode_id > 1 THEN
-    IF i_vendor_gw.diversion_send_mode_id = 2 AND i_vendor_gw.diversion_domain is not null AND i_vendor_gw.diversion_domain!='' THEN
-      /* Diversion as SIP URI */
-      FOREACH v_diversion_header IN ARRAY i_diversion LOOP
-        v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+    FOREACH v_diversion_header IN ARRAY i_diversion LOOP
+      EXIT WHEN i_vendor_gw.diversion_limit IS NOT NULL AND v_diversion_count >= i_vendor_gw.diversion_limit;
+      v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+      v_diversion_header.np_arr = switch22.diversion_params(v_diversion_header.np_arr, i_vendor_gw.diversion_params_mode_id, i_vendor_gw.diversion_params);
+      IF i_vendor_gw.diversion_send_mode_id = 2 THEN
+        /* Diversion as SIP URI */
+        CONTINUE WHEN i_vendor_gw.diversion_domain is null OR i_vendor_gw.diversion_domain = '';
         v_diversion_header.s = 'sip';
         v_diversion_header.h = i_vendor_gw.diversion_domain;
-        v_bleg_append_headers_req = array_append(
-          v_bleg_append_headers_req,
-          'Diversion: '||switch22.build_uri(false, v_diversion_header)
-        );
-      END LOOP;
-    ELSIF i_vendor_gw.diversion_send_mode_id = 3 THEN
-      /* Diversion as TEL URI */
-      FOREACH v_diversion_header IN ARRAY i_diversion LOOP
-        v_diversion_header.u = yeti_ext.regexp_replace_rand(v_diversion_header.u, i_vendor_gw.diversion_rewrite_rule, i_vendor_gw.diversion_rewrite_result, false, i_call_ctx.vars);
+      ELSIF i_vendor_gw.diversion_send_mode_id = 3 THEN
+        /* Diversion as TEL URI */
         v_diversion_header.s = 'tel';
-        v_bleg_append_headers_req=array_append(
-          v_bleg_append_headers_req,
-          'Diversion: '||switch22.build_uri(false, v_diversion_header)
-        );
-      END LOOP;
-    END IF;
+      ELSIF i_vendor_gw.diversion_send_mode_id = 4 THEN
+        /* Diversion as received: keep scheme, host and port */
+        CONTINUE WHEN v_diversion_header.s is null OR v_diversion_header.s not in ('sip', 'sips', 'tel');
+        CONTINUE WHEN v_diversion_header.s != 'tel' AND (v_diversion_header.h is null OR v_diversion_header.h = '');
+      ELSE
+        CONTINUE;
+      END IF;
+      v_bleg_append_headers_req = array_append(
+        v_bleg_append_headers_req,
+        'Diversion: '||switch22.build_uri(false, v_diversion_header)
+      );
+      v_diversion_count = v_diversion_count + 1;
+    END LOOP;
   END IF;
 
   CASE i_vendor_gw.privacy_mode_id
@@ -13362,7 +13431,17 @@ CREATE TABLE data_import.import_gateways (
     pidflo_mode_id smallint,
     pidflo_mode_name character varying,
     push_token character varying,
-    auth_realm character varying
+    auth_realm character varying,
+    diversion_params_mode_id smallint,
+    diversion_params_mode_name character varying,
+    diversion_params character varying,
+    diversion_limit smallint,
+    relay_181_mode_id smallint,
+    relay_181_mode_name character varying,
+    send_181_on_redirect boolean,
+    redirect_mode_id smallint,
+    redirect_mode_name character varying,
+    redirect_diversion_reason character varying
 );
 
 
@@ -20104,6 +20183,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261216130000'),
 ('20261209120100'),
 ('20261206130000'),
 ('20261206120000'),
