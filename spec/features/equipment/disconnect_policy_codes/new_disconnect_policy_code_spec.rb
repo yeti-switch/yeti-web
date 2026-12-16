@@ -27,10 +27,31 @@ RSpec.describe 'Create new Disconnect Policy Code', type: :feature, js: true do
       stop_hunting: true,
       pass_reason_to_originator: false,
       rewrited_code: nil,
-      rewrited_reason: ''
+      rewrited_reason: '',
+      q850_cause: nil,
+      q850_text: ''
     )
   end
 
   include_examples :changes_records_qty_of, DisconnectPolicyCode, by: 1
   include_examples :shows_flash_message, :notice, 'Disconnect policy code was successfully created.'
+
+  context 'with Q.850 cause' do
+    before do
+      form_page.form.field(:q850_cause).fill(System::Q850::CAUSES[System::Q850::CAUSE17])
+      form_page.form.field(:q850_text).fill('Busy here')
+    end
+
+    it 'creates record' do
+      subject
+      record = DisconnectPolicyCode.last
+      expect(record).to be_present
+      expect(record).to have_attributes(
+        code_id: disconnect_code.id,
+        policy_id: disconnect_policy.id,
+        q850_cause: System::Q850::CAUSE17,
+        q850_text: 'Busy here'
+      )
+    end
+  end
 end

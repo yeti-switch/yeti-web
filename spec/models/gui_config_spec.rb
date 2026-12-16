@@ -26,8 +26,27 @@
 #  short_call_length               :integer(4)       default(15), not null
 #  termination_stats_window        :integer(4)       default(24), not null
 #  web_url                         :string           default("http://127.0.0.1"), not null
+#  q850_mode_id                    :integer(2)       default(1), not null
 #
 RSpec.describe GuiConfig, type: :model do
+  it { is_expected.to validate_inclusion_of(:q850_mode_id).in_array(System::Q850::MODES.keys) }
+
+  describe '#update' do
+    let(:gui_config) { described_class.instance }
+
+    context 'when q850_mode_id is changed' do
+      subject { gui_config.update!(q850_mode_id: System::Q850::MODE_GENERATE) }
+
+      include_examples :increments_system_state, 'translations'
+    end
+
+    context 'when other setting is changed' do
+      subject { gui_config.update!(max_records: gui_config.max_records + 1) }
+
+      include_examples :increments_system_state, 'translations', by: 0
+    end
+  end
+
   describe '.import_scripts' do
     subject { described_class.import_scripts }
 

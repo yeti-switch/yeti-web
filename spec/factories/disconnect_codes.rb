@@ -8,6 +8,8 @@
 #  id                        :integer(4)       not null, primary key
 #  code                      :integer(4)       not null
 #  pass_reason_to_originator :boolean          default(FALSE), not null
+#  q850_cause                :integer(2)
+#  q850_text                 :string
 #  reason                    :string           not null
 #  rewrited_code             :integer(4)
 #  rewrited_reason           :string

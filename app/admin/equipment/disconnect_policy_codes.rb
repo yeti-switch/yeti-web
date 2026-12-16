@@ -8,7 +8,7 @@ ActiveAdmin.register DisconnectPolicyCode do
   config.batch_actions = false
 
   permit_params :policy_id, :code_id, :stop_hunting, :pass_reason_to_originator,
-                :rewrited_code, :rewrited_reason
+                :rewrited_code, :rewrited_reason, :q850_cause, :q850_text
 
   controller do
     def scoped_collection
@@ -30,6 +30,8 @@ ActiveAdmin.register DisconnectPolicyCode do
     end
     column :rewrited_code
     column :rewrited_reason
+    column :q850_cause, &:q850_cause_name
+    column :q850_text
   end
 
   filter :id
@@ -37,6 +39,7 @@ ActiveAdmin.register DisconnectPolicyCode do
   filter :code, input_html: { class: 'tom-select' }
   boolean_filter :stop_hunting
   boolean_filter :pass_reason_to_originator
+  filter :q850_cause, as: :select, collection: proc { System::Q850::CAUSES.invert }, input_html: { class: 'tom-select' }
 
   show do |_s|
     attributes_table do
@@ -51,6 +54,8 @@ ActiveAdmin.register DisconnectPolicyCode do
       end
       row :rewrited_code
       row :rewrited_reason
+      row :q850_cause, &:q850_cause_name
+      row :q850_text
     end
   end
 
@@ -65,6 +70,8 @@ ActiveAdmin.register DisconnectPolicyCode do
       f.input :pass_reason_to_originator
       f.input :rewrited_code
       f.input :rewrited_reason
+      f.input :q850_cause, as: :select, collection: System::Q850::CAUSES.invert, input_html: { class: 'tom-select' }
+      f.input :q850_text
     end
     f.actions
   end

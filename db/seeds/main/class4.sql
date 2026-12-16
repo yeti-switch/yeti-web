@@ -395,6 +395,24 @@ insert into class4.disconnect_code(
   silently_drop
 ) values( 50, 2, false,false, 478, 'Unresolvable destination', false, false, true, false);
 
+-- Q.850 causes for Yeti's own disconnect codes where the code says more than its SIP code.
+-- Other codes get the cause of the SIP code sent (RFC 3398).
+UPDATE disconnect_code SET q850_cause = v.cause
+FROM (VALUES
+  (111, 3), (113, 3),
+  (125, 41), (132, 41), (129, 41),
+  (126, 102), (127, 102), (128, 102),
+  (131, 20),
+  (133, 34), (1506, 34), (1507, 34), (1508, 34), (1509, 34), (1510, 34), (1511, 34), (1512, 34), (1601, 34),
+  (134, 47),
+  (142, 88), (143, 88),
+  (1505, 19),
+  (1513, 17),
+  (1514, 42), (1515, 42), (8012, 42),
+  (8013, 21), (8014, 21)
+) AS v(id, cause)
+WHERE disconnect_code.id = v.id;
+
 --
 -- TOC entry 4439 (class 0 OID 0)
 -- Dependencies: 314

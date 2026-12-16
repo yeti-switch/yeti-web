@@ -166,4 +166,20 @@ class System::Q850
     CAUSE127 => '127 Interworking, unspecified'
 
   }.freeze
+
+  # Q.850 Reason header (RFC 3326) in the final error replies and BYEs sent by SEMS
+  MODE_INHERIT = 0
+  MODE_DISABLED = 1
+  MODE_RELAY = 2
+  MODE_GENERATE = 3
+
+  MODES = {
+    MODE_DISABLED => 'Disabled',
+    MODE_RELAY => 'Relay received cause, otherwise generate',
+    MODE_GENERATE => 'Generate from disconnect code'
+  }.freeze
+
+  POLICY_MODES = {
+    MODE_INHERIT => 'Global setting'
+  }.merge(MODES).freeze
 end

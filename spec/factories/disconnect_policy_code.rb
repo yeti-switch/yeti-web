@@ -7,6 +7,8 @@
 #
 #  id                        :integer(4)       not null, primary key
 #  pass_reason_to_originator :boolean          default(FALSE), not null
+#  q850_cause                :integer(2)
+#  q850_text                 :string
 #  rewrited_code             :integer(4)
 #  rewrited_reason           :string
 #  stop_hunting              :boolean          default(TRUE), not null
