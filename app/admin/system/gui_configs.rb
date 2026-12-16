@@ -14,13 +14,14 @@ ActiveAdmin.register GuiConfig do
     end
   end
 
-  permit_params *GuiConfig::SETTINGS_NAMES
+  permit_params *GuiConfig::SETTINGS_NAMES, :q850_mode_id
 
   show do |_config|
     attributes_table do
       GuiConfig::SETTINGS_NAMES.each do |name|
         row name
       end
+      row :q850_mode_id, &:q850_mode_name
     end
   end
 
@@ -30,6 +31,7 @@ ActiveAdmin.register GuiConfig do
       GuiConfig::SETTINGS_NAMES.each do |name|
         f.input name
       end
+      f.input :q850_mode_id, as: :select, include_blank: false, collection: System::Q850::MODES.invert, input_html: { class: 'tom-select' }
     end
     f.actions
   end

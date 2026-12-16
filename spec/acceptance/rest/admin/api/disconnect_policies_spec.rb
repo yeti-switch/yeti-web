@@ -27,7 +27,7 @@ RSpec.resource 'Disconnect policies' do
   post '/api/rest/admin/disconnect-policies' do
     parameter :type, 'Resource type (disconnect-policies)', scope: :data, required: true
 
-    jsonapi_attributes([:name], [])
+    jsonapi_attributes([:name], [:'q850-mode-id'])
 
     let(:name) { 'name' }
 
@@ -40,10 +40,11 @@ RSpec.resource 'Disconnect policies' do
     parameter :type, 'Resource type (disconnect-policies)', scope: :data, required: true
     parameter :id, 'Disconnect policy ID', scope: :data, required: true
 
-    jsonapi_attributes([:name], [])
+    jsonapi_attributes([:name], [:'q850-mode-id'])
 
     let(:id) { create(:disconnect_policy).id }
     let(:name) { 'name' }
+    let(:'q850-mode-id') { System::Q850::MODE_GENERATE }
 
     example_request 'update values' do
       expect(status).to eq(200)

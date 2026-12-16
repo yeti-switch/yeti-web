@@ -111,6 +111,16 @@ en:
         term_route_set: "Newline separated array of SIP Proxies URI. Example: <sip:sip-proxy.example.com;lr;transport=udp>"
       gateway_group:
         max_rerouting_attempts: 'The maximum allowable number of gateways from this group to be utilized for call rerouting'
+      disconnect_code:
+        q850_cause: "Sent in the Reason header (RFC 3326) when this code ends the call. Leave empty to use the cause of the SIP code sent (RFC 3398)"
+        q850_text: "Leave empty to use the standard name of the cause"
+      disconnect_policy_code:
+        q850_cause: "Overrides the Q.850 cause of the disconnect code for gateways with this policy. Leave empty to use the cause of the code"
+        q850_text: "Leave empty to use the standard name of the cause"
+      disconnect_policy:
+        q850_mode_id: "Q.850 Reason header (RFC 3326) in final error replies and BYEs sent to gateways that use this policy as origination or termination disconnect policy"
+      gui_config:
+        q850_mode_id: "Q.850 Reason header (RFC 3326) in final error replies and BYEs. Disconnect policies can override it"
       equipment_sip_options_prober:
         node: "PoP and Node selectors limit nodes which send OPTIONS requests"
         ruri_domain: "Domainpart of OPTIONS R-URI"
@@ -210,6 +220,16 @@ en:
         interface: 'Interface'
       cdr:
         auth_orig_ip: 'Auth Orig IP'
+      disconnect_code:
+        q850_cause: 'Q.850 cause'
+        q850_text: 'Q.850 text'
+      disconnect_policy_code:
+        q850_cause: 'Q.850 cause'
+        q850_text: 'Q.850 text'
+      disconnect_policy:
+        q850_mode_id: 'Q.850 Reason'
+      gui_config:
+        q850_mode_id: 'Q.850 Reason'
       log/api_log:
         remote_ip: 'Remote IP'
 

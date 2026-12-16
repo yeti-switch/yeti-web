@@ -8,6 +8,8 @@
 #  id                        :integer(4)       not null, primary key
 #  code                      :integer(4)       not null
 #  pass_reason_to_originator :boolean          default(FALSE), not null
+#  q850_cause                :integer(2)
+#  q850_text                 :string
 #  reason                    :string           not null
 #  rewrited_code             :integer(4)
 #  rewrited_reason           :string
@@ -40,6 +42,13 @@ class DisconnectCode < ApplicationRecord
 
   include Yeti::StateUpdater
   self.state_names = ['translations']
+
+  validates :q850_cause, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 127 },
+                         allow_nil: true
+
+  def q850_cause_name
+    System::Q850::CAUSES[q850_cause] || q850_cause&.to_s
+  end
 
   NS_TM  = 0
   NS_TS  = 1

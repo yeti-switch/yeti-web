@@ -1562,6 +1562,65 @@ $$;
 
 
 --
+-- Name: load_q850_code_overrides(); Type: FUNCTION; Schema: switch22; Owner: -
+--
+
+CREATE FUNCTION switch22.load_q850_code_overrides() RETURNS TABLE(o_policy_id integer, o_id integer, o_namespace_id integer, o_code integer, o_q850_cause smallint, o_q850_text character varying)
+    LANGUAGE plpgsql COST 10
+    AS $$
+BEGIN
+  RETURN QUERY
+    SELECT dpc.policy_id, dc.id, dc.namespace_id, dc.code, dpc.q850_cause, dpc.q850_text
+    FROM class4.disconnect_policy_code dpc
+    JOIN class4.disconnect_code dc ON dc.id = dpc.code_id
+    WHERE dpc.q850_cause IS NOT NULL
+    ORDER BY dpc.id;
+END;
+$$;
+
+
+--
+-- Name: load_q850_codes(); Type: FUNCTION; Schema: switch22; Owner: -
+--
+
+CREATE FUNCTION switch22.load_q850_codes() RETURNS TABLE(o_id integer, o_namespace_id integer, o_code integer, o_q850_cause smallint, o_q850_text character varying)
+    LANGUAGE plpgsql COST 10
+    AS $$
+BEGIN
+  RETURN QUERY
+    SELECT dc.id, dc.namespace_id, dc.code, dc.q850_cause, dc.q850_text
+    FROM class4.disconnect_code dc
+    WHERE dc.q850_cause IS NOT NULL
+    ORDER BY dc.id;
+END;
+$$;
+
+
+--
+-- Name: load_q850_modes(); Type: FUNCTION; Schema: switch22; Owner: -
+--
+
+CREATE FUNCTION switch22.load_q850_modes() RETURNS TABLE(o_policy_id integer, o_q850_mode_id smallint)
+    LANGUAGE plpgsql COST 10
+    AS $$
+BEGIN
+  -- o_policy_id 0: global mode
+  RETURN QUERY
+    SELECT 0, g.q850_mode_id
+    FROM sys.guiconfig g
+    ORDER BY g.id
+    LIMIT 1;
+
+  RETURN QUERY
+    SELECT p.id, p.q850_mode_id
+    FROM class4.disconnect_policy p
+    WHERE p.q850_mode_id <> 0
+    ORDER BY p.id;
+END;
+$$;
+
+
+--
 -- Name: load_radius_accounting_profiles(); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
@@ -11396,7 +11455,10 @@ CREATE TABLE class4.disconnect_code (
     success boolean DEFAULT false NOT NULL,
     successnozerolen boolean DEFAULT false NOT NULL,
     store_cdr boolean DEFAULT true NOT NULL,
-    silently_drop boolean DEFAULT false NOT NULL
+    silently_drop boolean DEFAULT false NOT NULL,
+    q850_cause smallint,
+    q850_text character varying,
+    CONSTRAINT disconnect_code_q850_cause_check CHECK (((q850_cause >= 1) AND (q850_cause <= 127)))
 );
 
 
@@ -11430,7 +11492,10 @@ CREATE TABLE class4.disconnect_policy_code (
     stop_hunting boolean DEFAULT true NOT NULL,
     pass_reason_to_originator boolean DEFAULT false NOT NULL,
     rewrited_code integer,
-    rewrited_reason character varying
+    rewrited_reason character varying,
+    q850_cause smallint,
+    q850_text character varying,
+    CONSTRAINT disconnect_policy_code_q850_cause_check CHECK (((q850_cause >= 1) AND (q850_cause <= 127)))
 );
 
 
@@ -11459,7 +11524,8 @@ ALTER SEQUENCE class4.disconnect_code_policy_codes_id_seq OWNED BY class4.discon
 
 CREATE TABLE class4.disconnect_policy (
     id integer NOT NULL,
-    name character varying
+    name character varying,
+    q850_mode_id smallint DEFAULT 0 NOT NULL
 );
 
 
@@ -14999,7 +15065,8 @@ CREATE TABLE sys.guiconfig (
     quality_control_min_calls integer DEFAULT 100 NOT NULL,
     quality_control_min_duration integer DEFAULT 3600 NOT NULL,
     lnp_e2e_timeout smallint DEFAULT 1000 NOT NULL,
-    web_url character varying DEFAULT 'http://127.0.0.1'::character varying NOT NULL
+    web_url character varying DEFAULT 'http://127.0.0.1'::character varying NOT NULL,
+    q850_mode_id smallint DEFAULT 1 NOT NULL
 );
 
 
@@ -20104,6 +20171,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261216120000'),
 ('20261209120100'),
 ('20261206130000'),
 ('20261206120000'),

@@ -26,6 +26,7 @@
 #  short_call_length               :integer(4)       default(15), not null
 #  termination_stats_window        :integer(4)       default(24), not null
 #  web_url                         :string           default("http://127.0.0.1"), not null
+#  q850_mode_id                    :integer(2)       default(1), not null
 #
 
 class GuiConfig < ApplicationRecord
@@ -52,6 +53,13 @@ class GuiConfig < ApplicationRecord
                       termination_stats_window
                       quality_control_min_calls
                       quality_control_min_duration].freeze
+
+  validates :q850_mode_id, inclusion: { in: System::Q850::MODES.keys }
+
+  # SEMS loads the Q.850 Reason settings with the disconnect code translations
+  after_save do
+    System::State.increment_counter(:value, 'translations') if saved_change_to_q850_mode_id?
+  end
 
   singleton_class.class_eval do
     SETTINGS_NAMES.each do |key|
@@ -90,6 +98,10 @@ class GuiConfig < ApplicationRecord
 
   def display_name
     id.to_s
+  end
+
+  def q850_mode_name
+    System::Q850::MODES[q850_mode_id]
   end
 
   FILTER_MISSED_TEXT = 'Please, specify at least 1 filter'

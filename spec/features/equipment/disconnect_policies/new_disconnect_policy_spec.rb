@@ -18,9 +18,22 @@ RSpec.describe 'Create new Disconnect Policy', type: :feature, js: true do
     subject
     record = DisconnectPolicy.last
     expect(record).to be_present
-    expect(record).to have_attributes(name: 'test')
+    expect(record).to have_attributes(name: 'test', q850_mode_id: System::Q850::MODE_INHERIT)
   end
 
   include_examples :changes_records_qty_of, DisconnectPolicy, by: 1
   include_examples :shows_flash_message, :notice, 'Disconnect policy was successfully created.'
+
+  context 'with Q.850 Reason mode' do
+    before do
+      form_page.form.field(:q850_mode_id).fill(System::Q850::POLICY_MODES[System::Q850::MODE_GENERATE])
+    end
+
+    it 'creates record' do
+      subject
+      record = DisconnectPolicy.last
+      expect(record).to be_present
+      expect(record).to have_attributes(name: 'test', q850_mode_id: System::Q850::MODE_GENERATE)
+    end
+  end
 end

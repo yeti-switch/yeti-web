@@ -14,7 +14,8 @@ ActiveAdmin.register DisconnectCode do
     end
   end
 
-  permit_params :stop_hunting, :pass_reason_to_originator, :rewrited_code, :rewrited_reason, :store_cdr, :silently_drop
+  permit_params :stop_hunting, :pass_reason_to_originator, :rewrited_code, :rewrited_reason, :store_cdr, :silently_drop,
+                :q850_cause, :q850_text
 
   index do
     id_column
@@ -45,6 +46,8 @@ ActiveAdmin.register DisconnectCode do
     column('Silenly drop', sortable: 'silently_drop') do |r|
       status_tag(r.silently_drop.to_s, class: r.silently_drop? ? :ok : :red)
     end
+    column :q850_cause, &:q850_cause_name
+    column :q850_text
   end
 
   filter :id
@@ -59,6 +62,7 @@ ActiveAdmin.register DisconnectCode do
   boolean_filter :pass_reason_to_originator
   boolean_filter :store_cdr
   boolean_filter :silently_drop
+  filter :q850_cause, as: :select, collection: proc { System::Q850::CAUSES.invert }, input_html: { class: 'tom-select' }
   show do |_s|
     attributes_table do
       row :id
@@ -86,6 +90,8 @@ ActiveAdmin.register DisconnectCode do
       row('Silenly drop') do |r|
         status_tag(r.silently_drop.to_s, class: r.silently_drop? ? :ok : :red)
       end
+      row :q850_cause, &:q850_cause_name
+      row :q850_text
     end
   end
   ##### clean this #####
@@ -104,6 +110,8 @@ ActiveAdmin.register DisconnectCode do
         f.input :rewrited_reason
         f.input :store_cdr
         f.input :silently_drop
+        f.input :q850_cause, as: :select, collection: System::Q850::CAUSES.invert, input_html: { class: 'tom-select' }
+        f.input :q850_text
       else
         f.input :namespace, input_html: { readonly: true, disabled: true }
         f.input :code, input_html: { readonly: true, disabled: true }
@@ -116,6 +124,8 @@ ActiveAdmin.register DisconnectCode do
         f.input :rewrited_reason
         f.input :store_cdr, input_html: { readonly: true, disabled: true }
         f.input :silently_drop, input_html: { readonly: true, disabled: true }
+        f.input :q850_cause, as: :select, collection: System::Q850::CAUSES.invert, input_html: { class: 'tom-select' }
+        f.input :q850_text
       end
     end
     f.actions

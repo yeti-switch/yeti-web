@@ -5,8 +5,9 @@
 # Table name: disconnect_policy
 # Database name: primary
 #
-#  id   :integer(4)       not null, primary key
-#  name :string
+#  id           :integer(4)       not null, primary key
+#  name         :string
+#  q850_mode_id :integer(2)       default(0), not null
 #
 # Unique Constraints
 #
