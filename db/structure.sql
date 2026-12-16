@@ -484,7 +484,8 @@ CREATE TYPE switch22.callprofile_ty AS (
 	destination_attempt_fee numeric,
 	dialpeer_attempt_fee numeric,
 	pidflo_mode_id smallint,
-	auth_realm character varying
+	auth_realm character varying,
+	aleg_send_181 boolean
 );
 
 
@@ -2126,6 +2127,9 @@ CREATE TABLE class4.customers_auth_normalized (
     pai_rewrite_result character varying,
     stir_shaken_crt_id smallint,
     variables jsonb,
+    forward_on_dst_rewrite boolean DEFAULT false NOT NULL,
+    forward_diversion_reason character varying,
+    forward_send_181 boolean DEFAULT false NOT NULL,
     CONSTRAINT customers_auth_max_dst_number_length CHECK ((dst_number_min_length >= 0)),
     CONSTRAINT customers_auth_max_src_number_length CHECK ((src_number_max_length >= 0)),
     CONSTRAINT customers_auth_min_dst_number_length CHECK ((dst_number_min_length >= 0)),
@@ -6414,6 +6418,24 @@ CREATE FUNCTION switch22.route(i_node_id integer, i_pop_id integer, i_protocol_i
           end if;
         end if;
 
+        /* number rewrite is a forward: the customers auth rewriting changed the destination */
+        IF v_customer_auth_normalized.forward_on_dst_rewrite AND v_ret.dst_prefix_out IS DISTINCT FROM v_ret.dst_prefix_in THEN
+          v_diversion_header = NULL;
+          v_diversion_header.s = 'sip';
+          v_diversion_header.u = v_ret.dst_prefix_in;
+          v_diversion_header.h = i_uri_domain;
+          v_diversion_header.np_arr = ARRAY[
+            'reason=' || COALESCE(NULLIF(v_customer_auth_normalized.forward_diversion_reason, ''), 'unconditional'),
+            'counter=1'
+          ]::varchar[];
+          v_diversion = array_prepend(v_diversion_header, v_diversion);
+          v_ret.aleg_send_181 = v_customer_auth_normalized.forward_send_181;
+          /*dbg{*/
+          v_end:=clock_timestamp();
+          RAISE NOTICE '% ms -> Number rewrite is a forward: % -> %, Diversion for % added',EXTRACT(MILLISECOND from v_end-v_start), v_ret.dst_prefix_in, v_ret.dst_prefix_out, v_ret.dst_prefix_in;
+          /*}dbg*/
+        END IF;
+
         --- Traffic sampling rules check
         SELECT INTO v_traffic_sampling_rule * FROM class4.traffic_sampling_rules sr
         WHERE
@@ -8124,6 +8146,24 @@ CREATE FUNCTION switch22.route_debug(i_node_id integer, i_pop_id integer, i_prot
           end if;
         end if;
 
+        /* number rewrite is a forward: the customers auth rewriting changed the destination */
+        IF v_customer_auth_normalized.forward_on_dst_rewrite AND v_ret.dst_prefix_out IS DISTINCT FROM v_ret.dst_prefix_in THEN
+          v_diversion_header = NULL;
+          v_diversion_header.s = 'sip';
+          v_diversion_header.u = v_ret.dst_prefix_in;
+          v_diversion_header.h = i_uri_domain;
+          v_diversion_header.np_arr = ARRAY[
+            'reason=' || COALESCE(NULLIF(v_customer_auth_normalized.forward_diversion_reason, ''), 'unconditional'),
+            'counter=1'
+          ]::varchar[];
+          v_diversion = array_prepend(v_diversion_header, v_diversion);
+          v_ret.aleg_send_181 = v_customer_auth_normalized.forward_send_181;
+          /*dbg{*/
+          v_end:=clock_timestamp();
+          RAISE NOTICE '% ms -> Number rewrite is a forward: % -> %, Diversion for % added',EXTRACT(MILLISECOND from v_end-v_start), v_ret.dst_prefix_in, v_ret.dst_prefix_out, v_ret.dst_prefix_in;
+          /*}dbg*/
+        END IF;
+
         --- Traffic sampling rules check
         SELECT INTO v_traffic_sampling_rule * FROM class4.traffic_sampling_rules sr
         WHERE
@@ -9761,6 +9801,21 @@ CREATE FUNCTION switch22.route_release(i_node_id integer, i_pop_id integer, i_pr
           end if;
         end if;
 
+        /* number rewrite is a forward: the customers auth rewriting changed the destination */
+        IF v_customer_auth_normalized.forward_on_dst_rewrite AND v_ret.dst_prefix_out IS DISTINCT FROM v_ret.dst_prefix_in THEN
+          v_diversion_header = NULL;
+          v_diversion_header.s = 'sip';
+          v_diversion_header.u = v_ret.dst_prefix_in;
+          v_diversion_header.h = i_uri_domain;
+          v_diversion_header.np_arr = ARRAY[
+            'reason=' || COALESCE(NULLIF(v_customer_auth_normalized.forward_diversion_reason, ''), 'unconditional'),
+            'counter=1'
+          ]::varchar[];
+          v_diversion = array_prepend(v_diversion_header, v_diversion);
+          v_ret.aleg_send_181 = v_customer_auth_normalized.forward_send_181;
+          
+        END IF;
+
         --- Traffic sampling rules check
         SELECT INTO v_traffic_sampling_rule * FROM class4.traffic_sampling_rules sr
         WHERE
@@ -11368,6 +11423,9 @@ CREATE TABLE class4.customers_auth (
     stir_shaken_crt_id smallint,
     scheduler_id smallint,
     variables jsonb,
+    forward_on_dst_rewrite boolean DEFAULT false NOT NULL,
+    forward_diversion_reason character varying,
+    forward_send_181 boolean DEFAULT false NOT NULL,
     CONSTRAINT ip_not_empty CHECK ((ip <> '{}'::inet[]))
 );
 
@@ -13131,7 +13189,10 @@ CREATE TABLE data_import.import_customers_auth (
     stir_shaken_crt_name character varying,
     stir_shaken_crt_id smallint,
     scheduler_id smallint,
-    scheduler_name character varying
+    scheduler_name character varying,
+    forward_on_dst_rewrite boolean DEFAULT false NOT NULL,
+    forward_diversion_reason character varying,
+    forward_send_181 boolean DEFAULT false NOT NULL
 );
 
 
@@ -20266,6 +20327,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261216150000'),
 ('20261216140000'),
 ('20261216130000'),
 ('20261209120100'),

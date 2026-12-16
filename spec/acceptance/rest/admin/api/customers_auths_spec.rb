@@ -16,6 +16,7 @@ RSpec.resource 'Customer Auths' do
     tag-action-value check-account-balance require-incoming-auth dump-level-id
     external-id external-type variables diversion-policy-id src-numberlist-use-diversion transport-protocol-id
     src-number-field-id dst-number-field-id src-name-field-id
+    forward-on-dst-rewrite forward-diversion-reason forward-send-181
   ]
 
   required_relationships = %i[customer rateplan routing-plan gateway account]

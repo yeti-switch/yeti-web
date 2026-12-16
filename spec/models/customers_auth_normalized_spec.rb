@@ -22,6 +22,9 @@
 #  enable_audio_recording           :boolean          default(FALSE), not null
 #  enabled                          :boolean          default(TRUE), not null
 #  external_type                    :string
+#  forward_diversion_reason         :string
+#  forward_on_dst_rewrite           :boolean          default(FALSE), not null
+#  forward_send_181                 :boolean          default(FALSE), not null
 #  from_domain                      :string
 #  interface                        :string
 #  ip                               :inet             not null

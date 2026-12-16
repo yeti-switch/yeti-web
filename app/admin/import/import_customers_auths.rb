@@ -70,6 +70,9 @@ ActiveAdmin.register Importing::CustomersAuth do
     column :diversion_policy, &:diversion_policy_display_name
     column :diversion_rewrite_rule
     column :diversion_rewrite_result
+    column :forward_on_dst_rewrite
+    column :forward_diversion_reason
+    column :forward_send_181
 
     column :pai_policy, &:pai_policy_display_name
 
