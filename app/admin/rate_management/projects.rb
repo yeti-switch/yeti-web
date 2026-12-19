@@ -25,10 +25,11 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
   contractor_filter :vendor_id_eq, label: 'Vendor', path_params: { q: { vendor_eq: true } }
   account_filter :account_id_eq
   filter :routeset_discriminator, input_html: { class: 'tom-select' }
+  filter :currency, input_html: { class: 'tom-select' }
   filter :created_at, as: :date_time_range
   filter :updated_at, as: :date_time_range
 
-  includes :routing_group, :vendor, :account, :routeset_discriminator
+  includes :routing_group, :vendor, :account, :routeset_discriminator, :currency
 
   index do
     column :id
@@ -40,6 +41,7 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
     column :vendor
     column :account
     column :routeset_discriminator
+    column :currency
     column :created_at
     column :updated_at
   end
@@ -68,6 +70,7 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
       column do
         attributes_table title: 'Constant attributes' do
           row :enabled
+          row :currency
           row :gateway
           row :gateway_group
           row :acd_limit
@@ -105,7 +108,7 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
                 :dst_rewrite_rule, :enabled, :exclusive_route, :force_hit_rate, :initial_interval, :routing_tag_mode_id,
                 :keep_applied_pricelists_days, :lcr_rate_multiplier, :next_interval, :priority, :reverse_billing,
                 :short_calls_limit, :src_name_rewrite_result, :src_name_rewrite_rule, :src_rewrite_result,
-                :src_rewrite_rule, :gateway_group_id, :gateway_id, routing_tag_ids: []
+                :src_rewrite_rule, :gateway_group_id, :gateway_id, :currency_id, routing_tag_ids: []
 
   before_action only: :update do
     # Chosen multiple does not add parameter to payload when nothing selected.
@@ -139,6 +142,8 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
               collection: [['Yes', true], ['No', false]],
               include_blank: false,
               input_html: { class: 'tom-select' }
+
+      f.input :currency, as: :select, include_blank: false, input_html: { class: 'tom-select' }
 
       f.association_ajax_input :gateway_id,
                                label: 'Gateway',

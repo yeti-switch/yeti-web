@@ -37,6 +37,7 @@
 #  valid_from                :datetime
 #  valid_till                :datetime         not null
 #  account_id                :integer(4)
+#  currency_id               :integer(2)       default(0), not null
 #  dialpeer_id               :bigint(8)
 #  gateway_group_id          :integer(4)
 #  gateway_id                :integer(4)
@@ -60,14 +61,15 @@
 #
 # Foreign Keys
 #
-#  fk_rails_2bccc045c8  (pricelist_id => ratemanagement.pricelists.id)
-#  fk_rails_2f466a9c79  (routeset_discriminator_id => routeset_discriminators.id)
-#  fk_rails_5952853742  (routing_group_id => routing_groups.id)
-#  fk_rails_935caa9063  (gateway_group_id => gateway_groups.id)
-#  fk_rails_995ef47750  (vendor_id => contractors.id)
-#  fk_rails_e6d13b64c3  (dialpeer_id => dialpeers.id)
-#  fk_rails_f7be9605b8  (account_id => accounts.id)
-#  fk_rails_fc08843331  (gateway_id => gateways.id)
+#  fk_rails_2bccc045c8               (pricelist_id => ratemanagement.pricelists.id)
+#  fk_rails_2f466a9c79               (routeset_discriminator_id => routeset_discriminators.id)
+#  fk_rails_5952853742               (routing_group_id => routing_groups.id)
+#  fk_rails_935caa9063               (gateway_group_id => gateway_groups.id)
+#  fk_rails_995ef47750               (vendor_id => contractors.id)
+#  fk_rails_e6d13b64c3               (dialpeer_id => dialpeers.id)
+#  fk_rails_f7be9605b8               (account_id => accounts.id)
+#  fk_rails_fc08843331               (gateway_id => gateways.id)
+#  pricelist_items_currency_id_fkey  (currency_id => currencies.id)
 #
 FactoryBot.define do
   factory :rate_management_pricelist_item, class: 'RateManagement::PricelistItem' do
@@ -145,6 +147,7 @@ FactoryBot.define do
       routing_group { project.routing_group }
       routing_tag_ids { project.routing_tag_ids }
       routing_tag_mode_id { project.routing_tag_mode_id }
+      currency_id { project.currency_id }
       short_calls_limit { project.short_calls_limit }
       src_name_rewrite_result { project.src_name_rewrite_result }
       src_name_rewrite_rule { project.src_name_rewrite_rule }

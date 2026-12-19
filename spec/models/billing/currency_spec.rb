@@ -169,6 +169,17 @@ RSpec.describe Billing::Currency do
         expect { currency.destroy }.to change { described_class.count }.by(-1)
       end
     end
+
+    context 'when currency is used by pricelist items' do
+      let!(:currency) { FactoryBot.create(:currency) }
+
+      before { FactoryBot.create(:rate_management_pricelist_item, :with_pricelist, currency_id: currency.id) }
+
+      it 'prevents deletion' do
+        expect { currency.destroy }.not_to change { described_class.count }
+        expect(currency.errors[:base]).to include('Cannot delete record because dependent rate management pricelist items exist')
+      end
+    end
   end
 
   describe '.create' do
