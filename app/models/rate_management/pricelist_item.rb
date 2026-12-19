@@ -61,14 +61,15 @@
 #
 # Foreign Keys
 #
-#  fk_rails_2bccc045c8  (pricelist_id => ratemanagement.pricelists.id)
-#  fk_rails_2f466a9c79  (routeset_discriminator_id => routeset_discriminators.id)
-#  fk_rails_5952853742  (routing_group_id => routing_groups.id)
-#  fk_rails_935caa9063  (gateway_group_id => gateway_groups.id)
-#  fk_rails_995ef47750  (vendor_id => contractors.id)
-#  fk_rails_e6d13b64c3  (dialpeer_id => dialpeers.id)
-#  fk_rails_f7be9605b8  (account_id => accounts.id)
-#  fk_rails_fc08843331  (gateway_id => gateways.id)
+#  fk_rails_2bccc045c8               (pricelist_id => ratemanagement.pricelists.id)
+#  fk_rails_2f466a9c79               (routeset_discriminator_id => routeset_discriminators.id)
+#  fk_rails_5952853742               (routing_group_id => routing_groups.id)
+#  fk_rails_935caa9063               (gateway_group_id => gateway_groups.id)
+#  fk_rails_995ef47750               (vendor_id => contractors.id)
+#  fk_rails_e6d13b64c3               (dialpeer_id => dialpeers.id)
+#  fk_rails_f7be9605b8               (account_id => accounts.id)
+#  fk_rails_fc08843331               (gateway_id => gateways.id)
+#  pricelist_items_currency_id_fkey  (currency_id => currencies.id)
 #
 module RateManagement
   class PricelistItem < ApplicationRecord
@@ -117,7 +118,8 @@ module RateManagement
       OR pricelist_items.next_interval != dialpeers.next_interval
       OR pricelist_items.next_rate != dialpeers.next_rate
       OR pricelist_items.connect_fee != dialpeers.connect_fee
-      OR pricelist_items.attempt_fee != dialpeers.attempt_fee')
+      OR pricelist_items.attempt_fee != dialpeers.attempt_fee
+      OR pricelist_items.currency_id != dialpeers.currency_id')
     }
 
     def type

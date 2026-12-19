@@ -46,6 +46,7 @@ module RateManagement
       pricelist.with_lock do
         raise_if_invalid!
 
+        lock_currencies!
         prepare_items!
 
         create_new_dialpeers!
@@ -75,6 +76,20 @@ module RateManagement
       raise Error, 'Pricelist valid_till must be in the future' unless pricelist.valid_till.future?
     end
 
+    def lock_currencies!
+      SqlCaller::Yeti.execute <<~SQL.squish
+        SELECT currencies.id
+        FROM billing.currencies
+        WHERE currencies.id IN (
+          SELECT DISTINCT pricelist_items.currency_id
+          FROM ratemanagement.pricelist_items
+          WHERE pricelist_items.pricelist_id = #{pricelist.id}
+        )
+        ORDER BY currencies.id
+        FOR SHARE
+      SQL
+    end
+
     def prepare_items!
       pricelist.items.where('valid_from IS NULL OR valid_from < NOW()').update_all('valid_from = NOW()')
 
@@ -98,7 +113,7 @@ module RateManagement
             valid_from,
             sys.network_prefixes.id AS network_prefix_id,
             currencies.rate AS currency_rate,
-            pricelist_items.next_rate * currencies.rate AS next_rate_system_currency,
+            pricelist_items.next_rate * currencies.rate::numeric AS next_rate_system_currency,
             ROW_NUMBER() OVER (
               PARTITION BY pricelist_items.id
               ORDER BY LENGTH(network_prefixes.prefix) DESC
@@ -159,7 +174,7 @@ module RateManagement
           pricelist_items.valid_from,
           dialpeers.network_prefix_id,
           currencies.rate,
-          pricelist_items.next_rate * currencies.rate
+          pricelist_items.next_rate * currencies.rate::numeric
         FROM ratemanagement.pricelist_items
         INNER JOIN class4.dialpeers ON dialpeers.id = pricelist_items.dialpeer_id
         INNER JOIN billing.currencies ON currencies.id = pricelist_items.currency_id

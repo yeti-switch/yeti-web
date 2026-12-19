@@ -20019,6 +20019,14 @@ ALTER TABLE ONLY ratemanagement.pricelist_items
 
 
 --
+-- Name: pricelist_items pricelist_items_currency_id_fkey; Type: FK CONSTRAINT; Schema: ratemanagement; Owner: -
+--
+
+ALTER TABLE ONLY ratemanagement.pricelist_items
+    ADD CONSTRAINT pricelist_items_currency_id_fkey FOREIGN KEY (currency_id) REFERENCES billing.currencies(id);
+
+
+--
 -- Name: projects projects_currency_id_fkey; Type: FK CONSTRAINT; Schema: ratemanagement; Owner: -
 --
 
