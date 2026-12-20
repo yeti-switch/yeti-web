@@ -83,6 +83,10 @@ class RateManagementPricelistItemDecorator < ApplicationDecorator
     changes_for_column(:enabled)
   end
 
+  def currency
+    changes_for_association(:currency)
+  end
+
   def gateway
     changes_for_association(:gateway)
   end

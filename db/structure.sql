@@ -14407,7 +14407,8 @@ CREATE TABLE ratemanagement.pricelist_items (
     dialpeer_id bigint,
     detected_dialpeer_ids bigint[] DEFAULT '{}'::bigint[],
     to_delete boolean DEFAULT false NOT NULL,
-    attempt_fee numeric DEFAULT 0.0 NOT NULL
+    attempt_fee numeric DEFAULT 0.0 NOT NULL,
+    currency_id smallint DEFAULT 0 NOT NULL
 );
 
 
@@ -14510,7 +14511,8 @@ CREATE TABLE ratemanagement.projects (
     gateway_group_id integer,
     routing_tag_mode_id smallint DEFAULT 0,
     created_at timestamp(6) without time zone NOT NULL,
-    updated_at timestamp(6) without time zone NOT NULL
+    updated_at timestamp(6) without time zone NOT NULL,
+    currency_id smallint DEFAULT 0 NOT NULL
 );
 
 
@@ -18829,6 +18831,13 @@ CREATE INDEX "index_ratemanagement.projects_on_account_id" ON ratemanagement.pro
 
 
 --
+-- Name: index_ratemanagement.projects_on_currency_id; Type: INDEX; Schema: ratemanagement; Owner: -
+--
+
+CREATE INDEX "index_ratemanagement.projects_on_currency_id" ON ratemanagement.projects USING btree (currency_id);
+
+
+--
 -- Name: index_ratemanagement.projects_on_gateway_group_id; Type: INDEX; Schema: ratemanagement; Owner: -
 --
 
@@ -20010,6 +20019,22 @@ ALTER TABLE ONLY ratemanagement.pricelist_items
 
 
 --
+-- Name: pricelist_items pricelist_items_currency_id_fkey; Type: FK CONSTRAINT; Schema: ratemanagement; Owner: -
+--
+
+ALTER TABLE ONLY ratemanagement.pricelist_items
+    ADD CONSTRAINT pricelist_items_currency_id_fkey FOREIGN KEY (currency_id) REFERENCES billing.currencies(id);
+
+
+--
+-- Name: projects projects_currency_id_fkey; Type: FK CONSTRAINT; Schema: ratemanagement; Owner: -
+--
+
+ALTER TABLE ONLY ratemanagement.projects
+    ADD CONSTRAINT projects_currency_id_fkey FOREIGN KEY (currency_id) REFERENCES billing.currencies(id);
+
+
+--
 -- Name: resource_type resource_type_action_id_fkey; Type: FK CONSTRAINT; Schema: switch22; Owner: -
 --
 
@@ -20104,6 +20129,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261215120000'),
 ('20261209120100'),
 ('20261206130000'),
 ('20261206120000'),
