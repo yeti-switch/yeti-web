@@ -47,7 +47,10 @@ ActiveAdmin.register CodecGroup do
         t.input :codec_id, as: :select, collection: Codec.all, input_html: { class: 'tom-select' }
         t.input :priority
         t.input :dynamic_payload_type, hint: 'Payload type must be between 96 and 127'
-        t.input :format_parameters
+        t.input :format_parameters,
+                hint: 'SDP fmtp. AMR, AMR-WB: RFC 4867 parameters, e.g. octet-align=1; mode-set=0,2,4,7. ' \
+                      "Offers carry them merged with the other leg's offer (these win); " \
+                      'answers follow RFC 4867 8.3.1. crc, robust-sorting, interleaving are not supported.'
         t.input :_destroy, as: :boolean, required: false, label: 'Remove' unless t.object.new_record?
       end
     end
