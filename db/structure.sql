@@ -20104,6 +20104,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261221170000'),
 ('20261209120100'),
 ('20261206130000'),
 ('20261206120000'),

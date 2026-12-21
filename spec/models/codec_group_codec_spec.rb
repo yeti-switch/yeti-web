@@ -7,6 +7,7 @@ RSpec.describe CodecGroupCodec do
   before do
     Codec.find_or_create_by!(id: 22, name: 'AMR/8000')
     Codec.find_or_create_by!(id: 23, name: 'AMR-WB/16000')
+    Codec.find_or_create_by!(id: 29, name: 'EVS/16000')
   end
 
   let(:codec_group) { FactoryBot.create(:codec_group) }
@@ -62,6 +63,44 @@ RSpec.describe CodecGroupCodec do
       let(:fmtp) { 'mode-set=9' }
 
       it { is_expected.to include('mode-set must list modes 0-8') }
+    end
+  end
+
+  context 'with EVS' do
+    let(:codec) { Codec.find_by!(name: 'EVS/16000') }
+
+    [
+      nil, 'br=13.2-24.4; bw=nb-swb; max-red=0', 'br=24.4;bw=swb', 'br=5.9-128; bw=nb-fb; cmr=1; dtx=0',
+      'evs-mode-switch=1; mode-set=0,2,4,7', 'hf-only=1; ch-aw-recv=3', 'ch-send=2; ch-recv=2', 'channels=2',
+      'br-send=9.6; br-recv=24.4; bw=wb'
+    ].each do |ok|
+      context "with #{ok.inspect}" do
+        let(:fmtp) { ok }
+
+        it { is_expected.to be_empty }
+      end
+    end
+
+    {
+      'br=13' => 'br must be a bit rate or a range of two',
+      'br=24.4-13.2' => 'br must be a bit rate or a range of two',
+      'bw=xb' => 'bw must be one of',
+      'br=128; bw=nb' => 'no bit rate in 128 is allowed with bandwidth nb (TS 26.445 Table A.6)',
+      'br=13.2; br-send=24.4' => 'br-send must equal br when both are given',
+      'dtx=2' => 'dtx must be 0 or 1',
+      'cmr=2' => 'cmr must be -1, 0 or 1',
+      'ch-aw-recv=4' => 'ch-aw-recv must be -1, 0, 2, 3, 5 or 7',
+      'ch-send=7' => 'ch-send must be 1-6',
+      'mode-set=9' => 'mode-set must be a list of AMR-WB modes 0..8, e.g. 0,2,4,7',
+      'ptime=20' => 'ptime belongs in a=ptime',
+      'foo=1' => 'unknown EVS parameter foo (TS 26.445 A.3.1)',
+      'dtx=1; dtx=0' => 'dtx given twice'
+    }.each do |bad, msg|
+      context "with #{bad.inspect}" do
+        let(:fmtp) { bad }
+
+        it { is_expected.to include(a_string_including(msg)) }
+      end
     end
   end
 

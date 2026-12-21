@@ -50,7 +50,8 @@ ActiveAdmin.register CodecGroup do
         t.input :format_parameters,
                 hint: 'SDP fmtp. AMR, AMR-WB: RFC 4867 parameters, e.g. octet-align=1; mode-set=0,2,4,7. ' \
                       "Offers carry them merged with the other leg's offer (these win); " \
-                      'answers follow RFC 4867 8.3.1. crc, robust-sorting, interleaving are not supported.'
+                      'answers follow RFC 4867 8.3.1. crc, robust-sorting, interleaving are not supported. ' \
+                      'EVS: TS 26.445 A.3 parameters, e.g. br=13.2-24.4; bw=nb-swb.'
         t.input :_destroy, as: :boolean, required: false, label: 'Remove' unless t.object.new_record?
       end
     end

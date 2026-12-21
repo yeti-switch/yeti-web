@@ -65,4 +65,5 @@ module CodecFormatParameters
 
   register('AMR/8000') { |params| amr_errors(params, 7) }
   register('AMR-WB/16000') { |params| amr_errors(params, 8) }
+  register('EVS/16000') { |params| EvsFormatParameters.errors(params) }
 end
