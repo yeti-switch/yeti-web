@@ -114,6 +114,7 @@ INSERT INTO codecs (id, name) VALUES (25, 'CN/16000');
 INSERT INTO codecs (id, name) VALUES (26, 'CN/24000');
 INSERT INTO codecs (id, name) VALUES (27, 'CN/32000');
 INSERT INTO codecs (id, name) VALUES (28, 'CN/48000');
+INSERT INTO codecs (id, name) VALUES (29, 'EVS/16000');
 
 --
 -- TOC entry 4431 (class 0 OID 0)

@@ -34,6 +34,7 @@ class CodecGroupCodec < ApplicationRecord
   validates :codec_id, uniqueness: { scope: [:codec_group_id] }
   validates :codec, :codec_group, presence: true
   validates :dynamic_payload_type, numericality: { greater_than: 95, less_than: 128, allow_nil: true, only_integer: true }
+  validates :format_parameters, codec_format_parameters: true
 
   def display_name
     "#{id} #{codec.name}"
