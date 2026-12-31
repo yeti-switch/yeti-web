@@ -259,4 +259,71 @@ RSpec.describe RateManagement::Project do
       }
     end
   end
+
+  describe 'scope attributes change' do
+    let(:project) { FactoryBot.create(:rate_management_project, :filled) }
+    let(:error_message) { "can't be changed while project has not applied pricelists" }
+    let(:new_vendor) { FactoryBot.create(:vendor) }
+    let(:changes) do
+      {
+        account: { account: FactoryBot.create(:account, contractor: project.vendor) },
+        routing_group: { routing_group: FactoryBot.create(:routing_group) },
+        routeset_discriminator: { routeset_discriminator: FactoryBot.create(:routeset_discriminator) },
+        currency: { currency: FactoryBot.create(:currency) }
+      }
+    end
+    let(:vendor_changes) do
+      {
+        vendor: new_vendor,
+        account: FactoryBot.create(:account, contractor: new_vendor),
+        gateway: FactoryBot.create(:gateway, contractor: new_vendor)
+      }
+    end
+
+    shared_examples :allows_scope_change do
+      %i[account routing_group routeset_discriminator currency].each do |name|
+        it "changes #{name}" do
+          expect(project.update(changes[name])).to eq(true)
+          expect(project.reload).to have_attributes(changes[name])
+        end
+      end
+
+      it 'changes vendor with account' do
+        expect(project.update(vendor_changes)).to eq(true)
+        expect(project.reload).to have_attributes(vendor_changes)
+      end
+    end
+
+    context 'without pricelists' do
+      include_examples :allows_scope_change
+    end
+
+    context 'with applied pricelist' do
+      before { FactoryBot.create(:rate_management_pricelist, :applied, project: project) }
+
+      include_examples :allows_scope_change
+    end
+
+    %i[new dialpeers_detected].each do |state|
+      context "with #{state} pricelist" do
+        before { FactoryBot.create(:rate_management_pricelist, state, project: project) }
+
+        %i[account routing_group routeset_discriminator currency].each do |name|
+          it "does not change #{name}" do
+            expect(project.update(changes[name])).to eq(false)
+            expect(project.errors.to_hash).to eq(name => [error_message])
+          end
+        end
+
+        it 'does not change vendor with account' do
+          expect(project.update(vendor_changes)).to eq(false)
+          expect(project.errors.to_hash).to eq(vendor: [error_message], account: [error_message])
+        end
+
+        it 'changes other attributes' do
+          expect(project.update(name: 'renamed', priority: 50)).to eq(true)
+        end
+      end
+    end
+  end
 end

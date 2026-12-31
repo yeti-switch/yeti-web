@@ -69,6 +69,7 @@ module RateManagement
     include WithPaperTrail
     MIN_KEEP_APPLIED_PRICELISTS_DAYS = 0
     MAX_KEEP_APPLIED_PRICELISTS_DAYS = 365
+    SCOPE_ATTRIBUTES = %i[vendor account routing_group routeset_discriminator currency].freeze
 
     attribute :enabled, :boolean, default: true
 
@@ -151,6 +152,7 @@ module RateManagement
     validate :vendor_owners_the_gateway_group, if: -> { vendor && gateway_group }
     validate :validate_gateway_gateway_group_presence
     validate :validate_project_with_same_scope
+    validate :validate_scope_attributes_change, on: :update
 
     validates_with RoutingTagIdsValidator
 
@@ -201,6 +203,15 @@ module RateManagement
       )
       scope = scope.where.not(id: id) if persisted?
       errors.add(:base, 'Project with same scope attributes already exists') if scope.exists?
+    end
+
+    def validate_scope_attributes_change
+      changed_scope = SCOPE_ATTRIBUTES.select { |name| attribute_changed?("#{name}_id") }
+      return if changed_scope.empty? || pricelists.in_progress.none?
+
+      changed_scope.each do |name|
+        errors.add(name, "can't be changed while project has not applied pricelists")
+      end
     end
   end
 end
