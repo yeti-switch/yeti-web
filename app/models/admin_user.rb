@@ -43,7 +43,8 @@
 class AdminUser < ApplicationRecord
   include Yeti::ResourceStatus
 
-  has_one :billing_contact, class_name: 'Billing::Contact', dependent: :destroy, autosave: true
+  has_one :billing_contact, -> { order(:id) }, class_name: 'Billing::Contact', autosave: true
+  has_many :billing_contacts, class_name: 'Billing::Contact'
 
   before_validation do
     self.roles = roles&.reject(&:blank?)
@@ -68,6 +69,7 @@ class AdminUser < ApplicationRecord
   end
 
   before_destroy :check_if_last
+  before_destroy :destroy_billing_contacts
 
   def self.from_token_request(request)
     name = request.params[:auth].is_a?(Hash) && request.params[:auth][:username]
@@ -157,6 +159,16 @@ class AdminUser < ApplicationRecord
   end
 
   private
+
+  def destroy_billing_contacts
+    billing_contacts.each do |contact|
+      if contact.contractor_id.nil?
+        contact.destroy!
+      else
+        contact.update_attribute(:admin_user_id, nil)
+      end
+    end
+  end
 
   def check_if_last
     if self.class.count.zero?
