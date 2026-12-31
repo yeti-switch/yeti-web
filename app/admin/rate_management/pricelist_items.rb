@@ -16,6 +16,7 @@ ActiveAdmin.register RateManagement::PricelistItem, as: 'Pricelist Item' do
         :routeset_discriminator,
         :gateway,
         :gateway_group,
+        :currency,
         dialpeer: %i[
           gateway
           gateway_group
@@ -133,6 +134,7 @@ ActiveAdmin.register RateManagement::PricelistItem, as: 'Pricelist Item' do
     column :next_rate
     column :connect_fee
     column :attempt_fee
+    column :currency, &:link_to_currency
     column :initial_interval
     column :next_interval
     column :dst_number_min_length
@@ -173,6 +175,7 @@ ActiveAdmin.register RateManagement::PricelistItem, as: 'Pricelist Item' do
     column(:next_rate) { |r| r.model.next_rate }
     column(:connect_fee) { |r| r.model.connect_fee }
     column(:attempt_fee) { |r| r.model.attempt_fee }
+    column(:currency) { |r| r.model.currency&.name }
     column(:initial_interval) { |r| r.model.initial_interval }
     column(:next_interval) { |r| r.model.next_interval }
     column(:dst_number_min_length) { |r| r.model.dst_number_min_length }

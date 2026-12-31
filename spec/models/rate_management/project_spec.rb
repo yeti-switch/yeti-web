@@ -32,6 +32,7 @@
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  account_id                   :integer(4)       not null
+#  currency_id                  :integer(2)       default(0), not null
 #  gateway_group_id             :integer(4)
 #  gateway_id                   :integer(4)
 #  routeset_discriminator_id    :integer(2)       not null
@@ -42,6 +43,7 @@
 # Indexes
 #
 #  index_ratemanagement.projects_on_account_id                 (account_id)
+#  index_ratemanagement.projects_on_currency_id                (currency_id)
 #  index_ratemanagement.projects_on_gateway_group_id           (gateway_group_id)
 #  index_ratemanagement.projects_on_gateway_id                 (gateway_id)
 #  index_ratemanagement.projects_on_name                       (name) UNIQUE
@@ -52,12 +54,13 @@
 #
 # Foreign Keys
 #
-#  fk_rails_2016c4d0a1  (routing_group_id => routing_groups.id)
-#  fk_rails_9da44a0caf  (gateway_group_id => gateway_groups.id)
-#  fk_rails_ab15e0e646  (gateway_id => gateways.id)
-#  fk_rails_bba2bcfb14  (account_id => accounts.id)
-#  fk_rails_ca9d46244c  (routeset_discriminator_id => routeset_discriminators.id)
-#  fk_rails_ce692652ea  (vendor_id => contractors.id)
+#  fk_rails_2016c4d0a1        (routing_group_id => routing_groups.id)
+#  fk_rails_9da44a0caf        (gateway_group_id => gateway_groups.id)
+#  fk_rails_ab15e0e646        (gateway_id => gateways.id)
+#  fk_rails_bba2bcfb14        (account_id => accounts.id)
+#  fk_rails_ca9d46244c        (routeset_discriminator_id => routeset_discriminators.id)
+#  fk_rails_ce692652ea        (vendor_id => contractors.id)
+#  projects_currency_id_fkey  (currency_id => currencies.id)
 #
 RSpec.describe RateManagement::Project do
   describe 'validations' do
@@ -254,6 +257,73 @@ RSpec.describe RateManagement::Project do
         priority: ["can't be blank"],
         base: ['specify a gateway_group or a gateway']
       }
+    end
+  end
+
+  describe 'scope attributes change' do
+    let(:project) { FactoryBot.create(:rate_management_project, :filled) }
+    let(:error_message) { "can't be changed while project has not applied pricelists" }
+    let(:new_vendor) { FactoryBot.create(:vendor) }
+    let(:changes) do
+      {
+        account: { account: FactoryBot.create(:account, contractor: project.vendor) },
+        routing_group: { routing_group: FactoryBot.create(:routing_group) },
+        routeset_discriminator: { routeset_discriminator: FactoryBot.create(:routeset_discriminator) },
+        currency: { currency: FactoryBot.create(:currency) }
+      }
+    end
+    let(:vendor_changes) do
+      {
+        vendor: new_vendor,
+        account: FactoryBot.create(:account, contractor: new_vendor),
+        gateway: FactoryBot.create(:gateway, contractor: new_vendor)
+      }
+    end
+
+    shared_examples :allows_scope_change do
+      %i[account routing_group routeset_discriminator currency].each do |name|
+        it "changes #{name}" do
+          expect(project.update(changes[name])).to eq(true)
+          expect(project.reload).to have_attributes(changes[name])
+        end
+      end
+
+      it 'changes vendor with account' do
+        expect(project.update(vendor_changes)).to eq(true)
+        expect(project.reload).to have_attributes(vendor_changes)
+      end
+    end
+
+    context 'without pricelists' do
+      include_examples :allows_scope_change
+    end
+
+    context 'with applied pricelist' do
+      before { FactoryBot.create(:rate_management_pricelist, :applied, project: project) }
+
+      include_examples :allows_scope_change
+    end
+
+    %i[new dialpeers_detected].each do |state|
+      context "with #{state} pricelist" do
+        before { FactoryBot.create(:rate_management_pricelist, state, project: project) }
+
+        %i[account routing_group routeset_discriminator currency].each do |name|
+          it "does not change #{name}" do
+            expect(project.update(changes[name])).to eq(false)
+            expect(project.errors.to_hash).to eq(name => [error_message])
+          end
+        end
+
+        it 'does not change vendor with account' do
+          expect(project.update(vendor_changes)).to eq(false)
+          expect(project.errors.to_hash).to eq(vendor: [error_message], account: [error_message])
+        end
+
+        it 'changes other attributes' do
+          expect(project.update(name: 'renamed', priority: 50)).to eq(true)
+        end
+      end
     end
   end
 end

@@ -32,6 +32,7 @@
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  account_id                   :integer(4)       not null
+#  currency_id                  :integer(2)       default(0), not null
 #  gateway_group_id             :integer(4)
 #  gateway_id                   :integer(4)
 #  routeset_discriminator_id    :integer(2)       not null
@@ -42,6 +43,7 @@
 # Indexes
 #
 #  index_ratemanagement.projects_on_account_id                 (account_id)
+#  index_ratemanagement.projects_on_currency_id                (currency_id)
 #  index_ratemanagement.projects_on_gateway_group_id           (gateway_group_id)
 #  index_ratemanagement.projects_on_gateway_id                 (gateway_id)
 #  index_ratemanagement.projects_on_name                       (name) UNIQUE
@@ -52,12 +54,13 @@
 #
 # Foreign Keys
 #
-#  fk_rails_2016c4d0a1  (routing_group_id => routing_groups.id)
-#  fk_rails_9da44a0caf  (gateway_group_id => gateway_groups.id)
-#  fk_rails_ab15e0e646  (gateway_id => gateways.id)
-#  fk_rails_bba2bcfb14  (account_id => accounts.id)
-#  fk_rails_ca9d46244c  (routeset_discriminator_id => routeset_discriminators.id)
-#  fk_rails_ce692652ea  (vendor_id => contractors.id)
+#  fk_rails_2016c4d0a1        (routing_group_id => routing_groups.id)
+#  fk_rails_9da44a0caf        (gateway_group_id => gateway_groups.id)
+#  fk_rails_ab15e0e646        (gateway_id => gateways.id)
+#  fk_rails_bba2bcfb14        (account_id => accounts.id)
+#  fk_rails_ca9d46244c        (routeset_discriminator_id => routeset_discriminators.id)
+#  fk_rails_ce692652ea        (vendor_id => contractors.id)
+#  projects_currency_id_fkey  (currency_id => currencies.id)
 #
 FactoryBot.define do
   factory :rate_management_project, class: 'RateManagement::Project' do

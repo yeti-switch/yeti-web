@@ -247,6 +247,7 @@ module RateManagement
         vendor_id: project.vendor_id,
         routing_group_id: project.routing_group_id,
         routeset_discriminator_id: project.routeset_discriminator_id,
+        currency_id: project.currency_id,
         pricelist_id: pricelist.id,
         valid_till: pricelist.valid_till
       }

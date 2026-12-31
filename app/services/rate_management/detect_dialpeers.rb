@@ -44,6 +44,7 @@ module RateManagement
               AND dialpeers.account_id = #{project.account_id}
               AND dialpeers.routing_group_id = #{project.routing_group_id}
               AND dialpeers.routeset_discriminator_id = #{project.routeset_discriminator_id}
+              AND dialpeers.currency_id = #{project.currency_id}
               AND dialpeers.prefix = items.prefix
               AND dialpeers.routing_tag_ids = items.routing_tag_ids
             WHERE
@@ -144,6 +145,7 @@ module RateManagement
           routing_tag_ids,
           routing_tag_mode_id,
           routeset_discriminator_id,
+          currency_id,
           pricelist_id,
           dialpeer_id,
           detected_dialpeer_ids,
@@ -185,6 +187,7 @@ module RateManagement
           dialpeers.routing_tag_ids,
           dialpeers.routing_tag_mode_id,
           dialpeers.routeset_discriminator_id,
+          dialpeers.currency_id,
           #{pricelist.id},
           dialpeers.id,
           ARRAY[dialpeers.id],
@@ -199,6 +202,7 @@ module RateManagement
           AND dialpeers.account_id = #{project.account_id}
           AND dialpeers.routing_group_id = #{project.routing_group_id}
           AND dialpeers.routeset_discriminator_id = #{project.routeset_discriminator_id}
+          AND dialpeers.currency_id = #{project.currency_id}
       SQL
     end
   end

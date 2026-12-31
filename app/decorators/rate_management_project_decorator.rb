@@ -29,7 +29,8 @@ class RateManagementProjectDecorator < ApplicationDecorator
       vendor_id_eq: model.vendor_id,
       account_id_eq: model.account_id,
       routing_group_id_eq: model.routing_group_id,
-      routeset_discriminator_id_eq: model.routeset_discriminator_id
+      routeset_discriminator_id_eq: model.routeset_discriminator_id,
+      currency_id_eq: model.currency_id
     }
   end
 end

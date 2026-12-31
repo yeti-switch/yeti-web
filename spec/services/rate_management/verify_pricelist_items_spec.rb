@@ -62,7 +62,8 @@ RSpec.describe RateManagement::VerifyPricelistItems do
       routing_group_id: project.routing_group_id,
       routeset_discriminator_id: project.routeset_discriminator_id,
       gateway_id: project.gateway_id,
-      gateway_group_id: project.gateway_group_id
+      gateway_group_id: project.gateway_group_id,
+      currency_id: project.currency_id
     }
   end
 

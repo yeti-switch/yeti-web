@@ -283,6 +283,16 @@ RSpec.describe 'Rate Management Project Create', js: true, bullet: [:n] do
           routeset_discriminator: routeset_discriminator,
           routing_group: another_routing_group
         )
+
+        FactoryBot.create(
+          :rate_management_project,
+          :filled,
+          vendor: vendor,
+          account: account,
+          routeset_discriminator: routeset_discriminator,
+          routing_group: routing_group,
+          currency: FactoryBot.create(:currency)
+        )
       end
 
       it 'should be successfully create project' do

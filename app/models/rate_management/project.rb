@@ -32,6 +32,7 @@
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  account_id                   :integer(4)       not null
+#  currency_id                  :integer(2)       default(0), not null
 #  gateway_group_id             :integer(4)
 #  gateway_id                   :integer(4)
 #  routeset_discriminator_id    :integer(2)       not null
@@ -42,6 +43,7 @@
 # Indexes
 #
 #  index_ratemanagement.projects_on_account_id                 (account_id)
+#  index_ratemanagement.projects_on_currency_id                (currency_id)
 #  index_ratemanagement.projects_on_gateway_group_id           (gateway_group_id)
 #  index_ratemanagement.projects_on_gateway_id                 (gateway_id)
 #  index_ratemanagement.projects_on_name                       (name) UNIQUE
@@ -52,12 +54,13 @@
 #
 # Foreign Keys
 #
-#  fk_rails_2016c4d0a1  (routing_group_id => routing_groups.id)
-#  fk_rails_9da44a0caf  (gateway_group_id => gateway_groups.id)
-#  fk_rails_ab15e0e646  (gateway_id => gateways.id)
-#  fk_rails_bba2bcfb14  (account_id => accounts.id)
-#  fk_rails_ca9d46244c  (routeset_discriminator_id => routeset_discriminators.id)
-#  fk_rails_ce692652ea  (vendor_id => contractors.id)
+#  fk_rails_2016c4d0a1        (routing_group_id => routing_groups.id)
+#  fk_rails_9da44a0caf        (gateway_group_id => gateway_groups.id)
+#  fk_rails_ab15e0e646        (gateway_id => gateways.id)
+#  fk_rails_bba2bcfb14        (account_id => accounts.id)
+#  fk_rails_ca9d46244c        (routeset_discriminator_id => routeset_discriminators.id)
+#  fk_rails_ce692652ea        (vendor_id => contractors.id)
+#  projects_currency_id_fkey  (currency_id => currencies.id)
 #
 module RateManagement
   class Project < ApplicationRecord
@@ -66,6 +69,7 @@ module RateManagement
     include WithPaperTrail
     MIN_KEEP_APPLIED_PRICELISTS_DAYS = 0
     MAX_KEEP_APPLIED_PRICELISTS_DAYS = 365
+    SCOPE_ATTRIBUTES = %i[vendor account routing_group routeset_discriminator currency].freeze
 
     attribute :enabled, :boolean, default: true
 
@@ -74,6 +78,7 @@ module RateManagement
     belongs_to :routing_group, class_name: 'Routing::RoutingGroup'
     belongs_to :account
     belongs_to :vendor, class_name: 'Contractor'
+    belongs_to :currency, class_name: 'Billing::Currency'
 
     belongs_to :routeset_discriminator, class_name: 'Routing::RoutesetDiscriminator'
     array_belongs_to :routing_tags, class_name: 'Routing::RoutingTag', foreign_key: :routing_tag_ids
@@ -147,6 +152,7 @@ module RateManagement
     validate :vendor_owners_the_gateway_group, if: -> { vendor && gateway_group }
     validate :validate_gateway_gateway_group_presence
     validate :validate_project_with_same_scope
+    validate :validate_scope_attributes_change, on: :update
 
     validates_with RoutingTagIdsValidator
 
@@ -192,10 +198,20 @@ module RateManagement
         account_id: account_id,
         vendor_id: vendor_id,
         routing_group_id: routing_group_id,
-        routeset_discriminator_id: routeset_discriminator_id
+        routeset_discriminator_id: routeset_discriminator_id,
+        currency_id: currency_id
       )
       scope = scope.where.not(id: id) if persisted?
       errors.add(:base, 'Project with same scope attributes already exists') if scope.exists?
+    end
+
+    def validate_scope_attributes_change
+      changed_scope = SCOPE_ATTRIBUTES.select { |name| attribute_changed?("#{name}_id") }
+      return if changed_scope.empty? || pricelists.in_progress.none?
+
+      changed_scope.each do |name|
+        errors.add(name, "can't be changed while project has not applied pricelists")
+      end
     end
   end
 end

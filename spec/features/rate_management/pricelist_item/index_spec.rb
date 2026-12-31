@@ -278,7 +278,8 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
         vendor: project.vendor,
         account: project.account,
         routeset_discriminator: project.routeset_discriminator,
-        routing_group: project.routing_group
+        routing_group: project.routing_group,
+        currency: project.currency
       }
       dialpeer_1 = FactoryBot.create(:dialpeer, prefix: '123', gateway_group: nil, **dialpeer_attrs)
       dialpeer_2 = FactoryBot.create(:dialpeer, prefix: '124', gateway: nil, src_name_rewrite_result: nil, **dialpeer_attrs)
@@ -375,7 +376,8 @@ RSpec.describe 'Rate Management Pricelist Items table', bullet: [:n], js: true d
         vendor: project.vendor,
         account: project.account,
         routeset_discriminator: project.routeset_discriminator,
-        routing_group: project.routing_group
+        routing_group: project.routing_group,
+        currency: project.currency
       }
       dialpeer_1 = FactoryBot.create(:dialpeer, prefix: '127', **dialpeer_attrs)
       dialpeer_2 = FactoryBot.create(:dialpeer, prefix: '128', **dialpeer_attrs)
