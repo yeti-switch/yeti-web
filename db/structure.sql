@@ -1288,7 +1288,8 @@ BEGIN
         'name', c.name,
         'priority', cgc.priority,
         'dynamic_payload_type', cgc.dynamic_payload_type,
-        'format_parameters', cgc.format_parameters
+        'format_parameters', cgc.format_parameters,
+        'condition_id', cgc.condition_id
       ) ORDER BY cgc.priority DESC ) as codecs
     FROM class4.codec_groups cg
     LEFT JOIN class4.codec_group_codecs cgc ON cg.id = cgc.codec_group_id
@@ -11077,7 +11078,8 @@ CREATE TABLE class4.codec_group_codecs (
     codec_id integer NOT NULL,
     priority integer DEFAULT 100 NOT NULL,
     dynamic_payload_type integer,
-    format_parameters character varying
+    format_parameters character varying,
+    condition_id smallint DEFAULT 1 NOT NULL
 );
 
 
@@ -20129,6 +20131,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261231120000'),
 ('20261215120000'),
 ('20261209120100'),
 ('20261206130000'),
