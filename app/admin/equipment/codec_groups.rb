@@ -11,7 +11,7 @@ ActiveAdmin.register CodecGroup do
 
   permit_params :name, :ptime,
                 codec_group_codecs_attributes: %i[
-                  id codec_id priority dynamic_payload_type format_parameters _destroy
+                  id codec_id priority dynamic_payload_type format_parameters condition_id _destroy
                 ]
 
   controller do
@@ -48,6 +48,7 @@ ActiveAdmin.register CodecGroup do
         t.input :priority
         t.input :dynamic_payload_type, hint: 'Payload type must be between 96 and 127'
         t.input :format_parameters
+        t.input :condition_id, as: :select, include_blank: false, collection: CodecGroupCodec::CONDITIONS.invert, input_html: { class: 'tom-select' }
         t.input :_destroy, as: :boolean, required: false, label: 'Remove' unless t.object.new_record?
       end
     end
@@ -67,6 +68,7 @@ ActiveAdmin.register CodecGroup do
         column :codec
         column :dynamic_payload_type
         column :format_parameters
+        column :condition, &:condition_name
       end
     end
   end

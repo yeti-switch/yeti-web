@@ -17,5 +17,7 @@ class Codec < ApplicationRecord
   has_many :codec_group_codecs
   has_many :codec_groups
 
+  TELEPHONE_EVENT_IDS = [6].freeze
+
   validates :name, presence: true, uniqueness: true
 end

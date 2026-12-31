@@ -12,7 +12,12 @@ RSpec.describe 'switch22.load_codec_groups' do
     [
       CodecGroup.find(1),
       create(:codec_group, ptime: nil),
-      create(:codec_group, ptime: 20)
+      create(:codec_group, ptime: 20),
+      create(:codec_group, codec_group_codecs: [
+               build(:codec_group_codec, codec_id: 6, priority: 1, condition_id: CodecGroupCodec::CONDITION_SAME_CODEC_ON_OTHER_LEG),
+               build(:codec_group_codec, codec_id: 7, priority: 2, condition_id: CodecGroupCodec::CONDITION_OTHER_LEG_WIDEBAND),
+               build(:codec_group_codec, codec_id: 8, priority: 3, condition_id: CodecGroupCodec::CONDITION_ALWAYS)
+             ])
     ]
   end
 
@@ -40,7 +45,8 @@ RSpec.describe 'switch22.load_codec_groups' do
             name: codec.name,
             priority: codec_group_codec.priority,
             dynamic_payload_type: codec_group_codec.dynamic_payload_type,
-            format_parameters: codec_group_codec.format_parameters
+            format_parameters: codec_group_codec.format_parameters,
+            condition_id: codec_group_codec.condition_id
           }
         end
       )

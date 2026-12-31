@@ -36,7 +36,8 @@ RSpec.describe 'Create new Codec Group', type: :feature, js: true do
                                                  codec_id: codec.id,
                                                  priority: 100,
                                                  dynamic_payload_type: nil,
-                                                 format_parameters: ''
+                                                 format_parameters: '',
+                                                 condition_id: CodecGroupCodec::CONDITION_ALWAYS
                                                )
   end
 

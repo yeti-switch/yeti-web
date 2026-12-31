@@ -29,6 +29,7 @@ class CodecGroup < ApplicationRecord
 
   validates :ptime, inclusion: { in: ALLOWED_PTIMES, message: 'Ptime %<value>s is not allowed' }, allow_nil: true
   validate :check_uniqueness_of_codecs
+  validate :check_always_condition
 
   def codec_names
     # highest priority first (descending)
@@ -57,5 +58,13 @@ class CodecGroup < ApplicationRecord
     errors.add(:base, 'Empty Codecs') if codecs_tmp.empty?
     errors.add(:base, "Codec Group can't contain duplicated codecs") unless codecs_tmp.length == codecs_tmp.uniq(&:codec_id).length
     errors.add(:base, "Codec Group can't contain codecs with the same priority") unless codecs_tmp.length == codecs_tmp.uniq(&:priority).length
+  end
+
+  def check_always_condition
+    codecs_tmp = codec_group_codecs.to_a.reject(&:marked_for_destruction?)
+    return if codecs_tmp.empty?
+    return if codecs_tmp.any? { |c| c.condition_id == CodecGroupCodec::CONDITION_ALWAYS && c.codec_id && Codec::TELEPHONE_EVENT_IDS.exclude?(c.codec_id) }
+
+    errors.add(:base, 'Codec Group must contain at least one codec with condition Always (telephone-event is not counted)')
   end
 end
