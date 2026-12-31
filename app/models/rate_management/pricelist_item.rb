@@ -118,8 +118,7 @@ module RateManagement
       OR pricelist_items.next_interval != dialpeers.next_interval
       OR pricelist_items.next_rate != dialpeers.next_rate
       OR pricelist_items.connect_fee != dialpeers.connect_fee
-      OR pricelist_items.attempt_fee != dialpeers.attempt_fee
-      OR pricelist_items.currency_id != dialpeers.currency_id')
+      OR pricelist_items.attempt_fee != dialpeers.attempt_fee')
     }
 
     def type

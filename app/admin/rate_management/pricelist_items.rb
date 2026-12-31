@@ -20,7 +20,6 @@ ActiveAdmin.register RateManagement::PricelistItem, as: 'Pricelist Item' do
         dialpeer: %i[
           gateway
           gateway_group
-          currency
         ]
       )
     end
@@ -135,7 +134,7 @@ ActiveAdmin.register RateManagement::PricelistItem, as: 'Pricelist Item' do
     column :next_rate
     column :connect_fee
     column :attempt_fee
-    column :currency
+    column :currency, &:link_to_currency
     column :initial_interval
     column :next_interval
     column :dst_number_min_length

@@ -64,13 +64,13 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
           row :account
           row :routeset_discriminator
           row :routing_group
+          row :currency
         end
       end
 
       column do
         attributes_table title: 'Constant attributes' do
           row :enabled
-          row :currency
           row :gateway
           row :gateway_group
           row :acd_limit
@@ -134,6 +134,7 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
                       }
       f.input :routeset_discriminator, include_blank: false, input_html: { class: 'tom-select' }
       f.input :routing_group, include_blank: false, input_html: { class: 'tom-select' }
+      f.input :currency, as: :select, include_blank: false, input_html: { class: 'tom-select' }
     end
 
     f.inputs 'Constant attributes' do
@@ -142,8 +143,6 @@ ActiveAdmin.register RateManagement::Project, as: 'Rate Management Project' do
               collection: [['Yes', true], ['No', false]],
               include_blank: false,
               input_html: { class: 'tom-select' }
-
-      f.input :currency, as: :select, include_blank: false, input_html: { class: 'tom-select' }
 
       f.association_ajax_input :gateway_id,
                                label: 'Gateway',

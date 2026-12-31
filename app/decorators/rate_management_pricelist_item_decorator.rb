@@ -40,6 +40,10 @@ class RateManagementPricelistItemDecorator < ApplicationDecorator
     routeset_discriminator_id.nil? ? status_tag(:empty) : h.auto_link(model.routeset_discriminator)
   end
 
+  def link_to_currency
+    h.auto_link(model.currency)
+  end
+
   def type_badge
     html = status_tag(model.type, class: type_color)
     html += status_tag('next rate', class: :no) if will_create_next_rate?
@@ -81,10 +85,6 @@ class RateManagementPricelistItemDecorator < ApplicationDecorator
 
   def enabled
     changes_for_column(:enabled)
-  end
-
-  def currency
-    changes_for_association(:currency)
   end
 
   def gateway

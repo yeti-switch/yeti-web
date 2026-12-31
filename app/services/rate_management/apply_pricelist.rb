@@ -6,7 +6,7 @@ module RateManagement
 
     Error = Class.new(StandardError)
 
-    SCOPE_FIELDS = %w[vendor_id account_id routing_group_id routeset_discriminator_id].freeze
+    SCOPE_FIELDS = %w[vendor_id account_id routing_group_id routeset_discriminator_id currency_id].freeze
     DATA_FIELDS = %w[
       enabled
       prefix
@@ -37,7 +37,6 @@ module RateManagement
       reverse_billing
       routing_tag_ids
       routing_tag_mode_id
-      currency_id
     ].freeze
     NEXT_RATE_FIELDS = %w[connect_fee attempt_fee initial_interval next_interval initial_rate next_rate].freeze
     NON_NEXT_RATE_FIELDS = DATA_FIELDS - NEXT_RATE_FIELDS

@@ -196,7 +196,8 @@ module RateManagement
         account_id: account_id,
         vendor_id: vendor_id,
         routing_group_id: routing_group_id,
-        routeset_discriminator_id: routeset_discriminator_id
+        routeset_discriminator_id: routeset_discriminator_id,
+        currency_id: currency_id
       )
       scope = scope.where.not(id: id) if persisted?
       errors.add(:base, 'Project with same scope attributes already exists') if scope.exists?

@@ -136,6 +136,7 @@ RSpec.describe RateManagement::DetectDialpeers do
       account: project.account,
       routing_group: project.routing_group,
       routeset_discriminator: project.routeset_discriminator,
+      currency: project.currency,
       routing_tag_ids: project.routing_tag_ids
     }
   end
@@ -240,6 +241,27 @@ RSpec.describe RateManagement::DetectDialpeers do
                                               enabled: true, # from project
                                               priority: 100 # from project
                                             )
+  end
+
+  context 'when same scope has dialpeers in another currency' do
+    let!(:other_currency_dialpeers) do
+      currency = FactoryBot.create(:currency)
+      [
+        FactoryBot.create(:dialpeer, **dialpeer_attrs, currency: currency, prefix: '123'),
+        FactoryBot.create(:dialpeer, **dialpeer_attrs, currency: currency, prefix: '223'),
+        FactoryBot.create(:dialpeer, **dialpeer_attrs, currency: currency, prefix: 'other')
+      ]
+    end
+
+    include_examples :performs_detect_dialpeers_successfully
+    include_examples :detects_dialpeers_to_create
+    include_examples :detects_dialpeers_to_change
+    include_examples :detects_dialpeers_to_delete
+
+    it 'ignores dialpeers in another currency' do
+      subject
+      expect(pricelist.items.pluck(:detected_dialpeer_ids).flatten).not_to include(*other_currency_dialpeers.map(&:id))
+    end
   end
 
   context 'when pricelist has retain_enabled=true' do

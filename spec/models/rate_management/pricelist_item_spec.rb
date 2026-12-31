@@ -75,7 +75,6 @@ RSpec.describe RateManagement::PricelistItem do
   describe '.to_change_rate_fields' do
     subject { described_class.to_change_rate_fields }
 
-    let(:currency) { FactoryBot.create(:currency, rate: 1.25) }
     let(:dialpeer) do
       FactoryBot.create(:dialpeer, initial_rate: 0.1, next_rate: 0.1, initial_interval: 1, next_interval: 1, connect_fee: 0, attempt_fee: 0)
     end
@@ -86,23 +85,23 @@ RSpec.describe RateManagement::PricelistItem do
         dialpeer: dialpeer,
         detected_dialpeer_ids: [dialpeer.id],
         initial_rate: dialpeer.initial_rate,
-        next_rate: dialpeer.next_rate,
+        next_rate: item_next_rate,
         initial_interval: dialpeer.initial_interval,
         next_interval: dialpeer.next_interval,
         connect_fee: dialpeer.connect_fee,
         attempt_fee: dialpeer.attempt_fee,
-        currency_id: item_currency_id
+        currency: dialpeer.currency
       )
     end
 
-    context 'when rate fields and currency are the same' do
-      let(:item_currency_id) { dialpeer.currency_id }
+    context 'when rate fields are the same' do
+      let(:item_next_rate) { dialpeer.next_rate }
 
       it { is_expected.to be_empty }
     end
 
-    context 'when only currency differs' do
-      let(:item_currency_id) { currency.id }
+    context 'when next_rate differs' do
+      let(:item_next_rate) { dialpeer.next_rate + 1 }
 
       it { is_expected.to contain_exactly(item) }
     end
