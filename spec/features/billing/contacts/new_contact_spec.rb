@@ -30,6 +30,10 @@ RSpec.describe 'Create new Billing Contact', type: :feature, js: true do
     )
   end
 
+  it 'has no admin user field' do
+    expect(page).to have_no_field('Admin user')
+  end
+
   include_examples :changes_records_qty_of, Billing::Contact, by: 1
   include_examples :shows_flash_message, :notice, 'Contact was successfully created.'
 end
