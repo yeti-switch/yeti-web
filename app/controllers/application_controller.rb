@@ -24,7 +24,6 @@ class ApplicationController < ActionController::Base
 
   include CaptureError::ControllerMethods
   include Rescuers
-  include IndexMaxRecords
 
   def redirect_to_back(default = root_url)
     if request.env['HTTP_REFERER'].present? && (request.env['HTTP_REFERER'] != request.env['REQUEST_URI'])

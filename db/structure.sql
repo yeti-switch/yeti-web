@@ -14985,11 +14985,7 @@ ALTER SEQUENCE sys.delayed_jobs_id_seq OWNED BY sys.delayed_jobs.id;
 
 CREATE TABLE sys.guiconfig (
     id integer NOT NULL,
-    cdr_unload_dir character varying,
-    cdr_unload_uri character varying,
-    max_records integer DEFAULT 100500 NOT NULL,
     import_max_threads integer DEFAULT 4 NOT NULL,
-    import_helpers_dir character varying DEFAULT '/tmp'::character varying,
     active_calls_require_filter boolean DEFAULT true NOT NULL,
     registrations_require_filter boolean DEFAULT true NOT NULL,
     active_calls_show_chart boolean DEFAULT false NOT NULL,
@@ -20139,6 +20135,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20270101120000'),
 ('20261231140000'),
 ('20261231120000'),
 ('20261215120000'),

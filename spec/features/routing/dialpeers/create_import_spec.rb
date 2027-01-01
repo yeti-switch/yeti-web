@@ -34,7 +34,7 @@ RSpec.describe 'Create Dialpeer Imports' do
     expect(page).to have_field 'Quote char*', with: '', exact: true
 
     expect(page).to have_field 'File', type: :file
-    expect(page).to have_field 'Script', with: '', exact: true
+    expect(page).to have_no_field 'Script'
   end
 
   context 'when dialpeer imports already exists' do
