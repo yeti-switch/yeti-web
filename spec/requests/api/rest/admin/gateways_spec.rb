@@ -476,7 +476,6 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'relay-hold': gateway.relay_hold,
         'relay-prack': gateway.relay_prack,
         'relay-update': gateway.relay_update,
-        'suppress-early-media': gateway.suppress_early_media,
         'fake-180-timer': gateway.fake_180_timer,
         'transit-headers-from-origination': gateway.transit_headers_from_origination,
         'transit-headers-from-termination': gateway.transit_headers_from_termination,
@@ -510,7 +509,12 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'pidflo-mode-id': gateway.pidflo_mode_id,
         'push-token': gateway.push_token,
         'allowed-methods': gateway.allowed_methods,
-        'supported-tags': gateway.supported_tags
+        'supported-tags': gateway.supported_tags,
+        'suppress-early-media-mode-id': gateway.suppress_early_media_mode_id,
+        'contact-params': gateway.contact_params,
+        'contact-use-fqdn': gateway.contact_use_fqdn,
+        'via-use-fqdn': gateway.via_use_fqdn,
+        'enable-via-alias': gateway.enable_via_alias
       }
     end
 
@@ -564,6 +568,11 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'rtcp-feedback-mode-id': 0,
         'privacy-mode-id': 3,
         'push-token': '1:device-token',
+        'suppress-early-media-mode-id': Gateway::SUPPRESS_EARLY_MEDIA_MODE_NOT_AUTHORIZED,
+        'contact-params': %w[ob lr=on],
+        'contact-use-fqdn': true,
+        'via-use-fqdn': true,
+        'enable-via-alias': true,
         'allowed-methods': %w[INVITE ACK],
         'supported-tags': %w[100rel timer]
       }
@@ -642,7 +651,12 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
                                   rtcp_feedback_mode_id: json_api_request_attributes[:'rtcp-feedback-mode-id'],
                                   allowed_methods: json_api_request_attributes[:'allowed-methods'],
                                   supported_tags: json_api_request_attributes[:'supported-tags'],
-                                  push_token: json_api_request_attributes[:'push-token']
+                                  push_token: json_api_request_attributes[:'push-token'],
+                                  suppress_early_media_mode_id: Gateway::SUPPRESS_EARLY_MEDIA_MODE_NOT_AUTHORIZED,
+                                  contact_params: %w[ob lr=on],
+                                  contact_use_fqdn: true,
+                                  via_use_fqdn: true,
+                                  enable_via_alias: true
                                 )
     end
 
@@ -707,5 +721,21 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
     end
 
     it_behaves_like :json_api_admin_check_authorization
+
+    context 'when contact-use-fqdn is null' do
+      let(:json_api_request_attributes) { { 'contact-use-fqdn': nil } }
+
+      include_examples :returns_json_api_errors, status: 422, errors: [
+        { detail: 'contact-use-fqdn - is not included in the list', source: { pointer: '/data/attributes/contact-use-fqdn' } }
+      ]
+    end
+
+    context 'when contact-params contains a non-string item' do
+      let(:json_api_request_attributes) { { 'contact-params': [1] } }
+
+      include_examples :returns_json_api_errors, status: 422, errors: [
+        { detail: 'contact-params - must contain only strings', source: { pointer: '/data/attributes/contact-params' } }
+      ]
+    end
   end
 end

@@ -99,7 +99,6 @@
 #  sst_maximum_timer                  :integer(4)
 #  sst_minimum_timer                  :integer(4)
 #  sst_session_expires                :integer(4)
-#  suppress_early_media               :boolean
 #  symmetric_rtp_nonstop              :boolean
 #  term_disconnect_policy_name        :string
 #  term_next_hop                      :string

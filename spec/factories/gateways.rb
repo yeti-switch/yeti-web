@@ -20,6 +20,8 @@
 #  auth_user                        :string
 #  codecs_payload_order             :string           default("")
 #  codecs_prefer_transcoding_for    :string           default("")
+#  contact_params                   :string           is an Array
+#  contact_use_fqdn                 :boolean          default(FALSE), not null
 #  contact_user                     :string
 #  dialog_nat_handling              :boolean          default(TRUE), not null
 #  diversion_domain                 :string
@@ -28,6 +30,7 @@
 #  dns_srv_failover_timer           :integer(4)       default(2000), not null
 #  dst_rewrite_result               :string
 #  dst_rewrite_rule                 :string
+#  enable_via_alias                 :boolean          default(FALSE), not null
 #  enabled                          :boolean          not null
 #  fake_180_timer                   :integer(2)
 #  filter_noaudio_streams           :boolean          default(FALSE), not null
@@ -85,7 +88,6 @@
 #  sst_minimum_timer                :integer(4)       default(50), not null
 #  sst_session_expires              :integer(4)       default(50)
 #  supported_tags                   :string           is an Array
-#  suppress_early_media             :boolean          default(FALSE), not null
 #  symmetric_rtp_nonstop            :boolean          default(FALSE), not null
 #  term_append_headers_req          :string           default([]), not null, is an Array
 #  term_next_hop                    :string
@@ -105,6 +107,7 @@
 #  transit_headers_from_termination :string
 #  try_avoid_transcoding            :boolean          default(FALSE), not null
 #  uuid                             :uuid             not null
+#  via_use_fqdn                     :boolean          default(FALSE), not null
 #  weight                           :integer(2)       default(100), not null
 #  codec_group_id                   :integer(4)       default(1), not null
 #  contractor_id                    :integer(4)       not null
@@ -138,6 +141,7 @@
 #  sip_schema_id                    :integer(2)       default(1), not null
 #  stir_shaken_crt_id               :integer(2)
 #  stir_shaken_mode_id              :integer(2)       default(0), not null
+#  suppress_early_media_mode_id     :integer(2)       default(0), not null
 #  term_disconnect_policy_id        :integer(4)
 #  termination_dst_numberlist_id    :integer(4)
 #  termination_src_numberlist_id    :integer(4)

@@ -16,7 +16,11 @@ RSpec.describe 'switch22.load_aleg_gateway_attributes_cache' do
              rtcp_mux_mode_id: 0,
              rtcp_feedback_mode_id: 2,
              allowed_methods: %w[INVITE ACK],
-             supported_tags: %w[100rel timer])
+             supported_tags: %w[100rel timer],
+             suppress_early_media_mode_id: Gateway::SUPPRESS_EARLY_MEDIA_MODE_ALWAYS,
+             contact_params: %w[ob lr=on],
+             contact_use_fqdn: true,
+             via_use_fqdn: true)
     ]
   end
 
@@ -29,7 +33,11 @@ RSpec.describe 'switch22.load_aleg_gateway_attributes_cache' do
                              rtcp_mux_mode_id: gw.rtcp_mux_mode_id,
                              rtcp_feedback_mode_id: gw.rtcp_feedback_mode_id,
                              allowed_methods: PG::TextEncoder::Array.new.encode(gw.allowed_methods),
-                             supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags)
+                             supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags),
+                             suppress_early_media_mode_id: gw.suppress_early_media_mode_id,
+                             contact_params: PG::TextEncoder::Array.new.encode(gw.contact_params),
+                             contact_use_fqdn: true,
+                             via_use_fqdn: true
                            }
                          end
                        )
@@ -43,6 +51,19 @@ RSpec.describe 'switch22.load_aleg_gateway_attributes_cache' do
     it 'returns NULL for allowed_methods and supported_tags' do
       expect(subject.first[:allowed_methods]).to be_nil
       expect(subject.first[:supported_tags]).to be_nil
+    end
+  end
+
+  context 'with default gateway attributes' do
+    let!(:gws) { [create(:gateway)] }
+
+    it 'returns defaults for the contact and early media attributes' do
+      expect(subject.first).to include(
+                                 suppress_early_media_mode_id: Gateway::SUPPRESS_EARLY_MEDIA_MODE_DISABLED,
+                                 contact_params: nil,
+                                 contact_use_fqdn: false,
+                                 via_use_fqdn: false
+                               )
     end
   end
 

@@ -20,6 +20,16 @@ RSpec.describe 'Show Gateway', type: :feature, js: true do
     expect(show_page.attributes_table).to have_row(:id, exact_text: gateway.id.to_s)
   end
 
+  context 'with contact params' do
+    let(:gateway_attrs) { super().merge(contact_params: %w[ob lr=on]) }
+
+    it 'shows them joined with ;' do
+      subject
+      show_page.tabs.switch('Signaling')
+      within(show_page.tabs.body('Signaling')) { expect(page).to have_text('ob;lr=on') }
+    end
+  end
+
   describe 'incoming registrations tab' do
     context 'when node is active' do
       let(:registration_data) { FactoryBot.attributes_for(:incoming_registration, :filled).stringify_keys }

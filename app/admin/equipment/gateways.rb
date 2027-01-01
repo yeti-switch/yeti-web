@@ -64,6 +64,8 @@ ActiveAdmin.register Gateway do
                  :to_rewrite_rule, :to_rewrite_result,
                  [:lua_script_name, proc { |row| row.lua_script.try(:name) }],
                  :contact_user,
+                 [:contact_params, proc(&:formatted_contact_params)],
+                 :contact_use_fqdn, :via_use_fqdn, :enable_via_alias,
                  :auth_enabled, :auth_realm, :auth_from_user, :auth_from_domain,
                  :term_route_set,
                  :term_next_hop_for_replies, :term_next_hop,
@@ -92,7 +94,7 @@ ActiveAdmin.register Gateway do
                  [:tx_inband_dtmf_filtering_mode, proc { |row| row.tx_inband_dtmf_filtering_mode.try(:name) }],
                  [:media_encryption_mode, proc { |row| row.media_encryption_mode.try(:name) }],
                  :ice_mode_name, :rtcp_mux_mode_name, :rtcp_feedback_mode_name,
-                 :suppress_early_media,
+                 :suppress_early_media_mode_name,
                  :send_lnp_information,
                  :force_one_way_early_media, :max_30x_redirects,
                  :privacy_mode_name,
@@ -234,7 +236,6 @@ ActiveAdmin.register Gateway do
     column :max_transfers
     column :sip_timer_b
     column :dns_srv_failover_timer
-    column :suppress_early_media
     column :fake_180_timer
     column :send_lnp_information
 
@@ -318,6 +319,13 @@ ActiveAdmin.register Gateway do
   filter :privacy_mode_id, as: :select, collection: proc { Gateway::PRIVACY_MODES.invert }, input_html: { class: 'tom-select' }
   filter :dump_level_id, as: :select, collection: proc { Gateway::DUMP_LEVELS.invert }, input_html: { class: 'tom-select' }
   filter :pidflo_mode_id, as: :select, collection: proc { Gateway::PIDFLO_MODES.invert }, input_html: { class: 'tom-select' }
+  filter :suppress_early_media_mode_id,
+         as: :select,
+         collection: proc { Gateway::SUPPRESS_EARLY_MEDIA_MODES.invert },
+         input_html: { class: 'tom-select' }
+  boolean_filter :contact_use_fqdn
+  boolean_filter :via_use_fqdn
+  boolean_filter :enable_via_alias
 
   association_ajax_filter :termination_src_numberlist_id_eq,
                           label: 'Termination SRC Numberlist',
@@ -404,6 +412,9 @@ ActiveAdmin.register Gateway do
               f.input :transit_headers_from_termination
               f.input :sip_interface_name
               f.input :contact_user
+              f.input :contact_params, as: :newline_array_of_headers
+              f.input :contact_use_fqdn
+              f.input :via_use_fqdn
 
               if f.object.external_id.nil? || authorized?(:allow_incoming_auth_credentials)
                 f.input :incoming_auth_username, hint: "#{link_to('Click to fill random username', '#', data: { generate_credential: '' })}. #{t('formtastic.hints.gateway.incoming_auth_username')}".html_safe
@@ -461,9 +472,14 @@ ActiveAdmin.register Gateway do
               f.input :allowed_methods, as: :select, collection: Gateway::SIP_METHODS, input_html: { class: 'tom-select-sortable', multiple: true }
               f.input :supported_tags, as: :select, collection: Gateway::SUPPORTED_TAGS, input_html: { class: 'tom-select-sortable', multiple: true }
               f.input :transfer_tel_uri_host
+              f.input :enable_via_alias
               f.input :sip_timer_b
               f.input :dns_srv_failover_timer
-              f.input :suppress_early_media
+              f.input :suppress_early_media_mode_id,
+                      as: :select,
+                      include_blank: false,
+                      collection: Gateway::SUPPRESS_EARLY_MEDIA_MODES.invert,
+                      input_html: { class: 'tom-select' }
               f.input :fake_180_timer
               f.input :send_lnp_information
               f.input :pidflo_mode_id, as: :select, include_blank: false, collection: Gateway::PIDFLO_MODES.invert, input_html: { class: 'tom-select' }
@@ -621,6 +637,9 @@ ActiveAdmin.register Gateway do
             row :transit_headers_from_termination
             row :sip_interface_name
             row :contact_user
+            row :contact_params, &:formatted_contact_params
+            row :contact_use_fqdn
+            row :via_use_fqdn
           end
         end
         panel 'Origination' do
@@ -690,9 +709,10 @@ ActiveAdmin.register Gateway do
               row.supported_tags&.join(', ')
             end
             row :transfer_tel_uri_host
+            row :enable_via_alias
             row :sip_timer_b
             row :dns_srv_failover_timer
-            row :suppress_early_media
+            row :suppress_early_media_mode_id, &:suppress_early_media_mode_name
             row :fake_180_timer
             row :send_lnp_information
             row :pidflo_mode_id, &:pidflo_mode_name

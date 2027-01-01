@@ -12,7 +12,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :orig_append_headers_req, :orig_append_headers_reply,
              :orig_route_set, :privacy_mode_id,
              :sdp_alines_filter_list, :ringing_timeout, :relay_options, :relay_reinvite, :relay_hold, :relay_prack,
-             :relay_update, :suppress_early_media, :fake_180_timer,
+             :relay_update, :fake_180_timer,
              :transit_headers_from_origination, :transit_headers_from_termination,
              :sip_interface_name, :rtp_interface_name, :contact_user,
              :allow_1xx_without_to_tag, :sip_timer_b,
@@ -25,7 +25,12 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :force_cancel_routeset, :sip_schema_id, :ice_mode_id, :rtcp_mux_mode_id, :rtcp_feedback_mode_id,
              :pidflo_mode_id,
              :allowed_methods,
-             :supported_tags
+             :supported_tags,
+             :suppress_early_media_mode_id,
+             :contact_params,
+             :contact_use_fqdn,
+             :via_use_fqdn,
+             :enable_via_alias
 
   paginator :paged
 
@@ -136,7 +141,6 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :dns_srv_failover_timer, type: :number
   ransack_filter :rtp_force_relay_cn, type: :boolean
   ransack_filter :relay_update, type: :boolean
-  ransack_filter :suppress_early_media, type: :boolean
   ransack_filter :send_lnp_information, type: :boolean
   ransack_filter :short_calls_limit, type: :number
   ransack_filter :origination_capacity, type: :number
@@ -164,6 +168,10 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :rtcp_mux_mode_id, type: :number
   ransack_filter :rtcp_feedback_mode_id, type: :number
   ransack_filter :pidflo_mode_id, type: :number
+  ransack_filter :suppress_early_media_mode_id, type: :number
+  ransack_filter :contact_use_fqdn, type: :boolean
+  ransack_filter :via_use_fqdn, type: :boolean
+  ransack_filter :enable_via_alias, type: :boolean
 
   def self.updatable_fields(_context)
     %i[
@@ -229,7 +237,6 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       relay_hold
       relay_prack
       relay_update
-      suppress_early_media
       fake_180_timer
       transit_headers_from_origination
       transit_headers_from_termination
@@ -267,6 +274,11 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       force_cancel_routeset
       allowed_methods
       supported_tags
+      suppress_early_media_mode_id
+      contact_params
+      contact_use_fqdn
+      via_use_fqdn
+      enable_via_alias
     ]
   end
 

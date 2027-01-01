@@ -365,7 +365,6 @@ CREATE TYPE switch22.callprofile_ty AS (
 	bleg_dtmf_send_mode_id integer,
 	aleg_dtmf_recv_modes integer,
 	bleg_dtmf_recv_modes integer,
-	suppress_early_media boolean,
 	aleg_relay_update boolean,
 	bleg_relay_update boolean,
 	force_one_way_early_media boolean,
@@ -1222,7 +1221,7 @@ $$;
 -- Name: load_aleg_gateway_attributes_cache(); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
-CREATE FUNCTION switch22.load_aleg_gateway_attributes_cache() RETURNS TABLE(id bigint, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[])
+CREATE FUNCTION switch22.load_aleg_gateway_attributes_cache() RETURNS TABLE(id bigint, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[], suppress_early_media_mode_id smallint, contact_params character varying[], contact_use_fqdn boolean, via_use_fqdn boolean)
     LANGUAGE plpgsql COST 10
     AS $$
 BEGIN
@@ -1233,7 +1232,11 @@ BEGIN
       gw.rtcp_mux_mode_id,
       gw.rtcp_feedback_mode_id,
       gw.allowed_methods,
-      gw.supported_tags
+      gw.supported_tags,
+      gw.suppress_early_media_mode_id,
+      gw.contact_params,
+      gw.contact_use_fqdn,
+      gw.via_use_fqdn
     FROM class4.gateways gw
     ORDER BY gw.id;
 END;
@@ -1244,7 +1247,7 @@ $$;
 -- Name: load_bleg_gateway_attributes_cache(); Type: FUNCTION; Schema: switch22; Owner: -
 --
 
-CREATE FUNCTION switch22.load_bleg_gateway_attributes_cache() RETURNS TABLE(id bigint, throttling_codes character varying[], throttling_threshold_start real, throttling_threshold_end real, throttling_window smallint, throttling_minimum_calls smallint, transfer_append_headers_req character varying[], transfer_tel_uri_host character varying, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[], push_token character varying)
+CREATE FUNCTION switch22.load_bleg_gateway_attributes_cache() RETURNS TABLE(id bigint, throttling_codes character varying[], throttling_threshold_start real, throttling_threshold_end real, throttling_window smallint, throttling_minimum_calls smallint, transfer_append_headers_req character varying[], transfer_tel_uri_host character varying, ice_mode_id smallint, rtcp_mux_mode_id smallint, rtcp_feedback_mode_id smallint, allowed_methods character varying[], supported_tags character varying[], push_token character varying, suppress_early_media_mode_id smallint, contact_params character varying[], contact_use_fqdn boolean, via_use_fqdn boolean, enable_via_alias boolean)
     LANGUAGE plpgsql COST 10
     AS $$
 BEGIN
@@ -1263,7 +1266,12 @@ BEGIN
       gw.rtcp_feedback_mode_id,
       gw.allowed_methods,
       gw.supported_tags,
-      gw.push_token
+      gw.push_token,
+      gw.suppress_early_media_mode_id,
+      gw.contact_params,
+      gw.contact_use_fqdn,
+      gw.via_use_fqdn,
+      gw.enable_via_alias
     FROM class4.gateways gw
     LEFT JOIN class4.gateway_throttling_profiles gtp ON gtp.id = gw.throttling_profile_id
     ORDER BY gw.id;
@@ -2638,7 +2646,6 @@ CREATE TABLE class4.gateways (
     dtmf_send_mode_id smallint DEFAULT 1 NOT NULL,
     dtmf_receive_mode_id smallint DEFAULT 1 NOT NULL,
     relay_update boolean DEFAULT false NOT NULL,
-    suppress_early_media boolean DEFAULT false NOT NULL,
     send_lnp_information boolean DEFAULT false NOT NULL,
     short_calls_limit real DEFAULT 1 NOT NULL,
     origination_capacity smallint,
@@ -2703,7 +2710,12 @@ CREATE TABLE class4.gateways (
     orig_route_set character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     pidflo_mode_id smallint DEFAULT 0 NOT NULL,
     push_token character varying,
-    auth_realm character varying
+    auth_realm character varying,
+    suppress_early_media_mode_id smallint DEFAULT 0 NOT NULL,
+    contact_params character varying[],
+    contact_use_fqdn boolean DEFAULT false NOT NULL,
+    via_use_fqdn boolean DEFAULT false NOT NULL,
+    enable_via_alias boolean DEFAULT false NOT NULL
 );
 
 
@@ -3897,7 +3909,6 @@ BEGIN
 
   i_profile.aleg_relay_update=i_customer_gw.relay_update;
   i_profile.bleg_relay_update=i_vendor_gw.relay_update;
-  i_profile.suppress_early_media=i_customer_gw.suppress_early_media OR i_vendor_gw.suppress_early_media;
 
   i_profile.bleg_radius_acc_profile_id=i_vendor_gw.radius_accounting_profile_id;
   i_profile.bleg_force_cancel_routeset=i_vendor_gw.force_cancel_routeset;
@@ -4725,7 +4736,6 @@ BEGIN
 
   i_profile.aleg_relay_update=i_customer_gw.relay_update;
   i_profile.bleg_relay_update=i_vendor_gw.relay_update;
-  i_profile.suppress_early_media=i_customer_gw.suppress_early_media OR i_vendor_gw.suppress_early_media;
 
   i_profile.bleg_radius_acc_profile_id=i_vendor_gw.radius_accounting_profile_id;
   i_profile.bleg_force_cancel_routeset=i_vendor_gw.force_cancel_routeset;
@@ -5476,7 +5486,6 @@ BEGIN
 
   i_profile.aleg_relay_update=i_customer_gw.relay_update;
   i_profile.bleg_relay_update=i_vendor_gw.relay_update;
-  i_profile.suppress_early_media=i_customer_gw.suppress_early_media OR i_vendor_gw.suppress_early_media;
 
   i_profile.bleg_radius_acc_profile_id=i_vendor_gw.radius_accounting_profile_id;
   i_profile.bleg_force_cancel_routeset=i_vendor_gw.force_cancel_routeset;
@@ -13323,7 +13332,6 @@ CREATE TABLE data_import.import_gateways (
     incoming_auth_username character varying,
     incoming_auth_password character varying,
     relay_update boolean,
-    suppress_early_media boolean,
     send_lnp_information boolean,
     force_one_way_early_media boolean,
     max_30x_redirects integer,
@@ -20143,6 +20151,8 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20270101150000'),
+('20270101140000'),
 ('20270101130000'),
 ('20270101120000'),
 ('20261231140000'),

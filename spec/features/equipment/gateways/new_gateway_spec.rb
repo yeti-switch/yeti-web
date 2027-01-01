@@ -58,6 +58,37 @@ RSpec.describe 'Create new Gateway', type: :feature, js: true do
     include_examples :shows_flash_message, :notice, 'Gateway was successfully created.'
   end
 
+  context 'with contact params and FQDN options' do
+    let(:fill_form!) do
+      super()
+      form_page.tabs.switch('Signaling')
+      fill_in 'Host', with: '192.168.112.12'
+      fill_in 'Contact params', with: "ob\nLR=on"
+      check 'Contact use FQDN'
+      check 'Via use FQDN'
+      check 'Enable via alias'
+    end
+
+    it 'shows the hints from locales' do
+      visit new_gateway_path
+      form_page.tabs.switch('Signaling')
+      expect(page).to have_text(I18n.t('formtastic.hints.gateway.contact_params'))
+      expect(page).to have_text(I18n.t('formtastic.hints.gateway.enable_via_alias'))
+      expect(page).to have_text(I18n.t('formtastic.hints.gateway.suppress_early_media_mode_id'))
+    end
+
+    it 'creates record' do
+      subject
+      expect(Gateway.last).to have_attributes(
+        contact_params: %w[ob lr=on],
+        contact_use_fqdn: true,
+        via_use_fqdn: true,
+        enable_via_alias: true,
+        suppress_early_media_mode_id: Gateway::SUPPRESS_EARLY_MEDIA_MODE_DISABLED
+      )
+    end
+  end
+
   context 'without termination' do
     let(:fill_form!) do
       super()

@@ -22,7 +22,8 @@ RSpec.describe 'Export Gateways', type: :feature do
            stir_shaken_crt: create(:stir_shaken_signing_certificate),
            scheduler: create(:scheduler),
            push_token: '3:sip-login',
-           auth_realm: 'pbx.example.com'
+           auth_realm: 'pbx.example.com',
+           contact_params: %w[ob lr=on]
   end
 
   before do
@@ -108,6 +109,10 @@ RSpec.describe 'Export Gateways', type: :feature do
         ['Rel100 mode name',                   item.rel100_mode.name],
         ['Relay update',                       item.relay_update.to_s],
         ['Contact user',                       item.contact_user.to_s],
+        ['Contact params',                     'ob;lr=on'],
+        ['Contact use FQDN',                   item.contact_use_fqdn.to_s],
+        ['Via use FQDN',                       item.via_use_fqdn.to_s],
+        ['Enable via alias',                   item.enable_via_alias.to_s],
         ['Allow 1xx without to tag',           item.allow_1xx_without_to_tag.to_s],
         ['Sip timer b',                        item.sip_timer_b.to_s],
         ['Dns srv failover timer',             item.dns_srv_failover_timer.to_s],
@@ -127,7 +132,7 @@ RSpec.describe 'Export Gateways', type: :feature do
         ['Dtmf receive mode name',             item.dtmf_receive_mode.name],
         ['Tx inband dtmf filtering mode',      item.tx_inband_dtmf_filtering_mode.name],
         ['Rx inband dtmf filtering mode',      item.rx_inband_dtmf_filtering_mode.name],
-        ['Suppress early media',               item.suppress_early_media.to_s],
+        ['Suppress early media mode name',     'Disabled'],
         ['Send lnp information',               item.send_lnp_information.to_s],
         ['Force one way early media',          item.force_one_way_early_media.to_s],
         ['Max 30x redirects',                  item.max_30x_redirects.to_s],

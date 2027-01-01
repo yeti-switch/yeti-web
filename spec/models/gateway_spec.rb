@@ -20,6 +20,8 @@
 #  auth_user                        :string
 #  codecs_payload_order             :string           default("")
 #  codecs_prefer_transcoding_for    :string           default("")
+#  contact_params                   :string           is an Array
+#  contact_use_fqdn                 :boolean          default(FALSE), not null
 #  contact_user                     :string
 #  dialog_nat_handling              :boolean          default(TRUE), not null
 #  diversion_domain                 :string
@@ -28,6 +30,7 @@
 #  dns_srv_failover_timer           :integer(4)       default(2000), not null
 #  dst_rewrite_result               :string
 #  dst_rewrite_rule                 :string
+#  enable_via_alias                 :boolean          default(FALSE), not null
 #  enabled                          :boolean          not null
 #  fake_180_timer                   :integer(2)
 #  filter_noaudio_streams           :boolean          default(FALSE), not null
@@ -85,7 +88,6 @@
 #  sst_minimum_timer                :integer(4)       default(50), not null
 #  sst_session_expires              :integer(4)       default(50)
 #  supported_tags                   :string           is an Array
-#  suppress_early_media             :boolean          default(FALSE), not null
 #  symmetric_rtp_nonstop            :boolean          default(FALSE), not null
 #  term_append_headers_req          :string           default([]), not null, is an Array
 #  term_next_hop                    :string
@@ -105,6 +107,7 @@
 #  transit_headers_from_termination :string
 #  try_avoid_transcoding            :boolean          default(FALSE), not null
 #  uuid                             :uuid             not null
+#  via_use_fqdn                     :boolean          default(FALSE), not null
 #  weight                           :integer(2)       default(100), not null
 #  codec_group_id                   :integer(4)       default(1), not null
 #  contractor_id                    :integer(4)       not null
@@ -138,6 +141,7 @@
 #  sip_schema_id                    :integer(2)       default(1), not null
 #  stir_shaken_crt_id               :integer(2)
 #  stir_shaken_mode_id              :integer(2)       default(0), not null
+#  suppress_early_media_mode_id     :integer(2)       default(0), not null
 #  term_disconnect_policy_id        :integer(4)
 #  termination_dst_numberlist_id    :integer(4)
 #  termination_src_numberlist_id    :integer(4)
@@ -614,6 +618,106 @@ RSpec.describe Gateway, type: :model do
 
         expect(described_class).to be_exists(record.id)
       end
+    end
+  end
+
+  describe 'contact_params' do
+    subject { FactoryBot.build(:gateway, contact_params: contact_params) }
+
+    context 'with text from the form' do
+      let(:contact_params) { "LR=On\r\n\r\n pn-prid=AbC \r\nob" }
+
+      it 'splits lines and lowercases only the names' do
+        expect(subject).to be_valid
+        expect(subject.contact_params).to eq(%w[lr=On pn-prid=AbC ob])
+      end
+    end
+
+    context 'when blank' do
+      let(:contact_params) { '' }
+
+      it 'stores nil' do
+        expect(subject).to be_valid
+        expect(subject.contact_params).to be_nil
+      end
+    end
+
+    [[1], 5, [true], [{ 'a' => 'b' }], [['ob']]].each do |value|
+      context "with non-string value #{value.inspect}" do
+        let(:contact_params) { value }
+
+        it 'is invalid' do
+          expect(subject).not_to be_valid
+          expect(subject.errors[:contact_params]).to contain_exactly('must contain only strings')
+        end
+      end
+    end
+
+    context 'when a line contains ;' do
+      let(:contact_params) { %w[ob;lr] }
+
+      it 'is invalid' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[:contact_params]).to contain_exactly('must not contain ;, put each parameter on its own line: ob;lr')
+      end
+    end
+
+    context 'when a line contains a space' do
+      let(:contact_params) { ['a b'] }
+
+      it 'is invalid' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[:contact_params]).to contain_exactly('must be name or name=value without spaces and special characters: a b')
+      end
+    end
+
+    context 'when it contains the transport parameter' do
+      let(:contact_params) { %w[ob Transport=tls] }
+
+      it 'is invalid' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[:contact_params]).to contain_exactly('must not contain parameter transport')
+      end
+    end
+
+    ['%74ransport=tcp', 'pn-param=a%20b'].each do |param|
+      context "when #{param} is percent-encoded" do
+        let(:contact_params) { [param] }
+
+        it 'is invalid' do
+          expect(subject).not_to be_valid
+          expect(subject.errors[:contact_params]).to contain_exactly("must be name or name=value without spaces and special characters: #{param}")
+        end
+      end
+    end
+
+    context 'when a name is repeated in another case' do
+      let(:contact_params) { %w[ob OB=1] }
+
+      it 'is invalid' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[:contact_params]).to contain_exactly('must not contain the same parameter more than once: ob')
+      end
+    end
+  end
+
+  %i[contact_use_fqdn via_use_fqdn enable_via_alias].each do |attribute|
+    describe attribute.to_s do
+      subject { FactoryBot.build(:gateway, attribute => nil) }
+
+      it 'rejects nil' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[attribute]).to include('is not included in the list')
+      end
+    end
+  end
+
+  describe 'suppress_early_media_mode_id' do
+    subject { FactoryBot.build(:gateway, suppress_early_media_mode_id: 5) }
+
+    it 'accepts only known modes' do
+      expect(subject).not_to be_valid
+      expect(subject.errors[:suppress_early_media_mode_id]).to include('is not included in the list')
     end
   end
 end
