@@ -15,6 +15,7 @@
 #
 # Indexes
 #
+#  contacts_admin_user_id_key  (admin_user_id) UNIQUE WHERE (admin_user_id IS NOT NULL)
 #  contacts_contractor_id_idx  (contractor_id)
 #
 # Foreign Keys
@@ -30,7 +31,6 @@ FactoryBot.define do
 
     trait :filled do
       association :contractor, factory: :customer
-      admin_user { build(:admin_user, :filled) }
     end
   end
 end

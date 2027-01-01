@@ -14243,7 +14243,8 @@ CREATE TABLE notifications.contacts (
     email character varying NOT NULL,
     notes character varying,
     created_at timestamp with time zone,
-    updated_at timestamp with time zone
+    updated_at timestamp with time zone,
+    CONSTRAINT contacts_contractor_or_admin_user_check CHECK (((contractor_id IS NULL) OR (admin_user_id IS NULL)))
 );
 
 
@@ -18742,6 +18743,13 @@ CREATE INDEX balance_notifications_account_id_idx ON logs.balance_notifications 
 
 
 --
+-- Name: contacts_admin_user_id_key; Type: INDEX; Schema: notifications; Owner: -
+--
+
+CREATE UNIQUE INDEX contacts_admin_user_id_key ON notifications.contacts USING btree (admin_user_id) WHERE (admin_user_id IS NOT NULL);
+
+
+--
 -- Name: contacts_contractor_id_idx; Type: INDEX; Schema: notifications; Owner: -
 --
 
@@ -20131,6 +20139,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20261231140000'),
 ('20261231120000'),
 ('20261215120000'),
 ('20261209120100'),

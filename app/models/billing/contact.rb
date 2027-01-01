@@ -15,6 +15,7 @@
 #
 # Indexes
 #
+#  contacts_admin_user_id_key  (admin_user_id) UNIQUE WHERE (admin_user_id IS NOT NULL)
 #  contacts_contractor_id_idx  (contractor_id)
 #
 # Foreign Keys
@@ -35,6 +36,12 @@ class Billing::Contact < ApplicationRecord
   scope :contractors, -> { where.not(contractor_id: nil) }
 
   validates :email, presence: true, format: { with: EMAIL_FORMAT, allow_blank: true }
+  validates :admin_user_id, uniqueness: { allow_nil: true }
+  validate :contractor_or_admin_user
+
+  def contractor_or_admin_user
+    errors.add(:base, "Contact can't belong to both contractor and admin user") if contractor.present? && admin_user.present?
+  end
 
   after_destroy_commit do
     [

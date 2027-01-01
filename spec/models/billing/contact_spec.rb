@@ -15,6 +15,7 @@
 #
 # Indexes
 #
+#  contacts_admin_user_id_key  (admin_user_id) UNIQUE WHERE (admin_user_id IS NOT NULL)
 #  contacts_contractor_id_idx  (contractor_id)
 #
 # Foreign Keys
@@ -37,6 +38,26 @@ RSpec.describe Billing::Contact, type: :model do
         let(:email) { invalid_email }
 
         it { is_expected.not_to be_valid }
+      end
+    end
+
+    context 'with both contractor and admin user' do
+      subject { FactoryBot.build(:contact, admin_user: admin_user) }
+
+      let(:admin_user) { create(:admin_user).tap { |u| u.billing_contact.destroy! }.reload }
+
+      it 'is invalid' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[:base]).to include("Contact can't belong to both contractor and admin user")
+      end
+    end
+
+    context 'with admin user that already has a contact' do
+      subject { FactoryBot.build(:contact, contractor: nil, admin_user: create(:admin_user)) }
+
+      it 'is invalid' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[:admin_user_id]).to include('has already been taken')
       end
     end
   end

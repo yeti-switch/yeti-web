@@ -13,7 +13,7 @@ module Jobs
             date_start: time_data.date_from,
             date_end: time_data.date_to,
             customer: task.customer,
-            send_to: task.send_to
+            send_to: existing_send_to(task)
           )
         end
       end
@@ -28,7 +28,7 @@ module Jobs
             customer: task.customer,
             filter: task.filter,
             group_by: task.group_by,
-            send_to: task.send_to
+            send_to: existing_send_to(task)
           )
         end
       end
@@ -43,7 +43,7 @@ module Jobs
             aggregation_function: task.aggregation_function,
             aggregate_by: task.aggregate_by,
             interval_length: task.interval_length,
-            send_to: task.send_to
+            send_to: existing_send_to(task)
           )
         end
       end
@@ -56,7 +56,7 @@ module Jobs
             date_start: time_data.date_from,
             date_end: time_data.date_to,
             vendor: task.vendor,
-            send_to: task.send_to
+            send_to: existing_send_to(task)
           )
         end
       end
@@ -67,9 +67,18 @@ module Jobs
         Cdr::Base.transaction do
           time_data = task.reschedule(time_now)
           yield(time_data)
-          task.update!(last_run_at: time_now, next_run_at: time_data.next_run_at)
+          task.update_columns(last_run_at: time_now, next_run_at: time_data.next_run_at)
         end
       end
+    end
+
+    def existing_send_to(task)
+      return task.send_to if task.send_to.blank?
+
+      existing_ids = Billing::Contact.where(id: task.send_to).pluck(:id)
+      missing_ids = task.send_to - existing_ids
+      logger.warn { "#{self.class}: #{task.class.name} ##{task.id}: ignoring missing contacts #{missing_ids.join(', ')}" } if missing_ids.any?
+      task.send_to - missing_ids
     end
 
     def skip_task(task, reason)

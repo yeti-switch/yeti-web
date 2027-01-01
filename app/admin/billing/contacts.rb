@@ -20,7 +20,7 @@ ActiveAdmin.register Billing::Contact do
                  :created_at,
                  :updated_at
 
-  permit_params :contractor_id, :admin_user_id, :email, :notes, :created_at, :updated_at
+  permit_params :contractor_id, :email, :notes, :created_at, :updated_at
 
   index do
     selectable_column
@@ -56,7 +56,6 @@ ActiveAdmin.register Billing::Contact do
     f.semantic_errors *f.object.errors.attribute_names
     f.inputs form_title do
       f.contractor_input :contractor_id
-      f.input :admin_user, input_html: { class: 'tom-select' }
       f.input :email
       f.input :notes
     end

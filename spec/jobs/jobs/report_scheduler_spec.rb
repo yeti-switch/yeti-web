@@ -69,6 +69,24 @@ RSpec.describe Jobs::ReportScheduler, '#call' do
     end
   end
 
+  context 'when scheduler has a deleted contact' do
+    let(:customer) { create(:customer) }
+    let(:contact) { create(:contact) }
+    let!(:scheduler) do
+      make_due(create(:customer_traffic_scheduler, period: period, customer: customer, send_to: [contact.id]))
+        .tap { |s| s.update_columns(send_to: [contact.id, 999_999]) }
+    end
+
+    it 'sends report to existing contacts and keeps scheduler contacts unchanged' do
+      expect(CreateReport::CustomerTraffic).to receive(:call).once.with(hash_including(send_to: [contact.id]))
+
+      subject
+
+      expect(scheduler.reload).to have_attributes(send_to: [contact.id, 999_999], last_run_at: be_present)
+      expect(scheduler.next_run_at).to be > Time.current
+    end
+  end
+
   context 'when custom cdr scheduler customer was deleted' do
     let!(:orphan) do
       make_due(create(:custom_cdr_scheduler, :filled, period: period)).tap { |s| s.update_columns(customer_id: 999_999) }
