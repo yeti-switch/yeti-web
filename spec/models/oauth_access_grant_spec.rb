@@ -14,11 +14,13 @@
 #  scopes                :string           default(""), not null
 #  token                 :string           not null
 #  created_at            :timestamptz      not null
+#  access_token_id       :bigint(8)
 #  application_id        :bigint(8)        not null
 #  resource_owner_id     :bigint(8)        not null
 #
 # Indexes
 #
+#  index_oauth_access_grants_on_access_token_id    (access_token_id)
 #  index_oauth_access_grants_on_application_id     (application_id)
 #  index_oauth_access_grants_on_resource_owner_id  (resource_owner_id)
 #  index_oauth_access_grants_on_token              (token) UNIQUE

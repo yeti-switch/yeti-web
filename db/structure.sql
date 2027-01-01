@@ -13863,7 +13863,8 @@ CREATE TABLE gui.oauth_access_grants (
     created_at timestamp with time zone NOT NULL,
     revoked_at timestamp with time zone,
     code_challenge character varying,
-    code_challenge_method character varying
+    code_challenge_method character varying,
+    access_token_id bigint
 );
 
 
@@ -18641,6 +18642,13 @@ CREATE UNIQUE INDEX index_admin_users_on_reset_password_token ON gui.admin_users
 
 
 --
+-- Name: index_oauth_access_grants_on_access_token_id; Type: INDEX; Schema: gui; Owner: -
+--
+
+CREATE INDEX index_oauth_access_grants_on_access_token_id ON gui.oauth_access_grants USING btree (access_token_id);
+
+
+--
 -- Name: index_oauth_access_grants_on_application_id; Type: INDEX; Schema: gui; Owner: -
 --
 
@@ -20135,6 +20143,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20270101130000'),
 ('20270101120000'),
 ('20261231140000'),
 ('20261231120000'),
