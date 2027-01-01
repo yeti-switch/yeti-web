@@ -8,6 +8,12 @@ class SipUriParamsValidator < ActiveModel::EachValidator
   PARAM_FORMAT = /\A#{PARAM_CHARS}(?:=#{PARAM_CHARS})?\z/
 
   def validate_each(record, attribute, values)
+    raw_values = Array.wrap(record.read_attribute_before_type_cast(attribute))
+    if raw_values.any? { |value| !value.nil? && !value.is_a?(String) }
+      record.errors.add(attribute, 'must contain only strings')
+      return
+    end
+
     values.each do |value|
       if value.nil?
         record.errors.add(attribute, 'must not contain NULL')

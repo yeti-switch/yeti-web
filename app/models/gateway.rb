@@ -580,7 +580,7 @@ class Gateway < ApplicationRecord
   # Only names are lowercased: values may be case sensitive, like push tokens in pn-prid (RFC 8599).
   def contact_params=(value)
     value = value.split(/\r?\n/) if value.is_a?(String)
-    value = Array.wrap(value).map { |param| param&.strip&.sub(/\A[^=]+/, &:downcase) }
+    value = Array.wrap(value).map { |param| param.is_a?(String) ? param.strip.sub(/\A[^=]+/, &:downcase) : param }
     self[:contact_params] = value.without('').presence
   end
 

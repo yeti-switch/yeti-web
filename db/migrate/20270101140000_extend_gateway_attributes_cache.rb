@@ -71,6 +71,10 @@ BEGIN
 END;
 $$;
     }
+
+    execute %q{
+      UPDATE sys.states SET value = value + 1 WHERE key IN ('aleg_gateways_cache', 'bleg_gateways_cache');
+    }
   end
 
   def down
@@ -133,6 +137,10 @@ BEGIN
     ORDER BY gw.id;
 END;
 $$;
+    }
+
+    execute %q{
+      UPDATE sys.states SET value = value + 1 WHERE key IN ('aleg_gateways_cache', 'bleg_gateways_cache');
     }
   end
 end

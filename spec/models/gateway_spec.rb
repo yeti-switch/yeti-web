@@ -642,6 +642,17 @@ RSpec.describe Gateway, type: :model do
       end
     end
 
+    [[1], 5, [true], [{ 'a' => 'b' }], [['ob']]].each do |value|
+      context "with non-string value #{value.inspect}" do
+        let(:contact_params) { value }
+
+        it 'is invalid' do
+          expect(subject).not_to be_valid
+          expect(subject.errors[:contact_params]).to contain_exactly('must contain only strings')
+        end
+      end
+    end
+
     context 'when a line contains ;' do
       let(:contact_params) { %w[ob;lr] }
 

@@ -721,5 +721,13 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
     end
 
     it_behaves_like :json_api_admin_check_authorization
+
+    context 'when contact-params contains a non-string item' do
+      let(:json_api_request_attributes) { { 'contact-params': [1] } }
+
+      include_examples :returns_json_api_errors, status: 422, errors: [
+        { detail: 'contact-params - must contain only strings', source: { pointer: '/data/attributes/contact-params' } }
+      ]
+    end
   end
 end
