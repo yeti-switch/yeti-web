@@ -3,7 +3,6 @@
 class BatchUpdateForm::Contact < BatchUpdateForm::Base
   model_class 'Billing::Contact'
   attribute :contractor_id, type: :foreign_key, class_name: 'Contractor'
-  attribute :admin_user_id, type: :foreign_key, class_name: 'AdminUser', display_name: :username
   attribute :email
   attribute :notes
 

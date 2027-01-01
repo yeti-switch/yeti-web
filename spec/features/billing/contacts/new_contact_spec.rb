@@ -14,7 +14,6 @@ RSpec.describe 'Create new Billing Contact', type: :feature, js: true do
   before do
     visit new_billing_contact_path
     fill_in_tom_select 'Contractor', with: contractor.name, search: true
-    fill_in_tom_select 'Admin user', with: admin_user.username
     fill_in 'Email', with: 'john.doe@example.com'
     fill_in 'Notes', with: 'test'
   end
@@ -25,7 +24,7 @@ RSpec.describe 'Create new Billing Contact', type: :feature, js: true do
     expect(contact).to be_present
     expect(contact).to have_attributes(
       contractor_id: contractor.id,
-      admin_user_id: admin_user.id,
+      admin_user_id: nil,
       email: 'john.doe@example.com',
       notes: 'test'
     )

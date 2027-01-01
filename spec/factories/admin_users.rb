@@ -47,7 +47,7 @@ FactoryBot.define do
     roles { ['user'] }
 
     trait :filled do
-      association :billing_contact, factory: :contact
+      association :billing_contact, factory: :contact, contractor: nil
     end
   end
 end

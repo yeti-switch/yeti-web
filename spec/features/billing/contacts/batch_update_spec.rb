@@ -5,7 +5,6 @@ RSpec.describe BatchUpdateForm::Contact, :js do
   let(:index_page) { ActiveAdminPages::ContactsIndexPage.new }
   let!(:_contacts) { FactoryBot.create_list :contact, 3 }
   let!(:contractor) { FactoryBot.create :contractor, vendor: true }
-  let!(:admin_user) { FactoryBot.create :admin_user }
   let(:success_message) { I18n.t 'flash.actions.batch_actions.batch_update.job_scheduled' }
 
   before do
@@ -17,7 +16,6 @@ RSpec.describe BatchUpdateForm::Contact, :js do
   let(:assign_params) do
     {
       contractor_id: contractor.id.to_s,
-      admin_user_id: admin_user.id.to_s,
       email: 'example@gmail.com',
       notes: 'notes'
     }
@@ -27,11 +25,6 @@ RSpec.describe BatchUpdateForm::Contact, :js do
     if assign_params.key? :contractor_id
       check :Contractor_id
       select_by_value assign_params[:contractor_id], from: :contractor_id
-    end
-
-    if assign_params.key? :admin_user_id
-      check :Admin_user_id
-      select_by_value assign_params[:admin_user_id], from: :admin_user_id
     end
 
     if assign_params.key? :email
