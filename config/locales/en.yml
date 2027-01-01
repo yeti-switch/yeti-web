@@ -93,6 +93,11 @@ en:
         transit_headers_from_origination: "Use comma as delimiter"
         transit_headers_from_termination: "Use comma as delimiter"
         contact_user: "Contact header userpart"
+        contact_params: "URI parameters of the Contact header, one name or name=value per line, without ;"
+        contact_use_fqdn: "Use domain of the SIP interface instead of IP address in the Contact header"
+        via_use_fqdn: "Use domain of the SIP interface instead of IP address in the Via header"
+        enable_via_alias: "Add alias parameter to the Via header on legB, connection-oriented transports only (RFC 5923)"
+        suppress_early_media_mode_id: "The strictest mode of both legs is applied"
         incoming_auth_username: "Will be used for authentication of incoming INVITE and REGISTER requests"
         auth_realm: "Digest authentication realm expected in 401/407 challenge. Leave empty to accept any realm"
         push_token: "Format <type>:<value>, type 0 - FCM, 1 - APNS, 2 - APNS Sandbox, 3 - Webhook"
@@ -210,6 +215,9 @@ en:
         interface: 'Interface'
       cdr:
         auth_orig_ip: 'Auth Orig IP'
+      gateway:
+        contact_use_fqdn: 'Contact use FQDN'
+        via_use_fqdn: 'Via use FQDN'
       log/api_log:
         remote_ip: 'Remote IP'
 

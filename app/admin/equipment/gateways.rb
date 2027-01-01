@@ -323,12 +323,11 @@ ActiveAdmin.register Gateway do
   filter :dump_level_id, as: :select, collection: proc { Gateway::DUMP_LEVELS.invert }, input_html: { class: 'tom-select' }
   filter :pidflo_mode_id, as: :select, collection: proc { Gateway::PIDFLO_MODES.invert }, input_html: { class: 'tom-select' }
   filter :suppress_early_media_mode_id,
-         label: 'Suppress early media mode',
          as: :select,
          collection: proc { Gateway::SUPPRESS_EARLY_MEDIA_MODES.invert },
          input_html: { class: 'tom-select' }
-  boolean_filter :contact_use_fqdn, label: 'Contact use FQDN'
-  boolean_filter :via_use_fqdn, label: 'Via use FQDN'
+  boolean_filter :contact_use_fqdn
+  boolean_filter :via_use_fqdn
   boolean_filter :enable_via_alias
 
   association_ajax_filter :termination_src_numberlist_id_eq,
@@ -416,11 +415,9 @@ ActiveAdmin.register Gateway do
               f.input :transit_headers_from_termination
               f.input :sip_interface_name
               f.input :contact_user
-              f.input :contact_params,
-                      as: :newline_array_of_headers,
-                      hint: 'URI parameters of the Contact header, one name or name=value per line, without ;'
-              f.input :contact_use_fqdn, label: 'Contact use FQDN', hint: 'Use domain of the SIP interface instead of IP address in the Contact header'
-              f.input :via_use_fqdn, label: 'Via use FQDN', hint: 'Use domain of the SIP interface instead of IP address in the Via header'
+              f.input :contact_params, as: :newline_array_of_headers
+              f.input :contact_use_fqdn
+              f.input :via_use_fqdn
 
               if f.object.external_id.nil? || authorized?(:allow_incoming_auth_credentials)
                 f.input :incoming_auth_username, hint: "#{link_to('Click to fill random username', '#', data: { generate_credential: '' })}. #{t('formtastic.hints.gateway.incoming_auth_username')}".html_safe
@@ -478,17 +475,15 @@ ActiveAdmin.register Gateway do
               f.input :allowed_methods, as: :select, collection: Gateway::SIP_METHODS, input_html: { class: 'tom-select-sortable', multiple: true }
               f.input :supported_tags, as: :select, collection: Gateway::SUPPORTED_TAGS, input_html: { class: 'tom-select-sortable', multiple: true }
               f.input :transfer_tel_uri_host
-              f.input :enable_via_alias, hint: 'Add alias parameter to the Via header on legB, connection-oriented transports only (RFC 5923)'
+              f.input :enable_via_alias
               f.input :sip_timer_b
               f.input :dns_srv_failover_timer
               f.input :suppress_early_media
               f.input :suppress_early_media_mode_id,
-                      label: 'Suppress early media mode',
                       as: :select,
                       include_blank: false,
                       collection: Gateway::SUPPRESS_EARLY_MEDIA_MODES.invert,
-                      input_html: { class: 'tom-select' },
-                      hint: 'The strictest mode of both legs is applied'
+                      input_html: { class: 'tom-select' }
               f.input :fake_180_timer
               f.input :send_lnp_information
               f.input :pidflo_mode_id, as: :select, include_blank: false, collection: Gateway::PIDFLO_MODES.invert, input_html: { class: 'tom-select' }
