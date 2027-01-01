@@ -59,8 +59,8 @@ ActiveAdmin.register OauthApplication do
                     'sends byte for byte, base path included, and must be HTTPS unless the host ' \
                     'is a loopback address. One per line for several.'
       f.input :confidential,
-              hint: 'On for a client that can keep a secret (a server-side app). ' \
-                    'Off for a public client that authenticates with PKCE alone.'
+              hint: 'Every client must use PKCE (S256). On for a client that can also keep a ' \
+                    'secret (a server-side app). Off for a public client that has PKCE alone.'
       f.input :scopes,
               as: :check_boxes,
               collection: Doorkeeper.config.scopes.all,
