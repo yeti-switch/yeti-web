@@ -88,7 +88,6 @@
 #  sst_minimum_timer                :integer(4)       default(50), not null
 #  sst_session_expires              :integer(4)       default(50)
 #  supported_tags                   :string           is an Array
-#  suppress_early_media             :boolean          default(FALSE), not null
 #  symmetric_rtp_nonstop            :boolean          default(FALSE), not null
 #  term_append_headers_req          :string           default([]), not null, is an Array
 #  term_next_hop                    :string

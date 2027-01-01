@@ -476,7 +476,6 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'relay-hold': gateway.relay_hold,
         'relay-prack': gateway.relay_prack,
         'relay-update': gateway.relay_update,
-        'suppress-early-media': gateway.suppress_early_media,
         'fake-180-timer': gateway.fake_180_timer,
         'transit-headers-from-origination': gateway.transit_headers_from_origination,
         'transit-headers-from-termination': gateway.transit_headers_from_termination,

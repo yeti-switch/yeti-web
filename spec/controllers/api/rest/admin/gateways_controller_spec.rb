@@ -70,7 +70,6 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :controller do
     it_behaves_like :jsonapi_filters_by_number_field, :dns_srv_failover_timer
     it_behaves_like :jsonapi_filters_by_boolean_field, :rtp_force_relay_cn
     it_behaves_like :jsonapi_filters_by_boolean_field, :relay_update
-    it_behaves_like :jsonapi_filters_by_boolean_field, :suppress_early_media
     it_behaves_like :jsonapi_filters_by_boolean_field, :send_lnp_information
     it_behaves_like :jsonapi_filters_by_number_field, :short_calls_limit, max_value: 1
     it_behaves_like :jsonapi_filters_by_number_field, :origination_capacity

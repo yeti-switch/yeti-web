@@ -34,4 +34,8 @@ class GatewayDecorator < BillingDecorator
       display_name
     end
   end
+
+  def formatted_contact_params
+    contact_params&.join(';')
+  end
 end

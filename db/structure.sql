@@ -365,7 +365,6 @@ CREATE TYPE switch22.callprofile_ty AS (
 	bleg_dtmf_send_mode_id integer,
 	aleg_dtmf_recv_modes integer,
 	bleg_dtmf_recv_modes integer,
-	suppress_early_media boolean,
 	aleg_relay_update boolean,
 	bleg_relay_update boolean,
 	force_one_way_early_media boolean,
@@ -2647,7 +2646,6 @@ CREATE TABLE class4.gateways (
     dtmf_send_mode_id smallint DEFAULT 1 NOT NULL,
     dtmf_receive_mode_id smallint DEFAULT 1 NOT NULL,
     relay_update boolean DEFAULT false NOT NULL,
-    suppress_early_media boolean DEFAULT false NOT NULL,
     send_lnp_information boolean DEFAULT false NOT NULL,
     short_calls_limit real DEFAULT 1 NOT NULL,
     origination_capacity smallint,
@@ -3911,7 +3909,6 @@ BEGIN
 
   i_profile.aleg_relay_update=i_customer_gw.relay_update;
   i_profile.bleg_relay_update=i_vendor_gw.relay_update;
-  i_profile.suppress_early_media=i_customer_gw.suppress_early_media OR i_vendor_gw.suppress_early_media;
 
   i_profile.bleg_radius_acc_profile_id=i_vendor_gw.radius_accounting_profile_id;
   i_profile.bleg_force_cancel_routeset=i_vendor_gw.force_cancel_routeset;
@@ -4739,7 +4736,6 @@ BEGIN
 
   i_profile.aleg_relay_update=i_customer_gw.relay_update;
   i_profile.bleg_relay_update=i_vendor_gw.relay_update;
-  i_profile.suppress_early_media=i_customer_gw.suppress_early_media OR i_vendor_gw.suppress_early_media;
 
   i_profile.bleg_radius_acc_profile_id=i_vendor_gw.radius_accounting_profile_id;
   i_profile.bleg_force_cancel_routeset=i_vendor_gw.force_cancel_routeset;
@@ -5490,7 +5486,6 @@ BEGIN
 
   i_profile.aleg_relay_update=i_customer_gw.relay_update;
   i_profile.bleg_relay_update=i_vendor_gw.relay_update;
-  i_profile.suppress_early_media=i_customer_gw.suppress_early_media OR i_vendor_gw.suppress_early_media;
 
   i_profile.bleg_radius_acc_profile_id=i_vendor_gw.radius_accounting_profile_id;
   i_profile.bleg_force_cancel_routeset=i_vendor_gw.force_cancel_routeset;
@@ -13337,7 +13332,6 @@ CREATE TABLE data_import.import_gateways (
     incoming_auth_username character varying,
     incoming_auth_password character varying,
     relay_update boolean,
-    suppress_early_media boolean,
     send_lnp_information boolean,
     force_one_way_early_media boolean,
     max_30x_redirects integer,
@@ -20157,6 +20151,7 @@ ALTER TABLE ONLY sys.sensors
 SET search_path TO gui, public, switch, billing, class4, runtime_stats, sys, logs, data_import;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20270101150000'),
 ('20270101140000'),
 ('20270101130000'),
 ('20270101120000'),

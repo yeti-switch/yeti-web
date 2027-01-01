@@ -99,7 +99,6 @@
 #  sst_maximum_timer                  :integer(4)
 #  sst_minimum_timer                  :integer(4)
 #  sst_session_expires                :integer(4)
-#  suppress_early_media               :boolean
 #  symmetric_rtp_nonstop              :boolean
 #  term_disconnect_policy_name        :string
 #  term_next_hop                      :string
@@ -242,7 +241,6 @@ FactoryBot.define do
     dtmf_receive_mode_id { 1 }
     dtmf_receive_mode_name { 'RFC 2833' }
     relay_update { true }
-    suppress_early_media { true }
     send_lnp_information { true }
     force_one_way_early_media { true }
     max_30x_redirects { 1 }

@@ -12,7 +12,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :orig_append_headers_req, :orig_append_headers_reply,
              :orig_route_set, :privacy_mode_id,
              :sdp_alines_filter_list, :ringing_timeout, :relay_options, :relay_reinvite, :relay_hold, :relay_prack,
-             :relay_update, :suppress_early_media, :fake_180_timer,
+             :relay_update, :fake_180_timer,
              :transit_headers_from_origination, :transit_headers_from_termination,
              :sip_interface_name, :rtp_interface_name, :contact_user,
              :allow_1xx_without_to_tag, :sip_timer_b,
@@ -141,7 +141,6 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :dns_srv_failover_timer, type: :number
   ransack_filter :rtp_force_relay_cn, type: :boolean
   ransack_filter :relay_update, type: :boolean
-  ransack_filter :suppress_early_media, type: :boolean
   ransack_filter :send_lnp_information, type: :boolean
   ransack_filter :short_calls_limit, type: :number
   ransack_filter :origination_capacity, type: :number
@@ -238,7 +237,6 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       relay_hold
       relay_prack
       relay_update
-      suppress_early_media
       fake_180_timer
       transit_headers_from_origination
       transit_headers_from_termination

@@ -64,7 +64,7 @@ ActiveAdmin.register Gateway do
                  :to_rewrite_rule, :to_rewrite_result,
                  [:lua_script_name, proc { |row| row.lua_script.try(:name) }],
                  :contact_user,
-                 [:contact_params, proc { |row| row.contact_params&.join(';') }],
+                 [:contact_params, proc(&:formatted_contact_params)],
                  :contact_use_fqdn, :via_use_fqdn, :enable_via_alias,
                  :auth_enabled, :auth_realm, :auth_from_user, :auth_from_domain,
                  :term_route_set,
@@ -94,7 +94,6 @@ ActiveAdmin.register Gateway do
                  [:tx_inband_dtmf_filtering_mode, proc { |row| row.tx_inband_dtmf_filtering_mode.try(:name) }],
                  [:media_encryption_mode, proc { |row| row.media_encryption_mode.try(:name) }],
                  :ice_mode_name, :rtcp_mux_mode_name, :rtcp_feedback_mode_name,
-                 :suppress_early_media,
                  :suppress_early_media_mode_name,
                  :send_lnp_information,
                  :force_one_way_early_media, :max_30x_redirects,
@@ -237,8 +236,6 @@ ActiveAdmin.register Gateway do
     column :max_transfers
     column :sip_timer_b
     column :dns_srv_failover_timer
-    column :suppress_early_media
-    column :suppress_early_media_mode, &:suppress_early_media_mode_name
     column :fake_180_timer
     column :send_lnp_information
 
@@ -478,7 +475,6 @@ ActiveAdmin.register Gateway do
               f.input :enable_via_alias
               f.input :sip_timer_b
               f.input :dns_srv_failover_timer
-              f.input :suppress_early_media
               f.input :suppress_early_media_mode_id,
                       as: :select,
                       include_blank: false,
@@ -641,9 +637,7 @@ ActiveAdmin.register Gateway do
             row :transit_headers_from_termination
             row :sip_interface_name
             row :contact_user
-            row :contact_params do |row|
-              row.contact_params&.join(';')
-            end
+            row :contact_params, &:formatted_contact_params
             row :contact_use_fqdn
             row :via_use_fqdn
           end
@@ -718,7 +712,6 @@ ActiveAdmin.register Gateway do
             row :enable_via_alias
             row :sip_timer_b
             row :dns_srv_failover_timer
-            row :suppress_early_media
             row :suppress_early_media_mode_id, &:suppress_early_media_mode_name
             row :fake_180_timer
             row :send_lnp_information
