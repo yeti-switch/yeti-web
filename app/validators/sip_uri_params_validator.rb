@@ -4,7 +4,7 @@
 # SEMS puts them into the header as is, so a separator inside an item would add another parameter
 # or break the header.
 class SipUriParamsValidator < ActiveModel::EachValidator
-  PARAM_CHARS = %r{(?:[a-zA-Z0-9\-_.!~*'()\[\]/:&+$]|%\h{2})+}
+  PARAM_CHARS = %r{[a-zA-Z0-9\-_.!~*'()\[\]/:&+$]+}
   PARAM_FORMAT = /\A#{PARAM_CHARS}(?:=#{PARAM_CHARS})?\z/
 
   def validate_each(record, attribute, values)

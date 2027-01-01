@@ -722,6 +722,14 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
 
     it_behaves_like :json_api_admin_check_authorization
 
+    context 'when contact-use-fqdn is null' do
+      let(:json_api_request_attributes) { { 'contact-use-fqdn': nil } }
+
+      include_examples :returns_json_api_errors, status: 422, errors: [
+        { detail: 'contact-use-fqdn - is not included in the list', source: { pointer: '/data/attributes/contact-use-fqdn' } }
+      ]
+    end
+
     context 'when contact-params contains a non-string item' do
       let(:json_api_request_attributes) { { 'contact-params': [1] } }
 

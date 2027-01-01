@@ -455,6 +455,7 @@ class Gateway < ApplicationRecord
   validates :privacy_mode_id, inclusion: { in: PRIVACY_MODES.keys }, allow_nil: false
   validates :pidflo_mode_id, inclusion: { in: PIDFLO_MODES.keys }, allow_nil: false
   validates :suppress_early_media_mode_id, inclusion: { in: SUPPRESS_EARLY_MEDIA_MODES.keys }, allow_nil: false
+  validates :contact_use_fqdn, :via_use_fqdn, :enable_via_alias, inclusion: { in: [true, false] }
   validates :contact_params, sip_uri_params: { forbidden_names: %w[transport] }, allow_nil: true
 
   validate :vendor_owners_the_gateway_group

@@ -680,12 +680,34 @@ RSpec.describe Gateway, type: :model do
       end
     end
 
+    ['%74ransport=tcp', 'pn-param=a%20b'].each do |param|
+      context "when #{param} is percent-encoded" do
+        let(:contact_params) { [param] }
+
+        it 'is invalid' do
+          expect(subject).not_to be_valid
+          expect(subject.errors[:contact_params]).to contain_exactly("must be name or name=value without spaces and special characters: #{param}")
+        end
+      end
+    end
+
     context 'when a name is repeated in another case' do
       let(:contact_params) { %w[ob OB=1] }
 
       it 'is invalid' do
         expect(subject).not_to be_valid
         expect(subject.errors[:contact_params]).to contain_exactly('must not contain the same parameter more than once: ob')
+      end
+    end
+  end
+
+  %i[contact_use_fqdn via_use_fqdn enable_via_alias].each do |attribute|
+    describe attribute.to_s do
+      subject { FactoryBot.build(:gateway, attribute => nil) }
+
+      it 'rejects nil' do
+        expect(subject).not_to be_valid
+        expect(subject.errors[attribute]).to include('is not included in the list')
       end
     end
   end
