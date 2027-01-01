@@ -106,6 +106,25 @@ RSpec.describe 'OAuth authorization code flow', type: :request do
     expect(JSON.parse(response.body)['error']).to eq('invalid_grant')
   end
 
+  it 'revokes the token issued for a code when the code is replayed' do
+    token_params = {
+      grant_type: 'authorization_code',
+      code: create_authorization_code,
+      client_id: application.uid,
+      redirect_uri: application.redirect_uri,
+      code_verifier: code_verifier
+    }
+    post '/oauth/token', params: token_params
+    expect(response).to have_http_status(:success)
+    issued_token = OauthAccessToken.last!
+    expect(issued_token).not_to be_revoked
+
+    post '/oauth/token', params: token_params
+
+    expect(response).to have_http_status(:bad_request)
+    expect(issued_token.reload).to be_revoked
+  end
+
   it 'rejects a wrong code_verifier (PKCE mismatch)' do
     code = create_authorization_code
     post '/oauth/token', params: {

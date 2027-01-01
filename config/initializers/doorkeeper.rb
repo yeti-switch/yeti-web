@@ -199,7 +199,7 @@ if YetiConfig.oauth&.enabled
     #
     # revoke_previous_authorization_code_token
 
-    # MCP clients (Claude Code, Cursor) are public clients and MUST use PKCE.
+    # PKCE is required from every client, confidential ones included (Doorkeeper 6).
     force_pkce
 
     # S256 only. Doorkeeper also accepts `plain`, where the verifier travels in

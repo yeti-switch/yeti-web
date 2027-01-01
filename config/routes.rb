@@ -38,8 +38,11 @@ Rails.application.routes.draw do
     # skip_controllers :applications — clients are managed through the AA "OAuth
     # Applications" page, and leaving Doorkeeper's own UI mounted would claim the
     # oauth_application(s) route helper names that page needs.
+    # skip_controllers :metadata — /.well-known/oauth-authorization-server is
+    # served by our own controller below (it adds registration_endpoint and
+    # advertises only the self-registrable scopes).
     use_doorkeeper do
-      skip_controllers :applications
+      skip_controllers :applications, :metadata
     end
     # Must stay above use_doorkeeper_openid_connect: the OIDC gem claims
     # /.well-known/oauth-authorization-server too, and its version of that
