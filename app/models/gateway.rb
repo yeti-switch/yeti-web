@@ -20,6 +20,8 @@
 #  auth_user                        :string
 #  codecs_payload_order             :string           default("")
 #  codecs_prefer_transcoding_for    :string           default("")
+#  contact_params                   :string           is an Array
+#  contact_use_fqdn                 :boolean          default(FALSE), not null
 #  contact_user                     :string
 #  dialog_nat_handling              :boolean          default(TRUE), not null
 #  diversion_domain                 :string
@@ -28,6 +30,7 @@
 #  dns_srv_failover_timer           :integer(4)       default(2000), not null
 #  dst_rewrite_result               :string
 #  dst_rewrite_rule                 :string
+#  enable_via_alias                 :boolean          default(FALSE), not null
 #  enabled                          :boolean          not null
 #  fake_180_timer                   :integer(2)
 #  filter_noaudio_streams           :boolean          default(FALSE), not null
@@ -105,6 +108,7 @@
 #  transit_headers_from_termination :string
 #  try_avoid_transcoding            :boolean          default(FALSE), not null
 #  uuid                             :uuid             not null
+#  via_use_fqdn                     :boolean          default(FALSE), not null
 #  weight                           :integer(2)       default(100), not null
 #  codec_group_id                   :integer(4)       default(1), not null
 #  contractor_id                    :integer(4)       not null
@@ -138,6 +142,7 @@
 #  sip_schema_id                    :integer(2)       default(1), not null
 #  stir_shaken_crt_id               :integer(2)
 #  stir_shaken_mode_id              :integer(2)       default(0), not null
+#  suppress_early_media_mode_id     :integer(2)       default(0), not null
 #  term_disconnect_policy_id        :integer(4)
 #  termination_dst_numberlist_id    :integer(4)
 #  termination_src_numberlist_id    :integer(4)
@@ -315,6 +320,15 @@ class Gateway < ApplicationRecord
     RTCP_FEEDBACK_MODE_INITIATE => 'Initiate'
   }.freeze
 
+  SUPPRESS_EARLY_MEDIA_MODE_DISABLED = 0
+  SUPPRESS_EARLY_MEDIA_MODE_NOT_AUTHORIZED = 10
+  SUPPRESS_EARLY_MEDIA_MODE_ALWAYS = 20
+  SUPPRESS_EARLY_MEDIA_MODES = {
+    SUPPRESS_EARLY_MEDIA_MODE_DISABLED => 'Disabled',
+    SUPPRESS_EARLY_MEDIA_MODE_NOT_AUTHORIZED => 'Only without P-Early-Media header',
+    SUPPRESS_EARLY_MEDIA_MODE_ALWAYS => 'Always'
+  }.freeze
+
   SIP_METHODS = %w[INVITE ACK BYE CANCEL OPTIONS REGISTER INFO PRACK UPDATE SUBSCRIBE NOTIFY REFER MESSAGE PUBLISH].freeze
   SUPPORTED_TAGS = %w[100rel timer replaces path outbound gruu norefersub histinfo tdialog sec-agree precondition join early-session].freeze
 
@@ -441,6 +455,8 @@ class Gateway < ApplicationRecord
   validates :sip_schema_id, inclusion: { in: SIP_SCHEMAS.keys }, allow_nil: false
   validates :privacy_mode_id, inclusion: { in: PRIVACY_MODES.keys }, allow_nil: false
   validates :pidflo_mode_id, inclusion: { in: PIDFLO_MODES.keys }, allow_nil: false
+  validates :suppress_early_media_mode_id, inclusion: { in: SUPPRESS_EARLY_MEDIA_MODES.keys }, allow_nil: false
+  validates :contact_params, sip_uri_params: { forbidden_names: %w[transport] }, allow_nil: true
 
   validate :vendor_owners_the_gateway_group
   validate :vendor_can_be_changed
@@ -562,6 +578,13 @@ class Gateway < ApplicationRecord
     self[:supported_tags] = value
   end
 
+  # Only names are lowercased: values may be case sensitive, like push tokens in pn-prid (RFC 8599).
+  def contact_params=(value)
+    value = value.split(/\r?\n/) if value.is_a?(String)
+    value = Array.wrap(value).map { |param| param&.strip&.sub(/\A[^=]+/, &:downcase) }
+    self[:contact_params] = value.without('').presence
+  end
+
   def host=(value)
     self[:host] = self.class.normalize_host(value)
   end
@@ -610,6 +633,10 @@ class Gateway < ApplicationRecord
 
   def pidflo_mode_name
     PIDFLO_MODES[pidflo_mode_id]
+  end
+
+  def suppress_early_media_mode_name
+    SUPPRESS_EARLY_MEDIA_MODES[suppress_early_media_mode_id]
   end
 
   def ice_mode_name

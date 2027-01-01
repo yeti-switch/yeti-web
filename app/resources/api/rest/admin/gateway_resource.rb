@@ -25,7 +25,12 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :force_cancel_routeset, :sip_schema_id, :ice_mode_id, :rtcp_mux_mode_id, :rtcp_feedback_mode_id,
              :pidflo_mode_id,
              :allowed_methods,
-             :supported_tags
+             :supported_tags,
+             :suppress_early_media_mode_id,
+             :contact_params,
+             :contact_use_fqdn,
+             :via_use_fqdn,
+             :enable_via_alias
 
   paginator :paged
 
@@ -164,6 +169,10 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :rtcp_mux_mode_id, type: :number
   ransack_filter :rtcp_feedback_mode_id, type: :number
   ransack_filter :pidflo_mode_id, type: :number
+  ransack_filter :suppress_early_media_mode_id, type: :number
+  ransack_filter :contact_use_fqdn, type: :boolean
+  ransack_filter :via_use_fqdn, type: :boolean
+  ransack_filter :enable_via_alias, type: :boolean
 
   def self.updatable_fields(_context)
     %i[
@@ -267,6 +276,11 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       force_cancel_routeset
       allowed_methods
       supported_tags
+      suppress_early_media_mode_id
+      contact_params
+      contact_use_fqdn
+      via_use_fqdn
+      enable_via_alias
     ]
   end
 

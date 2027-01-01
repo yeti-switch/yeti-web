@@ -24,7 +24,12 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
              rtcp_feedback_mode_id: 2,
              allowed_methods: %w[INVITE ACK],
              supported_tags: %w[100rel timer],
-             push_token: '3:sip-login')
+             push_token: '3:sip-login',
+             suppress_early_media_mode_id: Gateway::SUPPRESS_EARLY_MEDIA_MODE_NOT_AUTHORIZED,
+             contact_params: %w[ob lr=on],
+             contact_use_fqdn: true,
+             via_use_fqdn: true,
+             enable_via_alias: true)
     ]
   end
 
@@ -45,7 +50,12 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
                              rtcp_feedback_mode_id: gw.rtcp_feedback_mode_id,
                              allowed_methods: PG::TextEncoder::Array.new.encode(gw.allowed_methods),
                              supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags),
-                             push_token: gw.push_token
+                             push_token: gw.push_token,
+                             suppress_early_media_mode_id: gw.suppress_early_media_mode_id,
+                             contact_params: PG::TextEncoder::Array.new.encode(gw.contact_params),
+                             contact_use_fqdn: true,
+                             via_use_fqdn: true,
+                             enable_via_alias: true
                            }
                          end
                        )
