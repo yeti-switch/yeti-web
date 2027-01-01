@@ -46,9 +46,9 @@ RSpec.describe 'Export Customers Auth' do
       expect(page).to have_field 'Col sep'
       expect(page).to have_field 'Row sep'
       expect(page).to have_field 'Quote char'
-      expect(page).to have_select 'Script'
+      expect(page).to have_no_field 'Script'
       expect(page).to have_field 'File', type: :file
-      expect(page).to have_field count: 5
+      expect(page).to have_field count: 4
       expect(page).to have_button 'Import'
     end
   end

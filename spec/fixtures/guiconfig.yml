@@ -7,15 +7,11 @@
 #  active_calls_autorefresh_enable :boolean          default(FALSE), not null
 #  active_calls_require_filter     :boolean          default(TRUE), not null
 #  active_calls_show_chart         :boolean          default(FALSE), not null
-#  cdr_unload_dir                  :string
-#  cdr_unload_uri                  :string
 #  drop_call_if_lnp_fail           :boolean          default(FALSE), not null
-#  import_helpers_dir              :string           default("/tmp")
 #  import_max_threads              :integer(4)       default(4), not null
 #  lnp_cache_ttl                   :integer(4)       default(10800), not null
 #  lnp_e2e_timeout                 :integer(2)       default(1000), not null
 #  max_call_duration               :integer(4)       default(7200), not null
-#  max_records                     :integer(4)       default(100500), not null
 #  quality_control_min_calls       :integer(4)       default(100), not null
 #  quality_control_min_duration    :integer(4)       default(3600), not null
 #  random_disconnect_enable        :boolean          default(FALSE), not null
@@ -28,8 +24,4 @@
 
 gui_conf_1:
   id: 1
-  cdr_unload_dir: /tmp
-  cdr_unload_uri: https://127.0.0.1/tmexport
-  max_records: 100500
   import_max_threads: 4
-  import_helpers_dir: /opt/yeti-web/yeti-xml2rates

@@ -17,8 +17,6 @@
 
   <%= f.inputs "Import" do %>
     <%= f.input :file, as: :file %>
-    <%= f.input :script, as: :select, collection: GuiConfig.import_scripts('r2c_') %>
-
   <% end %>
 
   <%= f.actions do %>

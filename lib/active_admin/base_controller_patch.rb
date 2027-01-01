@@ -6,7 +6,6 @@ ActiveAdmin.before_load do
     include CaptureError::ControllerMethods
 
     before_action only: [:index] do
-      fix_max_records
       restore_search_filters if respond_to?(:save_filters?) && save_filters?
     end
 
