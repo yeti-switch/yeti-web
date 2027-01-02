@@ -2,7 +2,10 @@
 
 ActiveAdmin.register Importing::NumberlistItem, as: 'Numberlist Item Imports' do
   filter :key
-  filter :numberlist, input_html: { class: 'tom-select' }
+  association_ajax_filter :numberlist_id_eq,
+                          label: 'Numberlist',
+                          scope: -> { Routing::Numberlist.order(:name) },
+                          path: '/numberlists/search'
   filter :action_id_eq, label: 'Action',
                         as: :select,
                         collection: Routing::NumberlistItem::ACTIONS.invert,

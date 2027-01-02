@@ -38,11 +38,10 @@ ActiveAdmin.register RealtimeData::IncomingRegistration, as: 'Incoming Registrat
     end
   end
 
-  filter :auth_id_eq,
-         as: :select,
-         collection: proc { Gateway.all },
-         label: 'Gateway',
-         input_html: { class: 'tom-select' }
+  association_ajax_filter :auth_id_eq,
+                          label: 'Gateway',
+                          scope: -> { Gateway.order(:name) },
+                          path: '/gateways/search'
 
   index download_links: false do
     column :node

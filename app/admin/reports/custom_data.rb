@@ -43,7 +43,7 @@ ActiveAdmin.register Report::CustomData, as: 'CustomItem' do
     end
   end
 
-  assoc_filter_columns = Report::CustomCdr::CDR_COLUMNS - %i[destination_id dialpeer_id customer_id vendor_id vendor_acc_id customer_acc_id dst_network_id src_network_id]
+  assoc_filter_columns = Report::CustomCdr::CDR_COLUMNS - %i[destination_id dialpeer_id customer_id vendor_id vendor_acc_id customer_acc_id dst_network_id src_network_id customer_auth_id orig_gw_id term_gw_id]
   assoc_filter_columns.each do |key|
     filter key.to_s[0..-4].to_sym,
            if: proc { @custom_cdr.group_by_include? key },
@@ -69,6 +69,24 @@ ActiveAdmin.register Report::CustomData, as: 'CustomItem' do
                    path_params: { q: { contractor_vendor_eq: true } },
                    if: proc { @custom_cdr.group_by_include?(:vendor_acc_id) }
   end
+
+  association_ajax_filter :customer_auth_id_eq,
+                          label: 'Customer Auth',
+                          scope: -> { CustomersAuth.order(:name) },
+                          path: '/customers_auths/search',
+                          if: proc { @custom_cdr.group_by_include?(:customer_auth_id) }
+
+  association_ajax_filter :orig_gw_id_eq,
+                          label: 'Orig GW',
+                          scope: -> { Gateway.order(:name) },
+                          path: '/gateways/search',
+                          if: proc { @custom_cdr.group_by_include?(:orig_gw_id) }
+
+  association_ajax_filter :term_gw_id_eq,
+                          label: 'Term GW',
+                          scope: -> { Gateway.order(:name) },
+                          path: '/gateways/search',
+                          if: proc { @custom_cdr.group_by_include?(:term_gw_id) }
 
   controller do
     def scoped_collection

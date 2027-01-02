@@ -18,7 +18,10 @@ ActiveAdmin.register Stats::CustomerAuthStats, as: 'Customer Auth Statistic' do
   filter :duration
   filter :timestamp, as: :date_time_range
   filter :vendor_price
-  filter :customer_auth, input_html: { class: 'tom-select' }
+  association_ajax_filter :customer_auth_id_eq,
+                          label: 'Customer Auth',
+                          scope: -> { CustomersAuth.order(:name) },
+                          path: '/customers_auths/search'
 
   index do
     id_column

@@ -11,7 +11,7 @@ ActiveAdmin.register Report::CustomerTrafficDataByDestination, as: 'CustomerTraf
   filter :calls_duration
   filter :destination_prefix
   filter :dst_country_id, label: 'Country', as: :select, input_html: { class: 'tom-select' }, collection: proc { System::Country.collection } ## TODO Why dst_country_id????
-  filter :dst_network_id, label: 'Network', as: :select, input_html: { class: 'tom-select' }, collection: proc { System::Network.collection }
+  network_filter :dst_network_id_eq
 
   decorate_with ReportCustomerTrafficByDestinationDecorator
 
