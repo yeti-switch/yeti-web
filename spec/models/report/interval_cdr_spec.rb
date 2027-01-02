@@ -10,7 +10,8 @@
 #  completed       :boolean          default(FALSE), not null
 #  date_end        :timestamptz      not null
 #  date_start      :timestamptz      not null
-#  filter          :string
+#  filters         :jsonb            not null
+#  filters_old     :string
 #  group_by        :string           default([]), not null, is an Array
 #  interval_length :integer(4)       not null
 #  send_to         :integer(4)       is an Array

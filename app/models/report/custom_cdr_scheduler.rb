@@ -6,7 +6,8 @@
 # Database name: cdr
 #
 #  id          :integer(4)       not null, primary key
-#  filter      :string
+#  filters     :jsonb            not null
+#  filters_old :string
 #  group_by    :string           is an Array
 #  last_run_at :timestamptz
 #  next_run_at :timestamptz
@@ -27,6 +28,7 @@ class Report::CustomCdrScheduler < Cdr::Base
   validates :group_by, :period, presence: true
 
   include Hints
+  include WithCdrFilters
 
   def contacts
     @contacts ||= Billing::Contact.where(id: send_to)
@@ -44,8 +46,8 @@ class Report::CustomCdrScheduler < Cdr::Base
     if send_to.present? && send_to.any?
       errors.add(:send_to, :invalid) if contacts.count != send_to.count
     end
-    if group_by.present? && group_by.any?
-      # TODO: validation for group by
+    if group_by.present? && group_by.any? { |field| Report::CustomCdr::CDR_COLUMNS.exclude?(field.to_sym) }
+      errors.add(:group_by, :invalid)
     end
   end
 

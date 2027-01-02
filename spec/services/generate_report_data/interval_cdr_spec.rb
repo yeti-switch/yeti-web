@@ -25,7 +25,7 @@ RSpec.describe GenerateReportData::IntervalCdr do
       interval_length: 1440, # 24 hours
       aggregate_by: 'customer_price',
       group_by: [],
-      filter: nil
+      filters: {}
     }
   end
 
@@ -183,9 +183,9 @@ RSpec.describe GenerateReportData::IntervalCdr do
     end
   end
 
-  context 'when report has filter' do
+  context 'when report has filters' do
     let(:report_attrs) do
-      super().merge filter: 'duration > 0'
+      super().merge filters: { duration_gt: 0 }
     end
     let!(:cdrs) do
       [
@@ -208,6 +208,14 @@ RSpec.describe GenerateReportData::IntervalCdr do
                           aggregated_value: 255
                         )
     end
+  end
+
+  context 'when report has old SQL filter' do
+    let(:report_attrs) do
+      super().merge filters_old: 'duration > 0'
+    end
+
+    include_examples :raises_exception, described_class::Error
   end
 
   context 'when report already completed' do

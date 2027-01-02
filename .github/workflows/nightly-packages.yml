@@ -12,6 +12,8 @@ jobs:
     services:
       db:
         image: ghcr.io/yeti-switch/yeti-web/pgsql:18
+    outputs:
+      artifact_id: ${{ steps.deb_artifact.outputs.artifact-id }}
 
     steps:
       - uses: actions/checkout@v6
@@ -32,10 +34,12 @@ jobs:
           SECRET_KEY_BASE: qQX3V5RSCMdQq6GRpE7tMJ1Syognfz4GLPCaSCPR9lAML2FzCiLN79u8ItC4VDOk
 
       - name: Save deb package as artifact
+        id: deb_artifact
         uses: actions/upload-artifact@v6
         with:
           name: deb13-package
           path: /__w/yeti-web/*.deb
+          retention-days: 1
 
       - uses: yeti-switch/upload-debian-pkg-action@v4
         with:
@@ -53,6 +57,10 @@ jobs:
     name: Debian 13 container
     needs: deb13
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete artifact
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -84,3 +92,8 @@ jobs:
           push: true
           tags: ghcr.io/yeti-switch/yeti-web:deb13-nightly-build
 
+      - name: Delete deb package artifact
+        run: gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARTIFACT_ID: ${{ needs.deb13.outputs.artifact_id }}

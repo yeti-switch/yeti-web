@@ -7,7 +7,8 @@
 #
 #  id              :integer(4)       not null, primary key
 #  aggregate_by    :string
-#  filter          :string
+#  filters         :jsonb            not null
+#  filters_old     :string
 #  group_by        :string           is an Array
 #  interval_length :integer(4)
 #  last_run_at     :timestamptz

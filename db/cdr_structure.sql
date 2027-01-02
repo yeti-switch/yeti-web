@@ -2508,12 +2508,13 @@ CREATE TABLE reports.cdr_custom_report (
     id integer NOT NULL,
     date_start timestamp with time zone,
     date_end timestamp with time zone,
-    filter character varying,
+    filters_old character varying,
     group_by character varying[],
     created_at timestamp with time zone,
     customer_id integer,
     completed boolean DEFAULT false NOT NULL,
-    send_to integer[]
+    send_to integer[],
+    filters jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 
@@ -2653,12 +2654,13 @@ CREATE TABLE reports.cdr_custom_report_schedulers (
     id integer NOT NULL,
     created_at timestamp with time zone,
     period_id integer NOT NULL,
-    filter character varying,
+    filters_old character varying,
     group_by character varying[],
     send_to integer[],
     last_run_at timestamp with time zone,
     next_run_at timestamp with time zone,
-    customer_id integer
+    customer_id integer,
+    filters jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 
@@ -2689,14 +2691,15 @@ CREATE TABLE reports.cdr_interval_report (
     id integer NOT NULL,
     date_start timestamp with time zone NOT NULL,
     date_end timestamp with time zone NOT NULL,
-    filter character varying,
+    filters_old character varying,
     group_by character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     created_at timestamp with time zone NOT NULL,
     interval_length integer NOT NULL,
     aggregator_id integer NOT NULL,
     aggregate_by character varying NOT NULL,
     completed boolean DEFAULT false NOT NULL,
-    send_to integer[]
+    send_to integer[],
+    filters jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 
@@ -2836,14 +2839,15 @@ CREATE TABLE reports.cdr_interval_report_schedulers (
     id integer NOT NULL,
     created_at timestamp with time zone,
     period_id integer NOT NULL,
-    filter character varying,
+    filters_old character varying,
     group_by character varying[],
     interval_length integer,
     aggregator_id integer,
     aggregate_by character varying,
     send_to integer[],
     last_run_at timestamp with time zone,
-    next_run_at timestamp with time zone
+    next_run_at timestamp with time zone,
+    filters jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 
@@ -4620,6 +4624,7 @@ ALTER TABLE ONLY sys.config
 SET search_path TO cdr, reports, billing, public;
 
 INSERT INTO "public"."schema_migrations" (version) VALUES
+('20270102120000'),
 ('20261209120000'),
 ('20260706120100'),
 ('20260706120000'),

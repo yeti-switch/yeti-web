@@ -6,7 +6,7 @@ module Report
     with_policy_class 'Report::IntervalCdrPolicy'
 
     attribute :aggregator_id, :integer
-    attribute :filter, :string
+    attribute :filters, JsonAttributeType.new(class_name: 'Report::CdrFilters'), default: -> { Report::CdrFilters.new }
     attribute :aggregate_by, :string
     attribute :interval_length, :integer
     attribute :group_by, :string, array: { reject_blank: true }, default: []
@@ -14,6 +14,7 @@ module Report
 
     validate :validate_group_by
     validate :validate_send_to
+    validate :validate_filters
     validate :validate_aggregation_function
     validates :interval_length, presence: true
     validates :interval_length, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
@@ -36,7 +37,7 @@ module Report
         aggregation_function: aggregation_function,
         aggregate_by: aggregate_by,
         interval_length: interval_length,
-        filter: filter.presence,
+        filters: filters,
         group_by: group_by,
         send_to: send_to.presence
       )
@@ -50,6 +51,12 @@ module Report
       if group_by.any? { |field| Report::IntervalCdr::CDR_COLUMNS.exclude?(field.to_sym) }
         errors.add(:group_by, :invalid)
       end
+    end
+
+    def validate_filters
+      return if filters.nil? || filters.valid?
+
+      filters.errors.full_messages.each { |message| errors.add(:filters, message) }
     end
 
     def validate_send_to

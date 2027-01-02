@@ -44,7 +44,7 @@ RSpec.describe CreateReport::IntervalCdr do
     {
       date_start: 2.days.ago,
       date_end: 1.day.ago,
-      filter: nil,
+      filters: nil,
       group_by: %w[customer_id],
       send_to: nil,
       aggregation_function: aggregation_function,
@@ -58,7 +58,7 @@ RSpec.describe CreateReport::IntervalCdr do
       completed: false,
       date_start: be_within(0.1).of(service_params[:date_start]),
       date_end: be_within(0.1).of(service_params[:date_end]),
-      filter: service_params[:filter],
+      filters: Report::CdrFilters.new,
       group_by: service_params[:group_by],
       send_to: service_params[:send_to],
       aggregator_id: service_params[:aggregation_function].id,
@@ -91,23 +91,33 @@ RSpec.describe CreateReport::IntervalCdr do
     include_examples :creates_report
   end
 
-  context 'with filled filter' do
+  context 'with filled filters' do
     let(:service_params) do
-      super().merge filter: 'node_id = 123'
+      super().merge filters: { node_id_in: [123] }
     end
     let(:expected_report_attrs) do
-      super().merge filter: 'node_id = 123'
+      super().merge filters: Report::CdrFilters.new(node_id_in: [123])
     end
 
     include_examples :creates_report
   end
 
-  context 'with filter=""' do
+  context 'with raw SQL in filters' do
     let(:service_params) do
-      super().merge filter: ''
+      super().merge filters: { 'node_id_in' => ['1) OR (1=1'] }
+    end
+
+    it 'does not create report' do
+      expect { subject }.to raise_error(ActiveRecord::RecordInvalid, /node_id_in has invalid value/)
+    end
+  end
+
+  context 'with filters={}' do
+    let(:service_params) do
+      super().merge filters: {}
     end
     let(:expected_report_attrs) do
-      super().merge filter: nil
+      super().merge filters: Report::CdrFilters.new
     end
 
     include_examples :creates_report

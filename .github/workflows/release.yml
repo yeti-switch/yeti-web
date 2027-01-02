@@ -12,6 +12,8 @@ jobs:
     services:
       db:
         image: ghcr.io/yeti-switch/yeti-web/pgsql:18
+    outputs:
+      artifact_id: ${{ steps.deb_artifact.outputs.artifact-id }}
 
     steps:
       - uses: actions/checkout@v6
@@ -31,10 +33,12 @@ jobs:
           SECRET_KEY_BASE: SFIVgccCTnlVm8Z244b07T0EGu8QM7BsLe1UMmXYBEZGYTUwYJzXdhwtvEL1nmui
 
       - name: Save deb package as artifact
+        id: deb_artifact
         uses: actions/upload-artifact@v6
         with:
           name: deb13-package
           path: /__w/yeti-web/*.deb
+          retention-days: 1
 
       - name: Calculate version from ${{github.ref}}
         env:
@@ -65,6 +69,10 @@ jobs:
     name: Debian 13 release container
     needs: deb13
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete artifact
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v6
         with:
@@ -102,3 +110,9 @@ jobs:
           file: ci/trixie-package.Dockerfile
           push: true
           tags: ghcr.io/yeti-switch/yeti-web:${{steps.extract_tag.outputs.tag}}
+
+      - name: Delete deb package artifact
+        run: gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARTIFACT_ID: ${{ needs.deb13.outputs.artifact_id }}

@@ -7,7 +7,8 @@
 #
 #  id              :integer(4)       not null, primary key
 #  aggregate_by    :string
-#  filter          :string
+#  filters         :jsonb            not null
+#  filters_old     :string
 #  group_by        :string           is an Array
 #  interval_length :integer(4)
 #  last_run_at     :timestamptz
@@ -29,8 +30,10 @@ class Report::IntervalCdrScheduler < Cdr::Base
   belongs_to :aggregation_function, class_name: 'Report::IntervalAggregator', foreign_key: :aggregator_id, optional: true
 
   validates :period, :interval_length, :aggregation_function, :aggregate_by, presence: true
+  validates :aggregate_by, inclusion: { in: Report::IntervalCdr::CDR_AGG_COLUMNS.map(&:to_s) }, allow_blank: true
 
   include Hints
+  include WithCdrFilters
 
   def contacts
     @contacts ||= Billing::Contact.where(id: send_to)
@@ -48,7 +51,9 @@ class Report::IntervalCdrScheduler < Cdr::Base
     if send_to.present? && send_to.any?
       errors.add(:send_to, :invalid) if contacts.count != send_to.count
     end
-    # TODO: validation for group by
+    if group_by.present? && group_by.any? { |field| Report::IntervalCdr::CDR_COLUMNS.exclude?(field.to_sym) }
+      errors.add(:group_by, :invalid)
+    end
   end
 
   def send_to=(send_to_ids)

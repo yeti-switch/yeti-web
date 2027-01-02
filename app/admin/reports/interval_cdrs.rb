@@ -44,7 +44,7 @@ ActiveAdmin.register Report::IntervalCdr, as: 'ReportIntervalCdr' do
     column :date_start
     column :date_end
     column :interval_length
-    column :filter
+    column(:filters) { |row| cdr_report_filters(row, collection) }
     column :group_by
     column :aggregation
   end
@@ -52,9 +52,9 @@ ActiveAdmin.register Report::IntervalCdr, as: 'ReportIntervalCdr' do
   permit_params :date_start,
                 :date_end,
                 :interval_length,
-                :filter,
                 :aggregator_id,
                 :aggregate_by,
+                filters: {},
                 group_by: [],
                 send_to: []
 
@@ -87,7 +87,7 @@ ActiveAdmin.register Report::IntervalCdr, as: 'ReportIntervalCdr' do
               input_html: { class: 'tom-select' },
               collection: Report::IntervalCdr::CDR_AGG_COLUMNS
 
-      f.input :filter
+      f.input :filters, as: :cdr_filters
 
       f.input :group_by,
               as: :select,
