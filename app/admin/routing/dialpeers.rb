@@ -168,7 +168,10 @@ ActiveAdmin.register Dialpeer do
            resource_id ? Gateway.where(id: resource_id) : []
          }
 
-  filter :gateway_group, input_html: { class: 'tom-select' }
+  association_ajax_filter :gateway_group_id_eq,
+                          label: 'Gateway Group',
+                          scope: -> { GatewayGroup.order(:name) },
+                          path: '/gateway_groups/search'
   filter :routing_group, input_html: { class: 'tom-select' }
   filter :routing_group_routing_plans_id_eq, as: :select, input_html: { class: 'tom-select' }, label: 'Routing Plan', collection: -> { Routing::RoutingPlan.all }
 

@@ -92,5 +92,35 @@ RSpec.describe RtpStatistics::RxStream do
         end
       end
     end
+
+    %i[rx_payloads_transcoded rx_payloads_relayed].each do |column|
+      describe ".#{column}_include" do
+        let(:scope_name) { :"#{column}_include" }
+        let(:record_attrs) { { column => %w[g722 l16] } }
+
+        before do
+          FactoryBot.create(:rx_stream, column => [])
+          FactoryBot.create(:rx_stream, column => nil)
+        end
+
+        [
+          ['g722', true],
+          ['l16', true],
+          ['g72', false],
+          ['g723', false],
+          ['', false]
+        ].each do |value, included|
+          context "when value is #{value.inspect}" do
+            let(:scope_value) { value }
+
+            it { included ? is_expected.to(contain_exactly(record)) : is_expected.to(be_empty) }
+          end
+        end
+
+        it 'accepts several values the way ransack passes them' do
+          expect(described_class.ransack(scope_name => ['', 'g722', 'g723']).result).to contain_exactly(record)
+        end
+      end
+    end
   end
 end

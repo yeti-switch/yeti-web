@@ -78,8 +78,16 @@ ActiveAdmin.register RtpStatistics::RxStream, as: 'RtpRxStreams' do
   filter :rx_packets
   filter :rx_bytes
   filter :rx_total_lost
-  filter :rx_payloads_transcoded
-  filter :rx_payloads_relayed
+  filter :rx_payloads_transcoded_include,
+         as: :select,
+         label: 'Rx payloads transcoded',
+         collection: proc { Codec.payload_names },
+         input_html: { class: 'tom-select', multiple: true }
+  filter :rx_payloads_relayed_include,
+         as: :select,
+         label: 'Rx payloads relayed',
+         collection: proc { Codec.payload_names },
+         input_html: { class: 'tom-select', multiple: true }
   filter :rx_decode_errors
   filter :rx_packet_delta_min
   filter :rx_packet_delta_max

@@ -9,7 +9,10 @@ ActiveAdmin.register Importing::Gateway do
            resource_id ? Contractor.where(id: resource_id) : []
          }
 
-  filter :gateway_group, input_html: { class: 'tom-select' }
+  association_ajax_filter :gateway_group_id_eq,
+                          label: 'Gateway Group',
+                          scope: -> { GatewayGroup.order(:name) },
+                          path: '/gateway_groups/search'
   boolean_filter :is_changed
 
   acts_as_import_preview
