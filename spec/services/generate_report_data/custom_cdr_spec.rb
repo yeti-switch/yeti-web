@@ -141,9 +141,9 @@ RSpec.describe GenerateReportData::CustomCdr do
     end
   end
 
-  context 'when report has filter' do
+  context 'when report has filters' do
     let(:report_attrs) do
-      super().merge filter: 'duration > 0'
+      super().merge filters: { duration_gt: 0 }
     end
     let!(:cdrs) do
       [
@@ -163,6 +163,14 @@ RSpec.describe GenerateReportData::CustomCdr do
       report = Report::CustomData.last!
       expect(report).to have_attributes(agg_calls_count: 3)
     end
+  end
+
+  context 'when report has old SQL filter' do
+    let(:report_attrs) do
+      super().merge filters_old: 'duration > 0'
+    end
+
+    include_examples :raises_exception, described_class::Error
   end
 
   context 'when report already completed' do

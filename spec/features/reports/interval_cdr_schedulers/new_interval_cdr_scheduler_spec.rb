@@ -29,7 +29,7 @@ RSpec.describe 'Create new Interval Cdr Scheduler', type: :feature, js: true do
       interval_length: 10,
       send_to: [],
       group_by: [],
-      filter: ''
+      filters: Report::CdrFilters.new
     )
   end
 

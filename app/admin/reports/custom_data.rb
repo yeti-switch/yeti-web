@@ -32,7 +32,7 @@ ActiveAdmin.register Report::CustomData, as: 'CustomItem' do
         row :completed
         row :date_start
         row :date_end
-        row :filter
+        row(:filters) { |report| cdr_report_filters(report) }
         row :group_by do
           content_tag :ul do
             assigns[:custom_cdr].group_by.collect { |item| concat(content_tag(:li, item)) }

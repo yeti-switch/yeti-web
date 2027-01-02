@@ -13,6 +13,16 @@ RSpec.describe 'Index Reports Custom Cdrs', type: :feature do
     end
   end
 
+  it 'shows filters and old SQL filter' do
+    customer = create(:customer)
+    with_filters = create(:custom_cdr, filters: { customer_id_in: [customer.id], success_eq: false })
+    outdated = create(:custom_cdr, filters_old: 'duration > 10')
+    visit custom_cdrs_path
+    expect(index_page.table.row(with_filters.id)).to have_cell(:filters, text: "Customer in #{customer.display_name}")
+    expect(index_page.table.row(with_filters.id)).to have_cell(:filters, text: 'Success equals No')
+    expect(index_page.table.row(outdated.id)).to have_cell(:filters, text: 'duration > 10')
+  end
+
   describe 'filter' do
     subject { index_page.filters.submit }
 
@@ -21,7 +31,6 @@ RSpec.describe 'Index Reports Custom Cdrs', type: :feature do
         visit custom_cdrs_path
         index_page.filters.filter(:id_eq).fill_in(with: '123')
         index_page.filters.filter(:group_by_any).select_option('customer_id')
-        index_page.filters.filter(:filter_eq).fill_in(with: 'filter')
       end
 
       it 'should reload page without error' do

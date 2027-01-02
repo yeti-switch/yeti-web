@@ -30,7 +30,6 @@ ActiveAdmin.register Report::CustomCdr, as: 'CustomCdr' do
                         label: 'Group By',
                         collection: Report::CustomCdr::CDR_COLUMNS,
                         input_html: { multiple: true, class: 'tom-select' }
-  filter :filter_eq, as: :string, label: 'Filter'
   contractor_filter :customer_id_eq, label: 'Customer', path_params: { q: { customer_eq: true } }
 
   index do
@@ -44,14 +43,14 @@ ActiveAdmin.register Report::CustomCdr, as: 'CustomCdr' do
     column :date_start
     column :date_end
     column :customer
-    column :filter
+    column(:filters) { |row| cdr_report_filters(row, collection) }
     column :group_by
   end
 
   permit_params :date_start,
                 :date_end,
                 :customer_id,
-                :filter,
+                filters: {},
                 send_to: [],
                 group_by: []
 
@@ -72,7 +71,7 @@ ActiveAdmin.register Report::CustomCdr, as: 'CustomCdr' do
                          label: 'Customer',
                          path_params: { q: { customer_eq: true } }
 
-      f.input :filter
+      f.input :filters, as: :cdr_filters
 
       f.input :group_by,
               as: :select,

@@ -2,7 +2,7 @@
 
 module CreateReport
   class IntervalCdr < Base
-    parameter :filter
+    parameter :filters, default: {}
     parameter :group_by, default: []
     parameter :aggregation_function
     parameter :aggregate_by
@@ -17,7 +17,7 @@ module CreateReport
         interval_length: interval_length,
         date_start: date_start,
         date_end: date_end,
-        filter: filter.presence,
+        filters: filters,
         group_by: group_by,
         send_to: send_to.presence
       )

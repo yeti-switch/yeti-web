@@ -102,4 +102,20 @@ RSpec.describe Jobs::ReportScheduler, '#call' do
       expect(without_customer.reload.next_run_at).to be > Time.current
     end
   end
+
+  context 'when cdr scheduler has old SQL filter' do
+    let!(:outdated_custom) { make_due(create(:custom_cdr_scheduler, period: period, filters_old: 'duration > 0')) }
+    let!(:outdated_interval) { make_due(create(:interval_cdr_scheduler, period: period, filters_old: 'duration > 0')) }
+    let!(:valid) { make_due(create(:custom_cdr_scheduler, period: period, filters: { duration_gt: 0 })) }
+
+    it 'skips it instead of reporting on all calls' do
+      expect(CreateReport::IntervalCdr).not_to receive(:call)
+      expect(CreateReport::CustomCdr).to receive(:call).once.with(hash_including(filters: valid.filters))
+
+      subject
+
+      expect(outdated_custom.reload.next_run_at).to be > Time.current
+      expect(outdated_interval.reload.next_run_at).to be > Time.current
+    end
+  end
 end

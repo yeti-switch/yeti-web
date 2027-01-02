@@ -6,7 +6,7 @@ ActiveAdmin.register Report::IntervalCdrScheduler, as: 'IntervalCdrScheduler' do
 
   actions :index, :destroy, :create, :new
 
-  permit_params :period_id, :interval_length, :filter, :aggregator_id, :aggregate_by, group_by: [], send_to: []
+  permit_params :period_id, :interval_length, :aggregator_id, :aggregate_by, filters: {}, group_by: [], send_to: []
 
   includes :aggregation_function, :period
 
@@ -19,7 +19,7 @@ ActiveAdmin.register Report::IntervalCdrScheduler, as: 'IntervalCdrScheduler' do
     column :created_at
     column :period
     column :interval_length
-    column :filter
+    column(:filters) { |row| cdr_report_filters(row, collection) }
     column :group_by
     column :aggregation
     column :send_to do |r|
@@ -45,7 +45,7 @@ ActiveAdmin.register Report::IntervalCdrScheduler, as: 'IntervalCdrScheduler' do
               input_html: { class: 'tom-select' },
               collection: Report::IntervalCdr::CDR_AGG_COLUMNS
 
-      f.input :filter
+      f.input :filters, as: :cdr_filters
 
       f.input :group_by,
               as: :select,

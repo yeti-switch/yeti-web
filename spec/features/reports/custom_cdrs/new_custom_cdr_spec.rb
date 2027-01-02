@@ -40,7 +40,7 @@ RSpec.describe 'Create new Custom Cdr', type: :feature, js: true do
       date_start: Time.zone.parse('2019-01-01 00:00:00'),
       date_end: Time.zone.parse('2019-02-01 01:00:00'),
       group_by: %w[customer_id rateplan_id],
-      filter: nil,
+      filters: Report::CdrFilters.new,
       customer: nil,
       send_to: nil
     }
@@ -59,7 +59,7 @@ RSpec.describe 'Create new Custom Cdr', type: :feature, js: true do
         date_start: Time.zone.now.beginning_of_month,
         date_end: Time.zone.now.next_month.beginning_of_month,
         group_by: %w[customer_id],
-        filter: nil,
+        filters: Report::CdrFilters.new,
         customer: nil,
         send_to: nil
       }
@@ -92,13 +92,17 @@ RSpec.describe 'Create new Custom Cdr', type: :feature, js: true do
     include_examples :creates_custom_cdr_report
   end
 
-  context 'with filter' do
+  context 'with filters' do
     let(:fill_form!) do
+      add_cdr_filter 'Dialpeer ID', with: '123'
+      add_cdr_filter 'Src prefix in', operator: 'starts with', with: '380'
+      add_cdr_filter 'Success', option: 'No'
+      add_cdr_filter 'Duration', with: '10'
+      find('.cdr-filter-chip', text: 'Duration').click_button('×')
       super()
-      fill_in 'Filter', with: 'dialpeer_id = 123'
     end
     let(:expected_service_params) do
-      super().merge filter: 'dialpeer_id = 123'
+      super().merge filters: Report::CdrFilters.new(dialpeer_id_eq: 123, src_prefix_in_start: '380', success_eq: false)
     end
 
     include_examples :creates_custom_cdr_report

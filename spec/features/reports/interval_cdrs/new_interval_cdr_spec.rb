@@ -34,7 +34,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
       interval_length: 10,
       send_to: nil,
       group_by: [],
-      filter: nil
+      filters: Report::CdrFilters.new
     )
   end
 
@@ -58,7 +58,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
                           interval_length: 10,
                           send_to: nil,
                           group_by: %w[customer_id],
-                          filter: nil
+                          filters: Report::CdrFilters.new
                         )
     end
   end
@@ -84,15 +84,15 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
                           interval_length: 10,
                           send_to: nil,
                           group_by: %w[customer_id vendor_id],
-                          filter: nil
+                          filters: Report::CdrFilters.new
                         )
     end
   end
 
-  context 'with filter' do
+  context 'with filters' do
     let(:fill_form!) do
+      add_cdr_filter 'Dialpeer ID', with: '123'
       super()
-      fill_in 'Filter', with: 'customer_id=123'
     end
 
     it 'creates record' do
@@ -109,7 +109,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
                           interval_length: 10,
                           send_to: nil,
                           group_by: [],
-                          filter: 'customer_id=123'
+                          filters: Report::CdrFilters.new(dialpeer_id_eq: 123)
                         )
     end
   end
@@ -135,7 +135,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
                           interval_length: 10,
                           send_to: [contact.id],
                           group_by: [],
-                          filter: nil
+                          filters: Report::CdrFilters.new
                         )
     end
   end
@@ -162,7 +162,7 @@ RSpec.describe 'Create new Interval Cdr', type: :feature, js: true do
                           interval_length: 10,
                           send_to: match_array([contacts.first.id, contacts.second.id]),
                           group_by: [],
-                          filter: nil
+                          filters: Report::CdrFilters.new
                         )
     end
   end

@@ -9,7 +9,8 @@
 #  completed   :boolean          default(FALSE), not null
 #  date_end    :timestamptz
 #  date_start  :timestamptz
-#  filter      :string
+#  filters     :jsonb            not null
+#  filters_old :string
 #  group_by    :string           is an Array
 #  send_to     :integer(4)       is an Array
 #  created_at  :timestamptz
@@ -105,6 +106,7 @@ class Report::CustomCdr < Cdr::Base
   validates :group_by, :date_start, :date_end, presence: true
 
   include GroupReportTools
+  include WithCdrFilters
   setup_report_with(Report::CustomData)
 
   def display_name

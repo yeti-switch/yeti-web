@@ -126,6 +126,7 @@ RSpec.configure do |config|
   config.include RspecRequestHelper, type: :controller
   config.include FeatureTestHelper, type: :feature
   config.include Helpers::TomSelect, type: :feature
+  config.include Helpers::CdrFilters, type: :feature
   config.include JRPCMockHelper
   config.include CustomRspecHelper
   config.include ActiveJob::TestHelper

@@ -20,13 +20,15 @@ module Jobs
 
       custom_cdr_tasks.each do |task|
         next skip_task(task, "customer ##{task.customer_id} is missing") if task.customer_id && task.customer.nil?
+        # TODO: remove together with filters_old column
+        next skip_task(task, 'filters are outdated, scheduler must be recreated') if task.outdated_filters?
 
         process_task(task) do |time_data|
           CreateReport::CustomCdr.call(
             date_start: time_data.date_from,
             date_end: time_data.date_to,
             customer: task.customer,
-            filter: task.filter,
+            filters: task.filters,
             group_by: task.group_by,
             send_to: existing_send_to(task)
           )
@@ -34,11 +36,14 @@ module Jobs
       end
 
       interval_cdr_tasks.each do |task|
+        # TODO: remove together with filters_old column
+        next skip_task(task, 'filters are outdated, scheduler must be recreated') if task.outdated_filters?
+
         process_task(task) do |time_data|
           CreateReport::IntervalCdr.call(
             date_start: time_data.date_from,
             date_end: time_data.date_to,
-            filter: task.filter,
+            filters: task.filters,
             group_by: task.group_by,
             aggregation_function: task.aggregation_function,
             aggregate_by: task.aggregate_by,

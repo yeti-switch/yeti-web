@@ -4,6 +4,12 @@ module GenerateReportData
   class CustomCdr < Base
     private
 
+    # TODO: remove together with filters_old column
+    def validate!
+      super
+      raise Error, "Report::CustomCdr ##{report.id} has outdated filters" if report.outdated_filters?
+    end
+
     def insert_report_data
       SqlCaller::Cdr.execute(
         "INSERT INTO cdr_custom_report_data(
@@ -53,7 +59,7 @@ module GenerateReportData
       )
 
       scope = scope.where(customer_id: report.customer_id) if report.customer_id
-      scope = scope.where(report.filter) if report.filter.present?
+      scope = report.filters.apply_to(scope)
 
       scope
     end

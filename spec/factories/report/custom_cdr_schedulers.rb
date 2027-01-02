@@ -6,7 +6,8 @@
 # Database name: cdr
 #
 #  id          :integer(4)       not null, primary key
-#  filter      :string
+#  filters     :jsonb            not null
+#  filters_old :string
 #  group_by    :string           is an Array
 #  last_run_at :timestamptz
 #  next_run_at :timestamptz

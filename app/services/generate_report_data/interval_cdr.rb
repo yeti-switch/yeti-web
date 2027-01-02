@@ -4,6 +4,12 @@ module GenerateReportData
   class IntervalCdr < Base
     private
 
+    # TODO: remove together with filters_old column
+    def validate!
+      super
+      raise Error, "Report::IntervalCdr ##{report.id} has outdated filters" if report.outdated_filters?
+    end
+
     def insert_report_data
       group_by_values = report.group_by&.map { |col| "#{col}," }&.join(' ')
 
@@ -35,7 +41,7 @@ module GenerateReportData
         *report.group_by
       )
 
-      scope = scope.where(report.filter) if report.filter.present?
+      scope = report.filters.apply_to(scope)
       scope
     end
   end

@@ -7,8 +7,7 @@ ActiveAdmin.register Report::CustomCdrScheduler, as: 'CustomCdrScheduler' do
 
   permit_params :period_id,
                 :customer_id,
-                :filter,
-                :group_by,
+                filters: {},
                 send_to: [],
                 group_by: []
 
@@ -27,7 +26,7 @@ ActiveAdmin.register Report::CustomCdrScheduler, as: 'CustomCdrScheduler' do
     column :created_at
     column :period
     column :customer
-    column :filter
+    column(:filters) { |row| cdr_report_filters(row, collection) }
     column :group_by
     column :send_to do |r|
       r.contacts.map(&:email).sort.join(', ')
@@ -41,7 +40,7 @@ ActiveAdmin.register Report::CustomCdrScheduler, as: 'CustomCdrScheduler' do
     f.inputs do
       f.input :period, input_html: { class: 'tom-select' }
       f.contractor_input :customer_id, label: 'Customer', path_params: { q: { customer_eq: true } }
-      f.input :filter
+      f.input :filters, as: :cdr_filters
       f.input :group_by,
               as: :select,
               input_html: { class: 'tom-select-sortable', multiple: true },

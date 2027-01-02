@@ -10,7 +10,8 @@
 #  completed       :boolean          default(FALSE), not null
 #  date_end        :timestamptz      not null
 #  date_start      :timestamptz      not null
-#  filter          :string
+#  filters         :jsonb            not null
+#  filters_old     :string
 #  group_by        :string           default([]), not null, is an Array
 #  interval_length :integer(4)       not null
 #  send_to         :integer(4)       is an Array
@@ -134,6 +135,7 @@ class Report::IntervalCdr < Cdr::Base
   validates :date_start, :date_end, :interval_length, :aggregation_function, :aggregate_by, presence: true
 
   include GroupReportTools
+  include WithCdrFilters
   setup_report_with(Report::IntervalData)
 
   def display_name

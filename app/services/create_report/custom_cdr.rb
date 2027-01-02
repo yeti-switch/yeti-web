@@ -3,7 +3,7 @@
 module CreateReport
   class CustomCdr < Base
     parameter :customer
-    parameter :filter
+    parameter :filters, default: {}
     parameter :group_by
 
     private
@@ -13,7 +13,7 @@ module CreateReport
         customer: customer,
         date_start: date_start,
         date_end: date_end,
-        filter: filter.presence,
+        filters: filters,
         group_by: group_by,
         send_to: send_to.presence
       )

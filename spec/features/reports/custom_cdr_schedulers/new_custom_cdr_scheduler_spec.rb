@@ -24,7 +24,7 @@ RSpec.describe 'Create new Custom Cdr Scheduler', type: :feature, js: true do
     expect(record).to have_attributes(
       period_id: Report::SchedulerPeriod.find_by!(name: 'Hourly').id,
       group_by: %w[customer_id rateplan_id],
-      filter: '',
+      filters: Report::CdrFilters.new,
       send_to: [],
       customer_id: nil
     )

@@ -22,7 +22,7 @@ ActiveAdmin.register Report::IntervalData, as: 'IntervalItem' do
         row :date_start
         row :date_end
         row :interval_length
-        row :filter
+        row(:filters) { |report| cdr_report_filters(report) }
         row :group_by do
           content_tag :ul do
             assigns[:report_interval_cdr].group_by&.collect { |item| concat(content_tag(:li, item)) }
