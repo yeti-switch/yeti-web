@@ -80,6 +80,16 @@ ActiveAdmin.register RtpStatistics::TxStream, as: 'RtpTxStreams' do
   filter :rx_dropped_packets
   filter :rx_srtp_decrypt_errors
   filter :tx_total_lost
+  filter :tx_payloads_transcoded_include,
+         as: :select,
+         label: 'Tx payloads transcoded',
+         collection: proc { Codec.payload_names },
+         input_html: { class: 'tom-select', multiple: true }
+  filter :tx_payloads_relayed_include,
+         as: :select,
+         label: 'Tx payloads relayed',
+         collection: proc { Codec.payload_names },
+         input_html: { class: 'tom-select', multiple: true }
   filter :tx_rtcp_jitter_min
   filter :tx_rtcp_jitter_max
   filter :tx_rtcp_jitter_mean

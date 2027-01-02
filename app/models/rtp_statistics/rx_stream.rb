@@ -62,12 +62,14 @@ class RtpStatistics::RxStream < Cdr::Base
   scope :no_rx, -> { where rx_packets: 0 }
   scope :rx_ssrc_hex, ->(value) { ransack(rx_ssrc_equals: value.hex).result }
   inet_within_scopes :remote_host, :local_host
+  scope :rx_payloads_transcoded_include, ->(*names) { where.overlap(rx_payloads_transcoded: names.compact_blank) }
+  scope :rx_payloads_relayed_include, ->(*names) { where.overlap(rx_payloads_relayed: names.compact_blank) }
 
   def display_name
     id.to_s
   end
 
   def self.ransackable_scopes(_auth_object = nil)
-    %i[rx_ssrc_hex remote_host_within local_host_within]
+    %i[rx_ssrc_hex remote_host_within local_host_within rx_payloads_transcoded_include rx_payloads_relayed_include]
   end
 end

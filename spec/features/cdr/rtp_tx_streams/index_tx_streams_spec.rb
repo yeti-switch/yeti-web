@@ -65,5 +65,24 @@ RSpec.describe 'TX stream index', type: :feature do
         end
       end
     end
+
+    { tx_payloads_transcoded: 'Tx payloads transcoded', tx_payloads_relayed: 'Tx payloads relayed' }.each do |column, label|
+      context "by #{label}" do
+        let(:record_attrs) { { column => %w[g721 g723] } }
+
+        before { visit rtp_tx_streams_path }
+
+        it 'should render records with any of selected payloads only' do
+          select 'g723', from: label
+          select 'gsm', from: label
+          subject
+
+          expect(page).to have_http_status :ok
+          expect(index_page.table).to have_rows count: 1
+          expect(index_page.table.row(record.id)).to have_cell(:id, exact_text: record.id.to_s)
+          expect(page).to have_select label, selected: %w[g723 gsm]
+        end
+      end
+    end
   end
 end

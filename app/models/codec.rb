@@ -20,4 +20,9 @@ class Codec < ApplicationRecord
   TELEPHONE_EVENT_IDS = [6].freeze
 
   validates :name, presence: true, uniqueness: true
+
+  # names as SEMS writes them to RTP statistics: lowercase, without clock rate
+  def self.payload_names
+    pluck(:name).map { |name| name.split('/').first.downcase }.uniq.sort
+  end
 end
