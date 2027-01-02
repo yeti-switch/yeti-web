@@ -1,5 +1,17 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: disconnect_policy
+# Database name: primary
+#
+#  id   :integer(4)       not null, primary key
+#  name :string
+#
+# Unique Constraints
+#
+#  disconnect_code_policy_name_key  (name)
+#
 RSpec.describe DisconnectPolicy do
   describe '#destroy' do
     subject { disconnect_policy.destroy }

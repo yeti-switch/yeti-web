@@ -1,5 +1,17 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: codecs
+# Database name: primary
+#
+#  id   :integer(4)       not null, primary key
+#  name :string           not null
+#
+# Unique Constraints
+#
+#  codecs_name_key  (name)
+#
 RSpec.describe Codec do
   describe '.payload_names' do
     subject { described_class.payload_names }
